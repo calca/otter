@@ -80,6 +80,10 @@ fun PasswordVerifyDialog(
     // Solo sullo sblocco della pausa, mai sugli altri usi di questo dialogo.
     onSlowExit: (() -> Unit)? = null,
     slowExitMinutes: Int = 0,
+    // Uscita d'emergenza (specs/slow-exit/, User Story 2): se non null, in
+    // fondo c'è "Emergenza? Chiudi subito". Il dialogo si chiude e il
+    // chiamante chiede la conferma. Solo sullo sblocco della pausa.
+    onEmergency: (() -> Unit)? = null,
 ) {
     var password by remember { mutableStateOf("") }
     var statusText by remember { mutableStateOf("") }
@@ -207,6 +211,9 @@ fun PasswordVerifyDialog(
                 if (onSlowExit != null) {
                     SlowExitSection(minutes = slowExitMinutes, onStart = { onDismiss(); onSlowExit() })
                 }
+                if (onEmergency != null) {
+                    EmergencySection(divider = onSlowExit == null, onClick = { onDismiss(); onEmergency() })
+                }
             }
         }
     }
@@ -248,5 +255,28 @@ private fun SlowExitSection(minutes: Int, onStart: () -> Unit) {
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(pluralStringResource(R.plurals.slow_exit_action, minutes, minutes))
+    }
+}
+
+/**
+ * L'uscita d'emergenza, l'ultima strada del dialogo: chiude la pausa subito.
+ * Più quieta dell'uscita lenta (solo un bottone di testo, nel colore
+ * d'errore) perché è per i casi veri, non la scorciatoia di tutti i giorni;
+ * la conferma con le sue conseguenze la mostra il chiamante.
+ */
+@Composable
+private fun EmergencySection(divider: Boolean, onClick: () -> Unit) {
+    if (divider) {
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+        )
+    }
+    // -12dp: il testo del TextButton cade allineato al paragrafo sopra.
+    TextButton(onClick = onClick, modifier = Modifier.offset(x = (-12).dp)) {
+        Text(
+            stringResource(R.string.emergency_exit_action),
+            color = MaterialTheme.colorScheme.error,
+        )
     }
 }

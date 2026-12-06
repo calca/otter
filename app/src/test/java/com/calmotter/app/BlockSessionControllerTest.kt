@@ -117,6 +117,26 @@ class BlockSessionControllerTest {
     }
 
     @Test
+    fun theEmergencyExitEndsAtOnceEvenWithTheSlowExitOff() {
+        SlowExitManager.getInstance(context).update(enabled = false)
+        session.startSession(60)
+        val c = controller()
+        assertFalse(c.slowExitAvailable)
+
+        assertFalse(c.emergencyExit()) // pausa da soli: nessuno da rilasciare
+        assertFalse(session.isSessionActive())
+        assertEquals(EndReason.EMERGENCY, lastRecord().endReason)
+        assertFalse(lastRecord().completedNaturally)
+    }
+
+    @Test
+    fun theHostWhoEndsForAnEmergencyIsOfferedToReleaseTheOthers() {
+        session.startSession(60, isGroupSession = true, companions = listOf("Marta"), groupTag = 7, isHost = true)
+        assertTrue(controller().emergencyExit())
+        assertEquals(EndReason.EMERGENCY, lastRecord().endReason)
+    }
+
+    @Test
     fun progressAndBreathingFollowTheDuration() {
         session.startSession(10)
         val c = controller()

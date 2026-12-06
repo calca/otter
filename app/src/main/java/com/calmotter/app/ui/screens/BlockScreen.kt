@@ -2,6 +2,7 @@ package com.calmotter.app.ui.screens
 
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.calmotter.app.BlockSessionController
@@ -124,6 +125,7 @@ fun BlockScreen(
     val context = LocalContext.current
 
     var showUnlockDialog by rememberSaveable { mutableStateOf(false) }
+    var showEmergencyConfirm by rememberSaveable { mutableStateOf(false) }
     // Le decisioni (chi rilascia chi, come finisce la pausa, avanzamento,
     // respiro) stanno in BlockSessionController, provato a parte; qui solo
     // lo stato di ciò che si vede. Creato una volta: legge lo stato di gruppo
@@ -567,12 +569,35 @@ fun BlockScreen(
                 null
             },
             slowExitMinutes = controller.slowExitWaitMinutes,
+            // Sempre, anche con l'uscita lenta spenta: vedi emergencyExit().
+            onEmergency = { showEmergencyConfirm = true },
             // Il secondo modo va detto, altrimenti resta scopribile solo per
             // caso: il lettore NFC è già attivo mentre questo dialogo è aperto.
             message = if (controller.canBeReleasedByNfc) stringResource(R.string.unlock_or_tap_hint) else null,
             onVerified = {
                 showUnlockDialog = false
                 exitAfterEarlyEnd(controller.unlockWithPassword())
+            },
+        )
+    }
+
+    if (showEmergencyConfirm) {
+        AlertDialog(
+            onDismissRequest = { showEmergencyConfirm = false },
+            title = { Text(stringResource(R.string.emergency_exit_title)) },
+            text = { Text(stringResource(R.string.emergency_exit_body)) },
+            dismissButton = {
+                TextButton(onClick = { showEmergencyConfirm = false }) {
+                    Text(stringResource(R.string.slow_exit_stay))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showEmergencyConfirm = false
+                    exitAfterEarlyEnd(controller.emergencyExit())
+                }) {
+                    Text(stringResource(R.string.emergency_exit_confirm), color = MaterialTheme.colorScheme.error)
+                }
             },
         )
     }

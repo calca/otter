@@ -394,11 +394,16 @@
     <string name="slow_exit_context_body">La pausa può finire anche con un\'attesa. Resterà scritto in Cronologia.</string>
     <string name="slow_exit_stay">Resto in pausa</string>
     <string name="slow_exit_waiting">La pausa sta per finire, senza password</string>
+    <string name="history_item_emergency">Chiusa per emergenza</string>
+    <string name="emergency_exit_action">Emergenza? Chiudi subito la pausa</string>
+    <string name="emergency_exit_title">Chiudere subito la pausa?</string>
+    <string name="emergency_exit_body">Senza password e senza attesa, per i casi in cui serve davvero il telefono adesso. Resterà scritto in Cronologia come chiusa per emergenza.</string>
+    <string name="emergency_exit_confirm">Chiudi ora</string>
     <string name="settings_slow_exit_label">Uscita senza password</string>
     <string name="settings_slow_exit_off">Spenta</string>
     <string name="settings_slow_exit_pill">%1$d min</string>
     <string name="settings_slow_exit_dialog_body">Permette di chiudere la pausa senza password dopo un\'attesa. È più debole della password: sceglietela insieme.</string>
-    <string name="onboarding_slow_exit_note">Se non riuscite a raggiungervi, la pausa si chiude anche aspettando 10 minuti.</string>
+    <string name="onboarding_slow_exit_note">Se non riuscite a raggiungervi, la pausa si chiude anche aspettando 10 minuti. In caso di emergenza si chiude subito.</string>
     <!-- Time together in Cronologia (specs/together-history/) -->
     <string name="history_filter_together">Insieme</string>
     <string name="together_card_title">Con chi</string>

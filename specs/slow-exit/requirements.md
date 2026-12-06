@@ -1,4 +1,4 @@
-# Slow Exit — Requirements
+# Slow Exit and Emergency Exit — Requirements
 
 > **Status: Implemented** (2026-10-01).
 
@@ -46,6 +46,35 @@ impulsive.
 9. WHEN the pause would end naturally before the wait finishes THEN the
    pause SHALL simply end naturally.
 10. The slow exit SHALL be available in shared pauses too.
+
+## User Story 2: Leaving at once, in an emergency
+
+> Added 2026-12-06 (release 1.1).
+
+As the phone's user, when something urgent happens during a pause, I want
+to end it immediately, so that the app never stands between me and a real
+emergency — not even for the slow exit's wait.
+
+### Acceptance Criteria
+
+1. The unlock dialog SHALL always end with "Emergency? End the pause now",
+   below the slow exit, **also when the slow exit is off**. Nobody can
+   switch it off: the password holder decides how strict the pact is, not
+   whether there is a way out in an emergency.
+2. WHEN the user taps it THEN the system SHALL ask for confirmation once
+   ("End the pause now?"), saying that it needs no password and no wait and
+   will show in History; "Stay in the pause" cancels.
+3. WHEN the user confirms THEN the pause SHALL end at once and be recorded
+   as ended for an emergency (`EndReason.EMERGENCY`, "Ended for an
+   emergency" in History, "emergenza" in the CSV export); it does not count
+   as completed.
+4. WHEN the host of a shared pause leaves this way THEN the system SHALL
+   offer to release the others, as with the password.
+5. The onboarding note about the slow exit SHALL also mention it, so the
+   person holding the password knows.
+
+Calls are not affected: the Phone app is always reachable during a pause,
+emergency numbers included.
 
 ## Out of scope
 
