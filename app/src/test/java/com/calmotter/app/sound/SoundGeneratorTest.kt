@@ -32,6 +32,17 @@ class SoundGeneratorTest {
     }
 
     @Test
+    fun rainIsSoftWithoutHighHiss() {
+        // La pioggia di prima era un fruscio acuto: qui la differenza fra un
+        // campione e il successivo (le alte frequenze) resta piccola rispetto
+        // al livello complessivo.
+        val buffer = samples(RelaxSound.RAIN)
+        val diff = ShortArray(buffer.size - 1) { (buffer[it + 1] - buffer[it]).toShort() }
+        val ratio = rms(diff) / rms(buffer)
+        assertTrue("rain too bright: $ratio", ratio < 0.5)
+    }
+
+    @Test
     fun offIsSilent() {
         assertEquals(0.0, rms(samples(RelaxSound.OFF)), 0.0)
     }

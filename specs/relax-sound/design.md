@@ -24,7 +24,7 @@ No assets. Samples are generated in blocks and written to the `AudioTrack`
 from a worker thread owned by the service.
 
 - **Brown noise:** integrated white noise with leakage, normalised.
-- **Rain:** pink-ish noise high-passed, with sparse random short bursts.
+- **Rain:** pink noise darkened by two low-pass filters (900 Hz), a level that drifts every ~3 s, and many small smoothed drops (~25 per second). Chosen on 2026-12-06 among three variants (variant "A, soft"), replacing the first version, a brighter hiss with sparse sharp drops.
 - **Waves:** brown noise whose amplitude follows a slow envelope (about 8–12 s
   period, slightly randomised).
 - **Drone:** two or three sine partials at low frequencies, slow amplitude
