@@ -26,7 +26,7 @@ rejects keyword stuffing). The full description stays honest about the
 limits, and makes no claim the app doesn't keep: the app does show "N days
 in a row", so no "no streaks" promise.
 
-## Full description — Italiano (2079)
+## Full description — Italiano (2321)
 
 ```
 Metti giù il telefono, di proposito.
@@ -38,14 +38,16 @@ COME FUNZIONA
 • Blocchi tutto tranne le app che ti servono, oppure solo quelle che ti distraggono
 • Profili diversi per momenti diversi: Mappe di giorno, nessuna app la sera
 • Non disturbare si attiva da solo, chiamate e sveglie passano sempre
+• Se vuoi, un suono che l'app crea da sola: pioggia, onde, rumore bruno o un drone
 
 UN PATTO, NON UNA GABBIA
-La pausa la chiude prima del tempo solo chi conosce la password: tu, oppure una persona di fiducia che la sceglie per te. Se non è raggiungibile c'è un'uscita lenta: aspetti dieci minuti e la pausa finisce.
+La pausa la chiude prima del tempo solo chi conosce la password: tu, oppure una persona di fiducia che la sceglie per te. Se non è raggiungibile c'è un'uscita lenta: aspetti dieci minuti e la pausa finisce. E in un'emergenza la chiudi subito, sempre.
 
 PAUSE CHE PARTONO DA SOLE
 • Programmate: "nei giorni feriali alle 21:00, per un'ora"
 • A sorpresa: in un momento a caso nelle due ore dopo l'orario che scegli
 • Dopo un uso lungo: una pausa breve quando sei al telefono da tanto, con un avviso cinque minuti prima. Conta solo il tempo a schermo acceso, mai quali app usi, e di notte non parte.
+• Una bolla facoltativa sopra le altre app ti dice quanto manca all'inizio, e poi quanto resta
 
 TEMPO INSIEME
 Avvicinate i telefoni e partite insieme. Senza NFC, o in tanti, c'è un QR, un codice o una stanza via Bluetooth. L'app propone anche cosa fare: una passeggiata, una partita a carte, o niente, solo stare insieme.
@@ -59,10 +61,10 @@ PRIVACY, DAVVERO
 Nessun account, nessuna pubblicità, nessuna analisi. Calm Otter non ha nemmeno il permesso di usare internet: tutto resta sul telefono. Il codice è aperto, su GitHub.
 
 ONESTÀ SUI LIMITI
-È un blocco "morbido": usa il servizio di accessibilità e Non disturbare, che si possono disattivare dalle impostazioni di Android. Il servizio di accessibilità serve solo a sapere quale app è in primo piano, per coprirla durante una pausa e, se lo attivi, per contare il tempo a schermo acceso. Non legge lo schermo né quello che scrivi.
+È un blocco "morbido": usa il servizio di accessibilità e Non disturbare, che si possono disattivare dalle impostazioni di Android. Il servizio di accessibilità serve solo a sapere quale app è in primo piano, per coprirla durante una pausa e, se li attivi, per contare il tempo a schermo acceso e mostrare la bolla. Non legge lo schermo né quello che scrivi.
 ```
 
-## Full description — English (2077)
+## Full description — English (2330)
 
 ```
 Put the phone down, on purpose.
@@ -74,14 +76,16 @@ HOW IT WORKS
 • Block everything except the apps you need, or just the ones that distract you
 • Different profiles for different moments: Maps by day, no apps in the evening
 • Do Not Disturb turns on by itself, calls and alarms always get through
+• If you like, a sound the app makes by itself: rain, waves, brown noise or a drone
 
 A PACT, NOT A CAGE
-Only the person who knows the password can end a pause early: you, or someone you trust who sets it for you. If they can't be reached, there's a slow way out: wait ten minutes and the pause ends.
+Only the person who knows the password can end a pause early: you, or someone you trust who sets it for you. If they can't be reached, there's a slow way out: wait ten minutes and the pause ends. And in an emergency you can end it at once, always.
 
 PAUSES THAT START ON THEIR OWN
 • Scheduled: "weekdays at 9pm, for an hour"
 • Surprise: at a random moment in the two hours after the time you pick
 • After long use: a short pause when you've been on your phone for a long time, with a heads-up five minutes before. It counts screen-on time only, never which apps you use, and it never starts at night.
+• An optional bubble over other apps tells you how long until it starts, then how long is left
 
 TIME TOGETHER
 Hold your phones together and start at the same moment. Without NFC, or with more people, there's a QR code, a code or a Bluetooth lobby. The app even suggests something to do: a walk, a game of cards, or nothing at all, just being together.
@@ -95,7 +99,7 @@ PRIVACY, FOR REAL
 No account, no ads, no analytics. Calm Otter doesn't even have permission to use the internet: everything stays on your phone. The code is open, on GitHub.
 
 HONEST ABOUT ITS LIMITS
-It's a "soft" block: it relies on the Accessibility service and Do Not Disturb, which can be switched off in Android settings. The Accessibility service is used only to know which app is in the foreground, to cover it during a pause and, if you turn it on, to count screen-on time. It doesn't read the screen or what you type.
+It's a "soft" block: it relies on the Accessibility service and Do Not Disturb, which can be switched off in Android settings. The Accessibility service is used only to know which app is in the foreground, to cover it during a pause and, if you turn them on, to count screen-on time and show the bubble. It doesn't read the screen or what you type.
 ```
 
 ## Graphics
