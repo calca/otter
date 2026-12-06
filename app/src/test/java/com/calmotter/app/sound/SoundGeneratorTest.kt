@@ -65,11 +65,33 @@ class SoundGeneratorTest {
 
     @Test
     fun wavesSwellAndFadeOverTheirPeriod() {
-        val buffer = samples(RelaxSound.WAVES, 5, 22_050 * 12)
-        val perSecond = (0 until 12).map { s ->
+        val buffer = samples(RelaxSound.WAVES, 5, 22_050 * 30)
+        val perSecond = (0 until 30).map { s ->
             rms(buffer.copyOfRange(s * 22_050, (s + 1) * 22_050))
         }
         assertTrue(perSecond.max() > perSecond.min() * 1.5)
+    }
+
+    @Test
+    fun wavesDoNotKeepAFixedRhythm() {
+        // Ogni onda ha la sua durata: i minimi (fra un'onda e l'altra) non
+        // cadono a distanze uguali, come col vecchio periodo fisso di 10 s.
+        val buffer = samples(RelaxSound.WAVES, 5, 22_050 * 60)
+        val perHalfSecond = (0 until 120).map { s -> rms(buffer.copyOfRange(s * 11_025, (s + 1) * 11_025)) }
+        val troughs = (1 until perHalfSecond.size - 1).filter {
+            perHalfSecond[it] < perHalfSecond[it - 1] && perHalfSecond[it] <= perHalfSecond[it + 1] &&
+                perHalfSecond[it] < perHalfSecond.average() * 0.6
+        }
+        val gaps = troughs.zipWithNext { a, b -> b - a }.filter { it > 4 }
+        assertTrue("too few waves: $troughs", gaps.size >= 2)
+        assertTrue("fixed rhythm: $gaps", gaps.toSet().size > 1)
+    }
+
+    @Test
+    fun everySoundHasASimilarLevel() {
+        val levels = listOf(RelaxSound.RAIN, RelaxSound.WAVES, RelaxSound.BROWN, RelaxSound.DRONE)
+            .associateWith { rms(samples(it, 1, 22_050 * 20)) }
+        assertTrue("levels too far apart: $levels", levels.values.max() < levels.values.min() * 2)
     }
 
     @Test
