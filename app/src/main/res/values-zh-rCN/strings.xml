@@ -451,7 +451,7 @@
     <string name="group_pause_other_version_lobby">对方手机上的 Calm Otter 版本不同：请在两部手机上更新应用。</string>
     <!-- Informativa sull'accessibilità prima delle impostazioni di sistema (richiesta da Google Play) -->
     <string name="a11y_disclosure_title">Calm Otter 如何使用无障碍功能</string>
-    <string name="a11y_disclosure_what">Calm Otter 仅使用 Android 的无障碍服务来识别当前位于前台的应用：以便用暂停界面将其覆盖；如果你开启“长时间使用后”，还会用来统计屏幕亮起的时间。</string>
+    <string name="a11y_disclosure_what">Calm Otter 仅使用 Android 的无障碍服务来识别当前位于前台的应用：以便用暂停界面将其覆盖；如果你开启“长时间使用后”，还会用来统计屏幕亮起的时间；如果你开启悬浮气泡，还会用来在其他应用上方显示暂停时间。</string>
     <string name="a11y_disclosure_not">它不会读取屏幕上的内容或你输入的文字，也不会收集、存储或向任何地方发送这些信息：应用不使用互联网。</string>
     <string name="a11y_disclosure_off">你可以随时在无障碍设置中关闭它。</string>
     <string name="a11y_disclosure_accept">同意并继续</string>

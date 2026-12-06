@@ -1,6 +1,6 @@
 # Calm Otter — Privacy Policy
 
-*Last updated: 15 October 2026*
+*Last updated: 7 December 2026*
 
 **Short version: Calm Otter collects nothing. Everything stays on your phone.**
 
@@ -45,8 +45,9 @@ the Play Store link, and you choose whether and where to send it.
   a break; that count is a few timestamps on the phone, with no record of
   which apps you used. It does not read what is on the screen or what you
   type (`canRetrieveWindowContent` is off), and the app in the foreground
-  is used on the spot, never stored or sent. The app explains this and asks
-  for your consent before you enable it.
+  is used on the spot, never stored or sent. If you turn on the bubble, the
+  same service draws it over other apps to show the time of the pause. The
+  app explains this and asks for your consent before you enable it.
 - **Do Not Disturb access**: to silence notifications during a pause, and
   to restore your own settings afterwards.
 - **Notifications**: the ongoing notification of a pause, the heads-up
@@ -60,6 +61,9 @@ the Play Store link, and you choose whether and where to send it.
   activity; the connection ends when the pause begins.
 - **Run at startup**: to restore a pause in progress and re-arm scheduled
   pauses after the phone restarts.
+- **Media playback in the background** (only if you choose a relax sound):
+  to play, during the pause, a sound the app generates itself on the
+  phone. No audio file is downloaded and nothing is recorded.
 
 ## Links that leave the app
 
@@ -82,7 +86,7 @@ address with a new date. Questions: open an issue at
 
 # Calm Otter — Informativa sulla privacy
 
-*Ultimo aggiornamento: 15 ottobre 2026*
+*Ultimo aggiornamento: 7 dicembre 2026*
 
 **In breve: Calm Otter non raccoglie nulla. Tutto resta sul tuo telefono.**
 
@@ -126,8 +130,10 @@ link al Play Store, e sei tu a decidere se e dove mandarlo.
   un uso lungo", conta anche da quanto lo schermo è acceso senza una pausa:
   pochi orari salvati sul telefono, senza traccia di quali app hai usato.
   Non legge il contenuto dello schermo né quello che scrivi, e l'app in
-  primo piano si usa sul momento, senza salvarla né inviarla. L'app lo
-  spiega e chiede il consenso prima dell'attivazione.
+  primo piano si usa sul momento, senza salvarla né inviarla. Se accendi
+  la bolla, lo stesso servizio la disegna sopra le altre app per mostrare
+  il tempo della pausa. L'app lo spiega e chiede il consenso prima
+  dell'attivazione.
 - **Accesso a Non disturbare**: per silenziare le notifiche durante una
   pausa e ripristinare le tue impostazioni alla fine.
 - **Notifiche**: la notifica della pausa in corso, l'avviso prima di una
@@ -142,6 +148,9 @@ link al Play Store, e sei tu a decidere se e dove mandarlo.
   proposta; la connessione si chiude quando la pausa comincia.
 - **Avvio all'accensione**: per ripristinare una pausa in corso e le pause
   programmate dopo un riavvio.
+- **Riproduzione multimediale in background** (solo se scegli un suono di
+  relax): per riprodurre, durante la pausa, un suono che l'app genera da
+  sola sul telefono. Nessun file audio scaricato, nessuna registrazione.
 
 ## Link che escono dall'app
 

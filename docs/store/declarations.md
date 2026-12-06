@@ -49,16 +49,22 @@ in `res/xml/accessibility_service_config.xml`), so Play requires:
    > device, never which apps were used. For that feature only, the
    > service also receives view-click, scroll and text-change events and
    > uses just the moment they happen (never their content or the app) to
-   > tell a phone resting on a wireless charger from one being used. It
-   > does not retrieve window
+   > tell a phone resting on a wireless charger from one being used. If the
+   > user turns on the optional bubble (off by default), the service also
+   > draws a small TYPE_ACCESSIBILITY_OVERLAY window over other apps that
+   > shows the time left in the pause, or the minutes before a scheduled
+   > pause starts; tapping it opens Calm Otter. It does not retrieve window
    > content (canRetrieveWindowContent=false), does not read text or user
    > input, does not perform actions on other apps, and transmits nothing:
    > the app has no INTERNET permission.
 
 3. **A short video** (unlisted YouTube link) showing: the disclosure
    dialog, enabling the service, starting a pause, opening a blocked app
-   and seeing the pause screen. **Still to record** — about 30 seconds on
-   a real phone is enough.
+   and seeing the pause screen. Since 1.1 the bubble is a new use of the
+   API: record a new video that also turns on the bubble in Settings and
+   shows it over an allowed app during a pause, and update the form with
+   the text above (the bubble sentences are new) and the in-app disclosure
+   (`a11y_disclosure_what`, which now mentions the bubble).
 
 ## Foreground service: special use
 
@@ -73,6 +79,26 @@ Suggested justification for the form:
 > and the app block) is not interrupted by the system. It stops as soon as
 > the pause ends. None of the specific foreground service types describes
 > a user-started focus/blocking session.
+
+## Foreground service: media playback (since 1.1)
+
+When the user picks a relax sound (off by default), the same
+`SessionForegroundService` also declares `foregroundServiceType=
+"mediaPlayback"` (`specialUse|mediaPlayback` in the manifest,
+`FOREGROUND_SERVICE_MEDIA_PLAYBACK` permission) and plays a sound the app
+generates itself (rain, waves, brown noise, drone; no files, no network)
+for the length of the pause. Play Console asks for the media playback
+declaration under *App content → Foreground service permissions*.
+Suggested text:
+
+> During a pause the user started, Calm Otter can play a calming sound it
+> generates itself (rain, waves, brown noise or a drone), if the user has
+> chosen one. The sound plays through the media volume with audio focus,
+> can be switched off from the pause screen, and stops when the pause
+> ends. The service is the same one that keeps the pause running.
+
+Video: a few seconds of a pause with a sound chosen, the sound toggle on
+the pause screen, and the media notification/volume.
 
 ## Other permissions
 
