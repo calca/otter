@@ -56,12 +56,19 @@ works".
 
 ## Emergency exit (2026-12-06)
 
-The last item of the unlock dialog, always present: `PasswordVerifyDialog`
-takes an optional `onEmergency` and draws `EmergencySection` (a text button
-in the error color, with its own divider when the slow exit is off). The
-dialog closes and `BlockScreen` shows a confirmation `AlertDialog`
-(`showEmergencyConfirm`, `rememberSaveable`); confirming calls
-`BlockSessionController.emergencyExit()`, which ends the session with
+The unlock dialog ends with "Other ways out": one row per way (icon in a
+tinted circle, title, one line on what it costs): "Leave after N minutes"
+when the slow exit is on, and "Emergency" always, in the error color. Rows
+replaced the slow exit's paragraph and a bare red link, which testers found
+hard to read. `PasswordVerifyDialog` takes an optional `onEmergency`; its
+content lives in `PasswordVerifyCard` so screenshot tests can draw it
+outside the dialog window (`unlock-dialog-*`).
+
+Tapping "Emergency" closes the dialog and `BlockScreen` shows
+`EmergencyExitDialog` (`showEmergencyConfirm`, `rememberSaveable`): warning
+icon, centered title and text, a full-width filled "End now" in the error
+color and "Stay in the pause" under it (`emergency-dialog-*`). Confirming
+calls `BlockSessionController.emergencyExit()`, which ends the session with
 `EndReason.EMERGENCY` and, like the password, returns whether a host should
 offer to release the others. Nothing to persist and no alarm: it is
 immediate. It has no setting on purpose: the slow-exit setting decides how

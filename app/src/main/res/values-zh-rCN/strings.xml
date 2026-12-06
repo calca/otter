@@ -353,15 +353,16 @@
     <plurals name="slow_exit_action">
         <item quantity="other">%1$d 分钟后离开</item>
     </plurals>
-    <string name="slow_exit_context_title">联系不上掌握密码的人？</string>
-    <string name="slow_exit_context_body">暂停也可以在等待后结束，并会记录在历史记录中。</string>
     <string name="slow_exit_stay">继续暂停</string>
     <string name="slow_exit_waiting">暂停即将结束，未使用密码</string>
     <string name="history_item_emergency">因紧急情况而结束</string>
-    <string name="emergency_exit_action">紧急情况？立即结束暂停</string>
     <string name="emergency_exit_title">立即结束暂停？</string>
     <string name="emergency_exit_body">无需密码，无需等待，适用于你此刻确实需要用手机的情况。历史记录中会标为因紧急情况而结束。</string>
     <string name="emergency_exit_confirm">立即结束</string>
+    <string name="ways_out_label">其他方式</string>
+    <string name="slow_exit_row_subtitle">联系不上掌握密码的人时使用。会记录在历史记录中。</string>
+    <string name="emergency_exit_row_title">紧急情况</string>
+    <string name="emergency_exit_row_subtitle">立即结束，无需密码，无需等待。</string>
     <string name="settings_slow_exit_label">无需密码离开</string>
     <string name="settings_slow_exit_off">关闭</string>
     <string name="settings_slow_exit_pill">%1$d 分钟</string>

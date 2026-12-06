@@ -2,7 +2,6 @@ package com.calmotter.app.ui.screens
 
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.calmotter.app.BlockSessionController
@@ -582,22 +581,11 @@ fun BlockScreen(
     }
 
     if (showEmergencyConfirm) {
-        AlertDialog(
-            onDismissRequest = { showEmergencyConfirm = false },
-            title = { Text(stringResource(R.string.emergency_exit_title)) },
-            text = { Text(stringResource(R.string.emergency_exit_body)) },
-            dismissButton = {
-                TextButton(onClick = { showEmergencyConfirm = false }) {
-                    Text(stringResource(R.string.slow_exit_stay))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showEmergencyConfirm = false
-                    exitAfterEarlyEnd(controller.emergencyExit())
-                }) {
-                    Text(stringResource(R.string.emergency_exit_confirm), color = MaterialTheme.colorScheme.error)
-                }
+        EmergencyExitDialog(
+            onStay = { showEmergencyConfirm = false },
+            onConfirm = {
+                showEmergencyConfirm = false
+                exitAfterEarlyEnd(controller.emergencyExit())
             },
         )
     }

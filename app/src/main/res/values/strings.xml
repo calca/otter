@@ -390,15 +390,16 @@
         <item quantity="one">Esci dopo %1$d minuto</item>
         <item quantity="other">Esci dopo %1$d minuti</item>
     </plurals>
-    <string name="slow_exit_context_title">Non riesci a raggiungere chi ha la password?</string>
-    <string name="slow_exit_context_body">La pausa può finire anche con un\'attesa. Resterà scritto in Cronologia.</string>
     <string name="slow_exit_stay">Resto in pausa</string>
     <string name="slow_exit_waiting">La pausa sta per finire, senza password</string>
     <string name="history_item_emergency">Chiusa per emergenza</string>
-    <string name="emergency_exit_action">Emergenza? Chiudi subito la pausa</string>
     <string name="emergency_exit_title">Chiudere subito la pausa?</string>
     <string name="emergency_exit_body">Senza password e senza attesa, per i casi in cui serve davvero il telefono adesso. Resterà scritto in Cronologia come chiusa per emergenza.</string>
     <string name="emergency_exit_confirm">Chiudi ora</string>
+    <string name="ways_out_label">Altre strade</string>
+    <string name="slow_exit_row_subtitle">Se non raggiungi chi ha la password. Resta in Cronologia.</string>
+    <string name="emergency_exit_row_title">Emergenza</string>
+    <string name="emergency_exit_row_subtitle">Chiudi subito, senza password né attesa.</string>
     <string name="settings_slow_exit_label">Uscita senza password</string>
     <string name="settings_slow_exit_off">Spenta</string>
     <string name="settings_slow_exit_pill">%1$d min</string>
