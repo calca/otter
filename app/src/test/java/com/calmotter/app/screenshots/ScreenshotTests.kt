@@ -1,5 +1,6 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.R
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
@@ -412,6 +413,40 @@ class ScreenScreenshotTest(private val night: Boolean) {
             onChangePassword = {},
             onOpenSource = {},
         )
+    }
+
+    /**
+     * Il fondo delle Impostazioni: le voci di Info e il piè di pagina, gli
+     * stessi di Caravella (versione, "Fatta da calca" · "Licenza").
+     */
+    @Test
+    @Config(qualifiers = "w411dp-h1800dp-hdpi") // la pagina intera, fino al piè di pagina
+    fun settingsAbout() {
+        compose.setContent {
+            CalmOtterTheme(appTheme = AppTheme.SAGE) {
+                WindowBackground {
+                    SettingsScreen(
+                        currentTheme = AppTheme.SAGE,
+                        partnerName = "Alex",
+                        passwordManager = PasswordManager.getInstance(context),
+                        phraseManager = PhraseManager.getInstance(context),
+                        resumeSignal = 0,
+                        isAccessibilityServiceEnabled = { true },
+                        isDndAccessGranted = { true },
+                        onGrantAccessibility = {},
+                        onGrantDnd = {},
+                        onPickTheme = {},
+                        onManageAppsVerified = {},
+                        onChangePassword = {},
+                        onOpenSource = {},
+                        versionName = "1.2.0",
+                        versionCode = 210,
+                    )
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        Screenshots.assertMatches(compose.onRoot(), "settings-about-sage-$mode")
     }
 
     private fun testIcon(): Bitmap = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)

@@ -16,6 +16,10 @@ import com.calmotter.app.ui.theme.CalmOtterTheme
 // Repo pubblico su GitHub — unica fonte per link "codice sorgente",
 // "licenza" (file LICENSE nello stesso repo) e "sviluppatore" in Settings.
 private const val GITHUB_REPO_URL = "https://github.com/calca/otter"
+// Il sito dello sviluppatore (anche Caravella) e la pagina per sostenerlo:
+// gli stessi link del piè di pagina e di "Offrimi un caffè" di Caravella.
+private const val DEVELOPER_SITE_URL = "https://duea.page"
+private const val SUPPORT_URL = "https://ko-fi.com/calca"
 private const val STABLE_PACKAGE = "com.calmotter.app"
 private const val PLAY_STORE_PACKAGE = "com.android.vending"
 
@@ -75,6 +79,9 @@ class SettingsActivity : BaseActivity() {
                     onOpenSource = { openUrl(GITHUB_REPO_URL) },
                     onFeedback = { openUrl(feedbackUrl()) },
                     onRate = ::openPlayStoreListing,
+                    onSupport = { openUrl(SUPPORT_URL) },
+                    onDeveloperSite = { openUrl(DEVELOPER_SITE_URL) },
+                    onLicense = { openUrl("$GITHUB_REPO_URL/blob/main/LICENSE") },
                 )
             }
         }

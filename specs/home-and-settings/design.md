@@ -392,6 +392,30 @@ somewhere to go.
   entry since it enumerates *all* launchable apps, not one well-known
   implicit action).
 
+### As of 1.2: aligned with Caravella
+
+The rows above are history. Since 1.2 the bottom of Settings has the
+same content as Caravella's, the developer's other app on duea.page, so
+someone using both finds things in the same place. Calm Otter's own visual
+language stays the same: neutral cards, ↗ on rows that open the browser.
+
+- **"Calm Otter"** section: *Rate Calm Otter* (Play listing, the store app
+  first, the web page as fallback) and *Invite your friends* (the share
+  sheet via `Share.invite`, no ↗ because it stays in the app).
+- **"Open source project"** section: *Buy me a coffee*
+  (`https://ko-fi.com/calca`), *Source code* ("On GitHub, MIT license") and
+  *Report a problem* (the prefilled GitHub issue, `feedbackUrl()`).
+- Each `InfoLinkRow` has a title and a muted `bodySmall` subtitle.
+- **Footer**: the version line ("Calm Otter 1.2.0 (build 210)", `bodySmall`,
+  muted). It keeps the build number, unlike Caravella's, for the reason in
+  the code comment. Below it, two links separated by "·": *Made by calca* →
+  `https://duea.page`, and *License* → `LICENSE` in the repo. These are
+  `FooterLink`s with a 48dp touch target.
+- URLs are constants in `SettingsActivity.kt` (`GITHUB_REPO_URL`,
+  `DEVELOPER_SITE_URL`, `SUPPORT_URL`) and open with `ACTION_VIEW`, as
+  before. The `settings-about-sage-*` screenshot test covers the whole page,
+  down to the footer.
+
 ## Full list-card redesign: `ThemeListCard`, `HomeCard`, `PasswordCard`, `PhrasesCard`
 
 A seventh pass made every Settings section visually consistent — the same

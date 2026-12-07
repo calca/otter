@@ -122,6 +122,12 @@ fun SettingsScreen(
     onOpenSource: () -> Unit,
     onFeedback: () -> Unit = {},
     onRate: () -> Unit = {},
+    onSupport: () -> Unit = {},
+    onDeveloperSite: () -> Unit = {},
+    onLicense: () -> Unit = {},
+    // Per gli screenshot test: in CI cambia a ogni run.
+    versionName: String = BuildConfig.VERSION_NAME,
+    versionCode: Int = BuildConfig.VERSION_CODE,
 ) {
     var accessibilityOk by remember { mutableStateOf(false) }
     var dndOk by remember { mutableStateOf(false) }
@@ -324,42 +330,84 @@ fun SettingsScreen(
             onGrantDnd = onGrantDnd,
         )
 
-        SectionLabel(stringResource(R.string.settings_info_label))
-        InfoCard(
-            onRecommend = { Share.invite(context) },
-            onFeedback = onFeedback,
-            onRate = onRate,
-        )
+        // Info e piè di pagina come in Caravella, l'altra app di duea.page:
+        // stesse sezioni, stesse voci, stesso piè di pagina, così chi usa
+        // tutte e due ritrova le cose allo stesso posto.
+        SectionLabel(stringResource(R.string.settings_app_section))
+        InfoCard {
+            // La scheda su Play, per chi vuole lasciare un voto. Una riga che
+            // si tocca se si vuole, non il popup di valutazione di Google: è
+            // una libreria chiusa in più, e un'interruzione decisa dall'app.
+            InfoLinkRow(
+                label = stringResource(R.string.settings_info_rate),
+                subtitle = stringResource(R.string.settings_info_rate_subtitle),
+                onClick = onRate,
+            )
+            InfoDivider()
+            // Non un link esterno: apre il menu di condivisione (vedi Share).
+            InfoLinkRow(
+                label = stringResource(R.string.settings_info_recommend),
+                subtitle = stringResource(R.string.settings_info_recommend_subtitle),
+                onClick = { Share.invite(context) },
+                external = false,
+            )
+        }
 
-        // Versione in chiusura di pagina (redesign). Non è decorazione: da
-        // quando la CI timbra versionCode e patch col numero di run (vedi
+        SectionLabel(stringResource(R.string.settings_open_source_section))
+        InfoCard {
+            InfoLinkRow(
+                label = stringResource(R.string.settings_info_support),
+                subtitle = stringResource(R.string.settings_info_support_subtitle),
+                onClick = onSupport,
+            )
+            InfoDivider()
+            InfoLinkRow(
+                label = stringResource(R.string.settings_info_source),
+                subtitle = stringResource(R.string.settings_info_source_subtitle),
+                onClick = onOpenSource,
+            )
+            InfoDivider()
+            // Apre una segnalazione su GitHub già compilata (SettingsActivity.feedbackUrl).
+            InfoLinkRow(
+                label = stringResource(R.string.settings_info_feedback),
+                subtitle = stringResource(R.string.settings_info_feedback_subtitle),
+                onClick = onFeedback,
+            )
+        }
+
+        // Piè di pagina. La versione non è decorazione: da quando la CI
+        // timbra versionCode e patch col numero di run (vedi
         // app/build.gradle.kts), questa riga è l'unico modo, telefono alla
         // mano, di sapere quale build si sta usando — durante il debug di un
         // bug su S22 si è persa mezz'ora proprio perché due APK diverse si
-        // dichiaravano identiche.
+        // dichiaravano identiche. Per questo, a differenza di Caravella,
+        // tiene anche il numero di build.
         Text(
             text = stringResource(
                 R.string.settings_version,
-                BuildConfig.VERSION_NAME,
-                BuildConfig.VERSION_CODE,
+                versionName,
+                versionCode,
             ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.muted(0.45f),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.muted(0.6f),
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 28.dp)
         )
-        // Codice, licenza e autore in una riga sola, sotto la versione: sono
-        // informazioni, non azioni per chi usa l'app. Erano tre righe della
-        // card Info (Codice sorgente, Licenza — MIT, Sviluppatore), che con
-        // le tre azioni arrivava a sei (segnalato: "troppe voci"). Il repo
-        // mostra licenza e autore.
-        CalmLinkRow(
-            text = stringResource(R.string.settings_info_open_source),
-            onClick = onOpenSource,
+        Row(
             modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FooterLink(stringResource(R.string.settings_footer_made_by), onDeveloperSite)
+            Text(
+                text = "·",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.muted(0.6f),
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+            FooterLink(stringResource(R.string.settings_footer_license), onLicense)
+        }
     }
 
     if (showSlowExitPassword) {
@@ -628,57 +676,69 @@ internal fun SettingsActionRow(
     }
 }
 
-/**
- * Le tre azioni per chi usa l'app: valutarla, consigliarla, scrivere un
- * commento. Codice e licenza stanno in una riga sotto la versione (vedi
- * [SettingsScreen]). Stessa card neutra a bassa opacità delle altre sezioni.
- */
+/** Card neutra a bassa opacità, come le altre sezioni, con le righe di Info. */
 @Composable
-private fun InfoCard(
-    onRecommend: () -> Unit,
-    onFeedback: () -> Unit,
-    onRate: () -> Unit,
-) {
+private fun InfoCard(content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            // La scheda su Play, per chi vuole lasciare un voto. Una riga che
-            // si tocca se si vuole, non il popup di valutazione di Google: è
-            // una libreria chiusa in più, e un'interruzione decisa dall'app.
-            InfoLinkRow(label = stringResource(R.string.settings_info_rate), onClick = onRate)
-            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-            // Non un link esterno: apre il menu di condivisione (vedi Share).
-            InfoLinkRow(label = stringResource(R.string.settings_info_recommend), onClick = onRecommend)
-            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-            // Apre una segnalazione su GitHub già compilata (SettingsActivity.feedbackUrl).
-            InfoLinkRow(label = stringResource(R.string.settings_info_feedback), onClick = onFeedback)
-        }
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) { content() }
     }
 }
 
 @Composable
-private fun InfoLinkRow(label: String, onClick: () -> Unit) {
+private fun InfoDivider() {
+    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+}
+
+/** Un link del piè di pagina: testo piccolo e pieno, colore primario, 48dp da toccare. */
+@Composable
+private fun FooterLink(text: String, onClick: () -> Unit) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(role = Role.Button, onClick = onClick)
+            .minimumInteractiveComponentSize()
+            .padding(horizontal = 8.dp),
+    )
+}
+
+/**
+ * Una voce di Info: titolo, sottotitolo tenue e, se apre il browser, la
+ * freccia ↗ (come l'icona "apri fuori" di Caravella). Senza freccia quando
+ * resta nell'app (il menu di condivisione).
+ */
+@Composable
+private fun InfoLinkRow(label: String, subtitle: String, onClick: () -> Unit, external: Boolean = true) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
+            .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = "↗",
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clearAndSetSemantics {},
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.muted(0.6f),
+            )
+        }
+        if (external) {
+            Text(
+                text = "↗",
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 12.dp).clearAndSetSemantics {},
+            )
+        }
     }
 }
