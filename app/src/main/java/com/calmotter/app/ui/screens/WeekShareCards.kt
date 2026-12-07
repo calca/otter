@@ -252,7 +252,12 @@ private fun CardFrame(background: Color, content: @Composable androidx.compose.f
     )
 }
 
-/** In fondo a ogni scheda: l'otter piccolo e il nome. Il link va nel testo del messaggio. */
+/**
+ * In fondo a ogni scheda: l'otter piccolo, il nome e l'indirizzo del sito.
+ * L'indirizzo sta nell'immagine perché le storie (Instagram, Stato di
+ * WhatsApp) prendono solo quella e perdono il testo col link a Play. È
+ * corto, si legge e si ricorda; la pagina porta a Play.
+ */
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.Brand(color: Color) {
     Row(
@@ -272,5 +277,14 @@ private fun androidx.compose.foundation.layout.ColumnScope.Brand(color: Color) {
             modifier = Modifier.padding(start = 10.dp),
         )
     }
+    Text(
+        SITE_LABEL,
+        style = MaterialTheme.typography.labelLarge,
+        color = color.copy(alpha = 0.75f),
+        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp),
+    )
 }
+
+/** La pagina di Calm Otter sul sito dello sviluppatore (vedi DEVELOPER_SITE_URL in SettingsActivity). */
+private const val SITE_LABEL = "duea.page/otter"
 

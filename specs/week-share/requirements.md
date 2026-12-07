@@ -24,7 +24,7 @@ clean image, so I can tell others about it without exposing private details.
    Calm Otter 🦦" and the Play link. The app does not send anything on its
    own.
 6. The cards show only numbers: days with a pause, consecutive days, and the
-   number of pauses.
+   number of pauses. Under "Calm Otter" every card shows `duea.page/otter`: stories drop the text with the Play link, but the address stays in the image.
    - No companions, notes or mood.
    - No competitive tone: no minutes per day, no bars, no comparisons with
      other weeks.
