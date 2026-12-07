@@ -1,4 +1,4 @@
-# Slow Exit — Design
+# Slow Exit and Emergency Exit — Design
 
 > **Status: Implemented** (2026-10-01).
 
@@ -19,7 +19,8 @@
 
 `SessionRecord.completedNaturally: Boolean` cannot say *how* a pause ended
 early. A new column `endReason TEXT NOT NULL DEFAULT 'unknown'` with values
-`natural`, `password`, `nfc_release`, `slow_exit`; the migration fills it
+`natural`, `password`, `nfc_release`, `slow_exit`, and `emergency` since
+2026-12-06 (a new string value, so no schema change); the migration fills it
 from `completedNaturally` (`natural` / `password`) for old rows.
 `completedNaturally` stays, since streaks and goals read it. Shares the
 version bump with `closing-moment` and `together-activity` when built
@@ -51,3 +52,24 @@ works".
 2. **Attesa:** 10 minuti di default, scelta tra 5, 10 e 15.
 3. **Pause di gruppo:** disponibile anche lì.
 4. **Testo in Cronologia:** "Finita senza password".
+
+
+## Emergency exit (2026-12-06)
+
+The unlock dialog ends with "Other ways out": one row per way (icon in a
+tinted circle, title, one line on what it costs): "Leave after N minutes"
+when the slow exit is on, and "Emergency" always, in the error color. Rows
+replaced the slow exit's paragraph and a bare red link, which testers found
+hard to read. `PasswordVerifyDialog` takes an optional `onEmergency`; its
+content lives in `PasswordVerifyCard` so screenshot tests can draw it
+outside the dialog window (`unlock-dialog-*`).
+
+Tapping "Emergency" closes the dialog and `BlockScreen` shows
+`EmergencyExitDialog` (`showEmergencyConfirm`, `rememberSaveable`): warning
+icon, centered title and text, a full-width filled "End now" in the error
+color and "Stay in the pause" under it (`emergency-dialog-*`). Confirming
+calls `BlockSessionController.emergencyExit()`, which ends the session with
+`EndReason.EMERGENCY` and, like the password, returns whether a host should
+offer to release the others. Nothing to persist and no alarm: it is
+immediate. It has no setting on purpose: the slow-exit setting decides how
+strict the pact is, never whether an emergency has a way out.

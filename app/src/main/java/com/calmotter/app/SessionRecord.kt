@@ -57,6 +57,7 @@ object EndReason {
     const val PASSWORD = "password"
     const val NFC_RELEASE = "nfc_release"
     const val SLOW_EXIT = "slow_exit"
+    const val EMERGENCY = "emergency"
     const val UNKNOWN = "unknown"
 }
 

@@ -177,7 +177,7 @@
     <string name="history_export">Esporta cronologia</string>
     <string name="history_export_empty">Nessuna pausa da esportare</string>
 
-    <string name="manage_allowed_apps">App che restano</string>
+    <string name="manage_allowed_apps">Profili</string>
     <string name="change_password">Cambia password</string>
     <string name="change_password_title">Cambia password</string>
     <string name="change_password_info">Solo chi conosce la password attuale può impostarne una nuova.</string>
@@ -188,13 +188,10 @@
     <string name="phrases_toggle_label">Mostra le frasi</string>
     <string name="manage_allowed_apps_password_prompt">Inserisci la password per modificare l\'elenco</string>
     <string name="confirm">Conferma</string>
-    <string name="allowed_apps_title">App che restano durante la pausa</string>
-    <string name="allowed_apps_title_blocklist">App bloccate durante la pausa</string>
-    <string name="allowed_apps_intro">Durante la pausa si ferma tutto, tranne il telefono e le app che scegli qui. Quelle scelte appaiono in cima.</string>
-    <string name="allowed_apps_intro_blocklist">Durante la pausa resta tutto raggiungibile, tranne le app che scegli qui.</string>
-    <string name="allowed_apps_mode_label">Durante la pausa</string>
-    <string name="allowed_apps_mode_allowlist">Solo queste</string>
-    <string name="allowed_apps_mode_blocklist">Tutte tranne queste</string>
+    <string name="allowed_apps_count_allowlist">Restano aperte · %1$d di %2$d</string>
+    <string name="allowed_apps_count_blocklist">Bloccate · %1$d</string>
+    <string name="allowed_apps_mode_allowlist">Blocca tutto, tranne</string>
+    <string name="allowed_apps_mode_blocklist">Blocca solo</string>
     <string name="allowed_apps_search">Cerca app</string>
     <string name="allowed_apps_clear_search">Cancella ricerca</string>
     <string name="allowed_apps_empty_filtered">Nessuna app trovata</string>
@@ -326,6 +323,7 @@
     <!-- Profili di app consentite (specs/allowed-app-profiles/) -->
     <string name="allowed_profile_default_name">Standard</string>
     <string name="allowed_profile_new">+ Nuovo</string>
+    <string name="allowed_profile_new_menu">Nuovo profilo</string>
     <string name="allowed_profile_edit_title">Modifica profilo</string>
     <string name="allowed_profile_delete_action">Elimina profilo</string>
     <string name="allowed_profile_delete">Elimina</string>
@@ -334,7 +332,18 @@
     <string name="allowed_profile_name_title">Nome del profilo</string>
     <string name="allowed_profile_name_hint">Es. Sera, Lavoro</string>
     <string name="allowed_profile_save">Salva</string>
-    <string name="home_profile_line">App che restano: %1$s</string>
+    <string name="profile_summary_all">Blocca tutto</string>
+    <string name="profile_summary_none">Non blocca nulla</string>
+    <plurals name="profile_summary_allowlist">
+        <item quantity="one">Blocca tutto, tranne %d app</item>
+        <item quantity="other">Blocca tutto, tranne %d app</item>
+    </plurals>
+    <plurals name="profile_summary_blocklist">
+        <item quantity="one">Blocca solo %d app</item>
+        <item quantity="other">Blocca solo %d app</item>
+    </plurals>
+    <string name="profile_summary_sound">Suono: %1$s</string>
+    <string name="home_profile_line">Profilo: %1$s</string>
     <string name="home_profile_line_blocklist">App bloccate: %1$s</string>
     <string name="home_profile_dialog_title">Quali app restano in questa pausa?</string>
     <!-- Attività da fare insieme (specs/together-activity/): prima persona plurale, una sola attività per voce -->
@@ -381,15 +390,21 @@
         <item quantity="one">Esci dopo %1$d minuto</item>
         <item quantity="other">Esci dopo %1$d minuti</item>
     </plurals>
-    <string name="slow_exit_context_title">Non riesci a raggiungere chi ha la password?</string>
-    <string name="slow_exit_context_body">La pausa può finire anche con un\'attesa. Resterà scritto in Cronologia.</string>
     <string name="slow_exit_stay">Resto in pausa</string>
     <string name="slow_exit_waiting">La pausa sta per finire, senza password</string>
+    <string name="history_item_emergency">Chiusa per emergenza</string>
+    <string name="emergency_exit_title">Chiudere subito la pausa?</string>
+    <string name="emergency_exit_body">Senza password e senza attesa, per i casi in cui serve davvero il telefono adesso. Resterà scritto in Cronologia come chiusa per emergenza.</string>
+    <string name="emergency_exit_confirm">Chiudi ora</string>
+    <string name="ways_out_label">Altre strade</string>
+    <string name="slow_exit_row_subtitle">Se non raggiungi chi ha la password. Resta in Cronologia.</string>
+    <string name="emergency_exit_row_title">Emergenza</string>
+    <string name="emergency_exit_row_subtitle">Chiudi subito, senza password né attesa.</string>
     <string name="settings_slow_exit_label">Uscita senza password</string>
     <string name="settings_slow_exit_off">Spenta</string>
     <string name="settings_slow_exit_pill">%1$d min</string>
     <string name="settings_slow_exit_dialog_body">Permette di chiudere la pausa senza password dopo un\'attesa. È più debole della password: sceglietela insieme.</string>
-    <string name="onboarding_slow_exit_note">Se non riuscite a raggiungervi, la pausa si chiude anche aspettando 10 minuti.</string>
+    <string name="onboarding_slow_exit_note">Se non riuscite a raggiungervi, la pausa si chiude anche aspettando 10 minuti. In caso di emergenza si chiude subito.</string>
     <!-- Time together in Cronologia (specs/together-history/) -->
     <string name="history_filter_together">Insieme</string>
     <string name="together_card_title">Con chi</string>
@@ -418,7 +433,7 @@
     <string name="schedule_duration_label">Durata</string>
     <string name="schedule_duration_shorter">Più breve</string>
     <string name="schedule_duration_longer">Più lunga</string>
-    <string name="schedule_profile_label">App che restano</string>
+    <string name="schedule_profile_label">Profilo</string>
     <string name="schedule_skip_next">Salta la prossima</string>
     <string name="schedule_delete">Elimina pausa</string>
     <string name="schedule_summary_short">%1$s · per %2$s</string>
@@ -476,7 +491,7 @@
     <string name="group_pause_other_version_lobby">L\'altro telefono ha un\'altra versione di Calm Otter: aggiorna l\'app su entrambi.</string>
     <!-- Informativa sull'accessibilità prima delle impostazioni di sistema (richiesta da Google Play) -->
     <string name="a11y_disclosure_title">Come Calm Otter usa l\'accessibilità</string>
-    <string name="a11y_disclosure_what">Calm Otter usa il servizio di accessibilità di Android solo per sapere quale app è in primo piano: per coprirla con la schermata della pausa e, se attivi “Dopo un uso lungo”, per contare il tempo a schermo acceso.</string>
+    <string name="a11y_disclosure_what">Calm Otter usa il servizio di accessibilità di Android solo per sapere quale app è in primo piano: per coprirla con la schermata della pausa e, se attivi “Dopo un uso lungo”, per contare il tempo a schermo acceso; se accendi la bolla, per mostrare il tempo della pausa sopra le altre app.</string>
     <string name="a11y_disclosure_not">Non legge il contenuto dello schermo né quello che scrivi. Non raccoglie, non salva e non invia questa informazione da nessuna parte: l\'app non usa internet.</string>
     <string name="a11y_disclosure_off">Puoi disattivarlo quando vuoi dalle impostazioni di Accessibilità.</string>
     <string name="a11y_disclosure_accept">Accetta e continua</string>
@@ -504,4 +519,24 @@
     <string name="quick_together_notification_text">%1$s, da adesso.</string>
     <string name="quick_together_join">Unisciti</string>
     <string name="quick_together_nfc_off">Attiva l\'NFC per avviare una pausa insieme con un tocco.</string>
+
+    <!-- Suono di relax generato dall'app (specs/relax-sound/) -->
+    <string name="relax_sound_label">Suono</string>
+    <string name="relax_sound_off">Nessuno</string>
+    <string name="relax_sound_rain">Pioggia</string>
+    <string name="relax_sound_waves">Onde</string>
+    <string name="relax_sound_brown">Rumore bruno</string>
+    <string name="relax_sound_drone">Drone</string>
+    <string name="relax_sound_default">Come in Impostazioni</string>
+    <string name="relax_sound_dialog_body">Il suono che accompagna la pausa. Ogni profilo può sceglierne uno suo.</string>
+    <string name="relax_sound_preview_hint">Tocca un suono per ascoltarlo.</string>
+    <string name="relax_sound_playing">%1$s · acceso</string>
+    <string name="relax_sound_stopped">%1$s · spento</string>
+
+    <!-- Bolla sopra le altre app (specs/floating-bubble/) -->
+    <string name="bubble_toggle_label">Bolla sulle altre app</string>
+    <string name="bubble_toggle_hint">Mostra il tempo che resta, o che manca all\'inizio, sopra le altre app</string>
+    <string name="bubble_upcoming">tra %1$s</string>
+    <string name="bubble_description_active">Pausa in corso, restano %1$s. Tocca per aprire Calm Otter</string>
+    <string name="bubble_description_upcoming">Una pausa inizia tra %1$s. Tocca per aprire Calm Otter</string>
 </resources>

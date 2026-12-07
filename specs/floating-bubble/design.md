@@ -1,6 +1,6 @@
 # Floating Bubble — Design
 
-> **Status: Proposed** (2026-11-07). Origin: issue #4.
+> **Status: Implemented** (release 1.1; proposed 2026-11-07). Origin: issue #4.
 
 ## Window
 

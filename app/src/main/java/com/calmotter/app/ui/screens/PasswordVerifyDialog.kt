@@ -1,5 +1,22 @@
 package com.calmotter.app.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -10,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
@@ -80,6 +96,42 @@ fun PasswordVerifyDialog(
     // Solo sullo sblocco della pausa, mai sugli altri usi di questo dialogo.
     onSlowExit: (() -> Unit)? = null,
     slowExitMinutes: Int = 0,
+    // Uscita d'emergenza (specs/slow-exit/, User Story 2): se non null, in
+    // fondo c'è "Emergenza? Chiudi subito". Il dialogo si chiude e il
+    // chiamante chiede la conferma. Solo sullo sblocco della pausa.
+    onEmergency: (() -> Unit)? = null,
+) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        PasswordVerifyCard(
+            passwordManager = passwordManager,
+            title = title,
+            confirmLabel = confirmLabel,
+            onDismiss = onDismiss,
+            onVerified = onVerified,
+            message = message,
+            onSlowExit = onSlowExit,
+            slowExitMinutes = slowExitMinutes,
+            onEmergency = onEmergency,
+        )
+    }
+}
+
+/**
+ * Il contenuto di [PasswordVerifyDialog], senza la finestra del dialogo:
+ * separato perché i test lo possano disegnare (nella finestra del dialogo
+ * l'occhio animato del campo password non lascia mai Compose a riposo).
+ */
+@Composable
+internal fun PasswordVerifyCard(
+    passwordManager: PasswordManager,
+    title: String,
+    confirmLabel: String,
+    onDismiss: () -> Unit,
+    onVerified: () -> Unit,
+    message: String?,
+    onSlowExit: (() -> Unit)?,
+    slowExitMinutes: Int,
+    onEmergency: (() -> Unit)?,
 ) {
     var password by remember { mutableStateOf("") }
     var statusText by remember { mutableStateOf("") }
@@ -114,139 +166,254 @@ fun PasswordVerifyDialog(
         pluralStringResource(R.plurals.password_locked_out, it, it)
     } ?: statusText
 
-    // BasicAlertDialog e non AlertDialog: AlertDialog mette sempre i bottoni
-    // in fondo, e l'uscita lenta va *sotto* "Annulla / Sblocca", come una
-    // strada a parte, non come un terzo bottone. Forma, colore e spaziature
-    // sono quelli di AlertDialog (AlertDialogDefaults, 24dp).
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-        ) {
-            Column(modifier = Modifier.padding(24.dp)) {
+    // Dentro un BasicAlertDialog e non un AlertDialog: AlertDialog mette
+    // sempre i bottoni in fondo, e le altre strade vanno *sotto* "Annulla /
+    // Sblocca", come strade a parte, non come altri bottoni. Forma, colore e
+    // spaziature sono quelli di AlertDialog (AlertDialogDefaults, 24dp).
+    Surface(
+        shape = AlertDialogDefaults.shape,
+        color = AlertDialogDefaults.containerColor,
+        tonalElevation = AlertDialogDefaults.TonalElevation,
+    ) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = AlertDialogDefaults.titleContentColor,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+            if (message != null) {
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = AlertDialogDefaults.titleContentColor,
-                    modifier = Modifier.padding(bottom = 16.dp),
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AlertDialogDefaults.textContentColor,
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
-                if (message != null) {
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AlertDialogDefaults.textContentColor,
-                        modifier = Modifier.padding(bottom = 12.dp),
-                    )
+            }
+            PasswordOutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = stringResource(R.string.hint_unlock_password),
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            )
+            // L'errore subito sotto il campo, piccolo e allineato al suo
+            // testo (16dp, come il supporting text di M3). Annunciato a
+            // TalkBack quando compare.
+            if (displayStatusText.isNotBlank()) {
+                Text(
+                    text = displayStatusText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 6.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            ) {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(android.R.string.cancel))
                 }
-                PasswordOutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = stringResource(R.string.hint_unlock_password),
+                Spacer(modifier = Modifier.width(8.dp))
+                TextButton(
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                // L'errore subito sotto il campo, piccolo e allineato al suo
-                // testo (16dp, come il supporting text di M3). Annunciato a
-                // TalkBack quando compare.
-                if (displayStatusText.isNotBlank()) {
-                    Text(
-                        text = displayStatusText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 6.dp)
-                            .semantics { liveRegion = LiveRegionMode.Polite }
-                    )
-                }
-                Row(
-                    horizontalArrangement = Arrangement.End,
-                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        enabled = !busy,
-                        onClick = {
-                            if (passwordManager.isLockedOut()) {
-                                isLockedOut = true
-                                return@TextButton
+                    onClick = {
+                        if (passwordManager.isLockedOut()) {
+                            isLockedOut = true
+                            return@TextButton
+                        }
+                        scope.launch {
+                            isVerifying = true
+                            // PBKDF2 fuori dal thread principale — vedi il
+                            // commento su isVerifying qui sopra.
+                            val verified = withContext(Dispatchers.Default) {
+                                passwordManager.verify(password)
                             }
-                            scope.launch {
-                                isVerifying = true
-                                // PBKDF2 fuori dal thread principale — vedi il
-                                // commento su isVerifying qui sopra.
-                                val verified = withContext(Dispatchers.Default) {
-                                    passwordManager.verify(password)
-                                }
-                                isVerifying = false
-                                if (verified) {
-                                    onDismiss()
-                                    onVerified()
+                            isVerifying = false
+                            if (verified) {
+                                onDismiss()
+                                onVerified()
+                            } else {
+                                password = ""
+                                if (passwordManager.isLockedOut()) {
+                                    isLockedOut = true
                                 } else {
-                                    password = ""
-                                    if (passwordManager.isLockedOut()) {
-                                        isLockedOut = true
-                                    } else {
-                                        statusText = wrongPasswordText
-                                    }
+                                    statusText = wrongPasswordText
                                 }
                             }
                         }
-                    ) {
-                        if (isVerifying) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp))
-                        } else {
-                            Text(confirmLabel)
-                        }
+                    }
+                ) {
+                    if (isVerifying) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                    } else {
+                        Text(confirmLabel)
                     }
                 }
-                if (onSlowExit != null) {
-                    SlowExitSection(minutes = slowExitMinutes, onStart = { onDismiss(); onSlowExit() })
-                }
+            }
+            if (onSlowExit != null || onEmergency != null) {
+                WaysOut(
+                    slowExitMinutes = slowExitMinutes,
+                    onSlowExit = onSlowExit?.let { { onDismiss(); it() } },
+                    onEmergency = onEmergency?.let { { onDismiss(); it() } },
+                )
             }
         }
     }
 }
 
 /**
- * L'uscita lenta come strada a parte, sotto la password: la situazione
- * ("non riesci a raggiungere chi ha la password?"), cosa comporta (si
- * aspetta, e resta in Cronologia) e l'azione con il suo prezzo ("Esci dopo
- * 10 minuti"). Prima era un link "Non ho la password" — una confessione più
- * che una scelta — che apriva un secondo dialogo di conferma (segnalato).
- * Ora il tocco avvia subito l'attesa: è lei la conferma, la schermata di
- * blocco la mostra con "Resto in pausa" per annullarla.
+ * Le altre strade per uscire, sotto la password: l'uscita lenta (se è
+ * accesa) e l'emergenza (sempre). Due righe con icona, titolo e una riga di
+ * spiegazione, invece di un paragrafo più un link rosso in fondo: si legge
+ * a colpo d'occhio cosa costa ognuna. L'uscita lenta parte al tocco (è
+ * l'attesa la conferma, si annulla con "Resto in pausa"); l'emergenza chiede
+ * conferma nel dialogo successivo ([EmergencyExitDialog]).
  */
 @Composable
-private fun SlowExitSection(minutes: Int, onStart: () -> Unit) {
+private fun WaysOut(slowExitMinutes: Int, onSlowExit: (() -> Unit)?, onEmergency: (() -> Unit)?) {
     HorizontalDivider(
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-        modifier = Modifier.padding(top = 16.dp, bottom = 16.dp),
+        modifier = Modifier.padding(top = 16.dp, bottom = 12.dp),
     )
     Text(
-        text = stringResource(R.string.slow_exit_context_title),
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
-    Text(
-        text = stringResource(R.string.slow_exit_context_body),
-        style = MaterialTheme.typography.bodyMedium,
+        text = stringResource(R.string.ways_out_label),
+        style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.muted(0.7f),
-        modifier = Modifier.padding(top = 2.dp),
+        modifier = Modifier.padding(bottom = 4.dp),
     )
-    // -12dp: il testo del TextButton cade allineato al paragrafo sopra.
-    TextButton(onClick = onStart, modifier = Modifier.padding(top = 4.dp).offset(x = (-12).dp)) {
-        Icon(
-            painter = painterResource(R.drawable.ic_hourglass),
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
+    if (onSlowExit != null) {
+        WayOutRow(
+            icon = { Icon(painterResource(R.drawable.ic_hourglass), contentDescription = null, modifier = Modifier.size(20.dp)) },
+            title = pluralStringResource(R.plurals.slow_exit_action, slowExitMinutes, slowExitMinutes),
+            subtitle = stringResource(R.string.slow_exit_row_subtitle),
+            tint = MaterialTheme.colorScheme.primary,
+            container = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+            onClick = onSlowExit,
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(pluralStringResource(R.plurals.slow_exit_action, minutes, minutes))
+    }
+    if (onEmergency != null) {
+        WayOutRow(
+            icon = { Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(20.dp)) },
+            title = stringResource(R.string.emergency_exit_row_title),
+            subtitle = stringResource(R.string.emergency_exit_row_subtitle),
+            tint = MaterialTheme.colorScheme.error,
+            container = MaterialTheme.colorScheme.error.copy(alpha = 0.10f),
+            onClick = onEmergency,
+        )
+    }
+}
+
+@Composable
+private fun WayOutRow(
+    icon: @Composable () -> Unit,
+    title: String,
+    subtitle: String,
+    tint: Color,
+    container: Color,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(container),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides tint) { icon() }
+        }
+        Column(modifier = Modifier.padding(start = 14.dp).weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = tint,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.muted(0.7f),
+            )
+        }
+    }
+}
+
+/**
+ * Conferma dell'uscita d'emergenza: un solo passo, chiaro su cosa succede.
+ * Icona in alto e testo centrato come un dialogo M3 con icona; l'azione
+ * distruttiva è il bottone pieno nel colore d'errore, "Resto in pausa" un
+ * bottone di testo sotto, a tutta larghezza come lei — due scelte nette,
+ * non due link affiancati.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EmergencyExitDialog(onStay: () -> Unit, onConfirm: () -> Unit) {
+    BasicAlertDialog(onDismissRequest = onStay) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(24.dp),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.error.copy(alpha = 0.12f)),
+                ) {
+                    Icon(
+                        Icons.Filled.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.emergency_exit_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = AlertDialogDefaults.titleContentColor,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 12.dp),
+                )
+                Text(
+                    text = stringResource(R.string.emergency_exit_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AlertDialogDefaults.textContentColor,
+                    textAlign = TextAlign.Center,
+                )
+                Button(
+                    onClick = onConfirm,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    contentPadding = CtaPadding,
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp).heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.emergency_exit_confirm))
+                }
+                TextButton(
+                    onClick = onStay,
+                    contentPadding = CtaPadding,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.slow_exit_stay))
+                }
+            }
+        }
     }
 }

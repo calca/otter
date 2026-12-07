@@ -1,6 +1,6 @@
 # Relax Sound — Design
 
-> **Status: Proposed** (2026-11-06). Not built yet.
+> **Status: Proposed** (2026-11-06). Built as a test build on 2026-11-06 (general sound, per-profile sound, block-screen toggle, host-only sound in a pause together); not released. Still missing: the guest label "plays on <host>'s phone" and the sound in the group recipe.
 
 ## Key files
 
@@ -23,12 +23,25 @@
 No assets. Samples are generated in blocks and written to the `AudioTrack`
 from a worker thread owned by the service.
 
-- **Brown noise:** integrated white noise with leakage, normalised.
-- **Rain:** pink-ish noise high-passed, with sparse random short bursts.
-- **Waves:** brown noise whose amplitude follows a slow envelope (about 8–12 s
-  period, slightly randomised).
-- **Drone:** two or three sine partials at low frequencies, slow amplitude
-  drift. No melody.
+Redone on 2026-12-06 after testing 1.1.0-rc1 ("not relaxing"): no bright
+hiss, no mechanical rhythm, slow irregular movement, levels aligned (rms
+about 0.13 for all four). Prototyped as WAV files first, then ported with
+the same values.
+
+- **Brown noise:** brown noise (leaky integrated white noise) low-passed at
+  350 Hz, with a very slow volume drift (new target every ~6 s), like
+  distant wind.
+- **Rain:** pink noise darkened by two low-pass poles at 500 Hz, a distant
+  rumble (pink noise at 90 Hz) under it, a few muffled drops (~9 per
+  second), a level that drifts every ~4 s.
+- **Waves:** each wave has its own length (9–15 s) and height; it rises in
+  a third of its time and recedes in the rest. Pink noise through a
+  two-pole low-pass that opens a little on the crest (250 → 1150 Hz), no
+  white foam.
+- **Drone:** a warm A major chord (A2, E3, A3, C#4), each note doubled and
+  detuned by 0.3% for slow beating, a soft second harmonic, each note
+  breathing on its own slow cycle (13–23 s), a veil of dark pink noise
+  under it. No melody.
 
 Randomness comes from `kotlin.random.Random`: this is audio,
 not security. Output at 22,050 Hz mono 16-bit: enough for these sounds and a

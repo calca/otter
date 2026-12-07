@@ -81,4 +81,13 @@ class SessionCsvExporterTest {
         )
         assertTrue(lines(SessionCsvExporter.toCsv(listOf(record)))[1].contains(",60,20,senza password,"))
     }
+
+    @Test
+    fun anEmergencyExitIsExportedAsSuch() {
+        val record = SessionRecord(
+            startTimeMs = ms(2024, Calendar.JUNE, 15, 9, 5), plannedMinutes = 60, effectiveMinutes = 5,
+            completedNaturally = false, endReason = EndReason.EMERGENCY,
+        )
+        assertTrue(lines(SessionCsvExporter.toCsv(listOf(record)))[1].contains(",60,5,emergenza,"))
+    }
 }

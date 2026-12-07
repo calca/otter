@@ -1,6 +1,6 @@
 # Floating Bubble — Requirements
 
-> **Status: Proposed** (2026-11-07). Not built yet. Origin: issue #4.
+> **Status: Implemented** (release 1.1; proposed 2026-11-07). Not built yet. Origin: issue #4.
 
 ## Context
 
@@ -17,10 +17,11 @@ can see it is on and how long is left when only some apps are blocked.
 
 ### Acceptance Criteria
 
-1. WHEN a pause is active and the profile is in "all except these" mode
-   (blocklist) THEN the system SHALL show a bubble over the permitted apps
-   with the remaining time. With the "only these" mode everything else is
-   already covered by the block screen, so no bubble is shown.
+1. WHEN a pause is active THEN the system SHALL show a bubble with the
+   remaining time over any app except Calm Otter itself. As built, the mode
+   is not checked: with "only these" (allowlist) the bubble simply shows
+   over the few allowed apps, since everything else is covered by the
+   block screen. (The proposal limited it to "all except these".)
 2. Tapping the bubble SHALL open the block screen; it SHALL NOT end or
    loosen the pause and SHALL NOT ask for the password.
 3. THE bubble SHALL disappear when the pause ends, for any reason.
@@ -53,5 +54,6 @@ it does not catch me in the middle of something.
 
 ## Out of scope
 
-- Group pauses (guests see their own state on the block screen).
+- A separate behaviour for group pauses: as built, anyone in a pause sees
+  the bubble the same way, guests included, if they turned it on.
 - Controls on the bubble (pause, extend, unlock).

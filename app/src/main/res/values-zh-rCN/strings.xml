@@ -155,7 +155,7 @@
     <string name="history_export">导出历史记录</string>
     <string name="history_export_empty">没有可导出的暂停记录</string>
 
-    <string name="manage_allowed_apps">保留的应用</string>
+    <string name="manage_allowed_apps">配置</string>
     <string name="change_password">修改密码</string>
     <string name="change_password_title">修改密码</string>
     <string name="change_password_info">只有知道当前密码的人才能设置新密码。</string>
@@ -166,13 +166,10 @@
     <string name="phrases_toggle_label">显示语句</string>
     <string name="manage_allowed_apps_password_prompt">输入密码以编辑列表</string>
     <string name="confirm">确认</string>
-    <string name="allowed_apps_title">暂停期间保留的应用</string>
-    <string name="allowed_apps_title_blocklist">暂停期间被屏蔽的应用</string>
-    <string name="allowed_apps_intro">暂停期间，除了电话和你在这里选择的应用，其他一切都会停止。已选择的应用显示在最上方。</string>
-    <string name="allowed_apps_intro_blocklist">暂停期间，除了你在这里选择的应用，其他一切仍可使用。</string>
-    <string name="allowed_apps_mode_label">暂停期间</string>
-    <string name="allowed_apps_mode_allowlist">仅限这些</string>
-    <string name="allowed_apps_mode_blocklist">除这些之外全部</string>
+    <string name="allowed_apps_count_allowlist">保留 · %1$d / %2$d</string>
+    <string name="allowed_apps_count_blocklist">已屏蔽 · %1$d</string>
+    <string name="allowed_apps_mode_allowlist">全部屏蔽，除了</string>
+    <string name="allowed_apps_mode_blocklist">只屏蔽</string>
     <string name="allowed_apps_search">搜索应用</string>
     <string name="allowed_apps_clear_search">清除搜索</string>
     <string name="allowed_apps_empty_filtered">未找到应用</string>
@@ -292,6 +289,7 @@
     <!-- Profili di app consentite (specs/allowed-app-profiles/) -->
     <string name="allowed_profile_default_name">标准</string>
     <string name="allowed_profile_new">+ 新建</string>
+    <string name="allowed_profile_new_menu">新建配置</string>
     <string name="allowed_profile_edit_title">编辑配置</string>
     <string name="allowed_profile_delete_action">删除配置</string>
     <string name="allowed_profile_delete">删除</string>
@@ -300,7 +298,16 @@
     <string name="allowed_profile_name_title">配置名称</string>
     <string name="allowed_profile_name_hint">例如：晚间、工作</string>
     <string name="allowed_profile_save">保存</string>
-    <string name="home_profile_line">保留的应用：%1$s</string>
+    <string name="profile_summary_all">屏蔽全部</string>
+    <string name="profile_summary_none">不屏蔽任何应用</string>
+    <plurals name="profile_summary_allowlist">
+        <item quantity="other">屏蔽全部，除了 %d 个应用</item>
+    </plurals>
+    <plurals name="profile_summary_blocklist">
+        <item quantity="other">只屏蔽 %d 个应用</item>
+    </plurals>
+    <string name="profile_summary_sound">声音：%1$s</string>
+    <string name="home_profile_line">配置：%1$s</string>
     <string name="home_profile_line_blocklist">被屏蔽的应用：%1$s</string>
     <string name="home_profile_dialog_title">这次暂停保留哪些应用？</string>
     <!-- Attività da fare insieme (specs/together-activity/): prima persona plurale, una sola attività per voce -->
@@ -346,15 +353,21 @@
     <plurals name="slow_exit_action">
         <item quantity="other">%1$d 分钟后离开</item>
     </plurals>
-    <string name="slow_exit_context_title">联系不上掌握密码的人？</string>
-    <string name="slow_exit_context_body">暂停也可以在等待后结束，并会记录在历史记录中。</string>
     <string name="slow_exit_stay">继续暂停</string>
     <string name="slow_exit_waiting">暂停即将结束，未使用密码</string>
+    <string name="history_item_emergency">因紧急情况而结束</string>
+    <string name="emergency_exit_title">立即结束暂停？</string>
+    <string name="emergency_exit_body">无需密码，无需等待，适用于你此刻确实需要用手机的情况。历史记录中会标为因紧急情况而结束。</string>
+    <string name="emergency_exit_confirm">立即结束</string>
+    <string name="ways_out_label">其他方式</string>
+    <string name="slow_exit_row_subtitle">联系不上掌握密码的人时使用。会记录在历史记录中。</string>
+    <string name="emergency_exit_row_title">紧急情况</string>
+    <string name="emergency_exit_row_subtitle">立即结束，无需密码，无需等待。</string>
     <string name="settings_slow_exit_label">无需密码离开</string>
     <string name="settings_slow_exit_off">关闭</string>
     <string name="settings_slow_exit_pill">%1$d 分钟</string>
     <string name="settings_slow_exit_dialog_body">等待一段时间后，无需密码即可结束暂停。比密码更宽松：请一起商量后再选择。</string>
-    <string name="onboarding_slow_exit_note">如果你们联系不上彼此，等待 10 分钟后暂停也会结束。</string>
+    <string name="onboarding_slow_exit_note">如果你们联系不上彼此，等待 10 分钟后暂停也会结束。紧急情况下可立即结束。</string>
     <!-- Time together in Cronologia (specs/together-history/) -->
     <string name="history_filter_together">共度</string>
     <string name="together_card_title">与谁</string>
@@ -382,7 +395,7 @@
     <string name="schedule_duration_label">时长</string>
     <string name="schedule_duration_shorter">更短</string>
     <string name="schedule_duration_longer">更长</string>
-    <string name="schedule_profile_label">保留的应用</string>
+    <string name="schedule_profile_label">配置</string>
     <string name="schedule_skip_next">跳过下一次</string>
     <string name="schedule_delete">删除暂停</string>
     <string name="schedule_summary_short">%1$s · 时长%2$s</string>
@@ -438,7 +451,7 @@
     <string name="group_pause_other_version_lobby">对方手机上的 Calm Otter 版本不同：请在两部手机上更新应用。</string>
     <!-- Informativa sull'accessibilità prima delle impostazioni di sistema (richiesta da Google Play) -->
     <string name="a11y_disclosure_title">Calm Otter 如何使用无障碍功能</string>
-    <string name="a11y_disclosure_what">Calm Otter 仅使用 Android 的无障碍服务来识别当前位于前台的应用：以便用暂停界面将其覆盖；如果你开启“长时间使用后”，还会用来统计屏幕亮起的时间。</string>
+    <string name="a11y_disclosure_what">Calm Otter 仅使用 Android 的无障碍服务来识别当前位于前台的应用：以便用暂停界面将其覆盖；如果你开启“长时间使用后”，还会用来统计屏幕亮起的时间；如果你开启悬浮气泡，还会用来在其他应用上方显示暂停时间。</string>
     <string name="a11y_disclosure_not">它不会读取屏幕上的内容或你输入的文字，也不会收集、存储或向任何地方发送这些信息：应用不使用互联网。</string>
     <string name="a11y_disclosure_off">你可以随时在无障碍设置中关闭它。</string>
     <string name="a11y_disclosure_accept">同意并继续</string>
@@ -466,4 +479,24 @@
     <string name="quick_together_notification_text">%1$s，现在开始。</string>
     <string name="quick_together_join">加入</string>
     <string name="quick_together_nfc_off">打开 NFC，一碰即可开始共同暂停。</string>
+
+    <!-- Sound generated by the app (specs/relax-sound/) -->
+    <string name="relax_sound_label">声音</string>
+    <string name="relax_sound_off">无</string>
+    <string name="relax_sound_rain">雨声</string>
+    <string name="relax_sound_waves">海浪</string>
+    <string name="relax_sound_brown">棕噪声</string>
+    <string name="relax_sound_drone">低频长音</string>
+    <string name="relax_sound_default">跟随设置</string>
+    <string name="relax_sound_dialog_body">暂停时陪伴你的声音。每个配置可以选择自己的声音。</string>
+    <string name="relax_sound_preview_hint">点按声音即可试听。</string>
+    <string name="relax_sound_playing">%1$s · 开</string>
+    <string name="relax_sound_stopped">%1$s · 关</string>
+
+    <!-- 悬浮气泡 -->
+    <string name="bubble_toggle_label">其他应用上的气泡</string>
+    <string name="bubble_toggle_hint">在其他应用上方显示剩余时间或距离开始的时间</string>
+    <string name="bubble_upcoming">%1$s后</string>
+    <string name="bubble_description_active">暂停进行中，还剩 %1$s。点按打开 Calm Otter</string>
+    <string name="bubble_description_upcoming">暂停将在 %1$s后开始。点按打开 Calm Otter</string>
 </resources>

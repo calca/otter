@@ -175,7 +175,7 @@
     <string name="history_export">Export history</string>
     <string name="history_export_empty">No pauses to export</string>
 
-    <string name="manage_allowed_apps">Apps that stay</string>
+    <string name="manage_allowed_apps">Profiles</string>
     <string name="change_password">Change password</string>
     <string name="change_password_title">Change password</string>
     <string name="change_password_info">Only someone who knows the current password can set a new one.</string>
@@ -186,13 +186,10 @@
     <string name="phrases_toggle_label">Show phrases</string>
     <string name="manage_allowed_apps_password_prompt">Enter the password to edit the list</string>
     <string name="confirm">Confirm</string>
-    <string name="allowed_apps_title">Apps that stay during a pause</string>
-    <string name="allowed_apps_title_blocklist">Apps blocked during a pause</string>
-    <string name="allowed_apps_intro">During a pause everything stops except the phone and the apps you pick here. Picked ones appear at the top.</string>
-    <string name="allowed_apps_intro_blocklist">During a pause everything stays reachable except the apps you pick here.</string>
-    <string name="allowed_apps_mode_label">During the pause</string>
-    <string name="allowed_apps_mode_allowlist">Only these</string>
-    <string name="allowed_apps_mode_blocklist">All except these</string>
+    <string name="allowed_apps_count_allowlist">Stay open · %1$d of %2$d</string>
+    <string name="allowed_apps_count_blocklist">Blocked · %1$d</string>
+    <string name="allowed_apps_mode_allowlist">Block all except</string>
+    <string name="allowed_apps_mode_blocklist">Block only</string>
     <string name="allowed_apps_search">Search apps</string>
     <string name="allowed_apps_clear_search">Clear search</string>
     <string name="allowed_apps_empty_filtered">No apps found</string>
@@ -323,6 +320,7 @@
     <!-- Profili di app consentite (specs/allowed-app-profiles/) -->
     <string name="allowed_profile_default_name">Standard</string>
     <string name="allowed_profile_new">+ New</string>
+    <string name="allowed_profile_new_menu">New profile</string>
     <string name="allowed_profile_edit_title">Edit profile</string>
     <string name="allowed_profile_delete_action">Delete profile</string>
     <string name="allowed_profile_delete">Delete</string>
@@ -331,7 +329,18 @@
     <string name="allowed_profile_name_title">Profile name</string>
     <string name="allowed_profile_name_hint">E.g. Evening, Work</string>
     <string name="allowed_profile_save">Save</string>
-    <string name="home_profile_line">Apps that stay: %1$s</string>
+    <string name="profile_summary_all">Blocks everything</string>
+    <string name="profile_summary_none">Blocks nothing</string>
+    <plurals name="profile_summary_allowlist">
+        <item quantity="one">Blocks everything except %d app</item>
+        <item quantity="other">Blocks everything except %d apps</item>
+    </plurals>
+    <plurals name="profile_summary_blocklist">
+        <item quantity="one">Blocks only %d app</item>
+        <item quantity="other">Blocks only %d apps</item>
+    </plurals>
+    <string name="profile_summary_sound">Sound: %1$s</string>
+    <string name="home_profile_line">Profile: %1$s</string>
     <string name="home_profile_line_blocklist">Blocked apps: %1$s</string>
     <string name="home_profile_dialog_title">Which apps stay in this pause?</string>
     <!-- Attività da fare insieme (specs/together-activity/): prima persona plurale, una sola attività per voce -->
@@ -378,15 +387,21 @@
         <item quantity="one">Leave after %1$d minute</item>
         <item quantity="other">Leave after %1$d minutes</item>
     </plurals>
-    <string name="slow_exit_context_title">Can\'t reach whoever holds the password?</string>
-    <string name="slow_exit_context_body">The pause can also end with a wait. It will show in History.</string>
     <string name="slow_exit_stay">Stay in the pause</string>
     <string name="slow_exit_waiting">The pause is ending, without the password</string>
+    <string name="history_item_emergency">Ended for an emergency</string>
+    <string name="emergency_exit_title">End the pause now?</string>
+    <string name="emergency_exit_body">No password and no wait, for when you really need your phone right now. It will show in History as ended for an emergency.</string>
+    <string name="emergency_exit_confirm">End now</string>
+    <string name="ways_out_label">Other ways out</string>
+    <string name="slow_exit_row_subtitle">If you can\'t reach whoever holds the password. It shows in History.</string>
+    <string name="emergency_exit_row_title">Emergency</string>
+    <string name="emergency_exit_row_subtitle">End it now, with no password and no wait.</string>
     <string name="settings_slow_exit_label">Leave without password</string>
     <string name="settings_slow_exit_off">Off</string>
     <string name="settings_slow_exit_pill">%1$d min</string>
     <string name="settings_slow_exit_dialog_body">Lets the pause end without the password after a wait. Weaker than the password: choose it together.</string>
-    <string name="onboarding_slow_exit_note">If you can\'t reach each other, a pause also ends by waiting 10 minutes.</string>
+    <string name="onboarding_slow_exit_note">If you can\'t reach each other, a pause also ends by waiting 10 minutes. In an emergency it ends at once.</string>
     <!-- Time together in Cronologia (specs/together-history/) -->
     <string name="history_filter_together">Together</string>
     <string name="together_card_title">With whom</string>
@@ -415,7 +430,7 @@
     <string name="schedule_duration_label">Duration</string>
     <string name="schedule_duration_shorter">Shorter</string>
     <string name="schedule_duration_longer">Longer</string>
-    <string name="schedule_profile_label">Apps that stay</string>
+    <string name="schedule_profile_label">Profile</string>
     <string name="schedule_skip_next">Skip the next one</string>
     <string name="schedule_delete">Delete pause</string>
     <string name="schedule_summary_short">%1$s · for %2$s</string>
@@ -473,7 +488,7 @@
     <string name="group_pause_other_version_lobby">The other phone has a different version of Calm Otter: update the app on both.</string>
     <!-- Informativa sull'accessibilità prima delle impostazioni di sistema (richiesta da Google Play) -->
     <string name="a11y_disclosure_title">How Calm Otter uses Accessibility</string>
-    <string name="a11y_disclosure_what">Calm Otter uses Android\'s Accessibility service only to know which app is in the foreground: to cover it with the pause screen and, if you turn on “After long use”, to count the time with the screen on.</string>
+    <string name="a11y_disclosure_what">Calm Otter uses Android\'s Accessibility service only to know which app is in the foreground: to cover it with the pause screen and, if you turn on “After long use”, to count the time with the screen on; if you turn on the bubble, to show the pause time over other apps.</string>
     <string name="a11y_disclosure_not">It doesn\'t read what\'s on the screen or what you type. It doesn\'t collect, store or send this information anywhere: the app doesn\'t use the internet.</string>
     <string name="a11y_disclosure_off">You can turn it off at any time in Accessibility settings.</string>
     <string name="a11y_disclosure_accept">Agree and continue</string>
@@ -501,4 +516,24 @@
     <string name="quick_together_notification_text">%1$s, starting now.</string>
     <string name="quick_together_join">Join</string>
     <string name="quick_together_nfc_off">Turn on NFC to start a pause together with one tap.</string>
+
+    <!-- Sound generated by the app (specs/relax-sound/) -->
+    <string name="relax_sound_label">Sound</string>
+    <string name="relax_sound_off">None</string>
+    <string name="relax_sound_rain">Rain</string>
+    <string name="relax_sound_waves">Waves</string>
+    <string name="relax_sound_brown">Brown noise</string>
+    <string name="relax_sound_drone">Drone</string>
+    <string name="relax_sound_default">Same as Settings</string>
+    <string name="relax_sound_dialog_body">The sound that goes with a pause. Each profile can pick its own.</string>
+    <string name="relax_sound_preview_hint">Tap a sound to hear it.</string>
+    <string name="relax_sound_playing">%1$s · on</string>
+    <string name="relax_sound_stopped">%1$s · off</string>
+
+    <!-- Floating bubble (specs/floating-bubble/) -->
+    <string name="bubble_toggle_label">Bubble over other apps</string>
+    <string name="bubble_toggle_hint">Shows the time left, or until the start, over other apps</string>
+    <string name="bubble_upcoming">in %1$s</string>
+    <string name="bubble_description_active">Pause running, %1$s left. Tap to open Calm Otter</string>
+    <string name="bubble_description_upcoming">A pause starts in %1$s. Tap to open Calm Otter</string>
 </resources>

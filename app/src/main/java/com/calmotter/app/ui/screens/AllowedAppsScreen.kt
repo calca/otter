@@ -4,14 +4,17 @@ import android.graphics.Bitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,8 +34,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
@@ -48,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,14 +59,10 @@ import androidx.compose.ui.unit.sp
 import com.calmotter.app.AllowedAppsManager
 import com.calmotter.app.AllowedAppsMode
 import com.calmotter.app.AllowedAppsProfile
+import com.calmotter.app.sound.RelaxSound
 import com.calmotter.app.R
 import com.calmotter.app.ui.theme.muted
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 
 /**
  * Modello UI di una singola app installata sul dispositivo.
@@ -115,16 +113,12 @@ fun AllowedAppsScreen(
     apps: List<AppItem>,
     onToggle: (AppItem) -> Unit,
     onRefresh: () -> Unit,
-    // Profili (specs/allowed-app-profiles/): quale si sta modificando e le
-    // azioni su di essi. Tutta la schermata è già dietro la password.
-    profiles: List<AllowedAppsProfile> = emptyList(),
-    editingProfileId: Int = AllowedAppsManager.DEFAULT_PROFILE_ID,
-    canCreateProfile: Boolean = false,
-    onSelectProfile: (Int) -> Unit = {},
-    onCreateProfile: (String) -> Unit = {},
-    onRenameProfile: (String) -> Unit = {},
-    onDeleteProfile: () -> Unit = {},
+    // Il profilo di questa pagina (specs/allowed-app-profiles/): si sceglie
+    // prima, in ProfilesScreen; nome ed eliminazione stanno nell'ActionBar.
+    // Tutta la schermata è già dietro la password.
+    profile: AllowedAppsProfile? = null,
     onChangeMode: (AllowedAppsMode) -> Unit = {},
+    onChangeSound: (RelaxSound?) -> Unit = {},
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
 
@@ -132,88 +126,159 @@ fun AllowedAppsScreen(
         if (searchQuery.isEmpty()) apps
         else apps.filter { it.label.contains(searchQuery, ignoreCase = true) }
     }
-    val editingMode = profiles.firstOrNull { it.id == editingProfileId }?.mode ?: AllowedAppsMode.ALLOWLIST
+    val editingMode = profile?.mode ?: AllowedAppsMode.ALLOWLIST
+    val pickedCount = apps.count { it.isAllowed }
 
-    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-        if (profiles.isNotEmpty()) {
-            ProfileBar(
-                profiles = profiles,
-                editingProfileId = editingProfileId,
-                canCreateProfile = canCreateProfile,
-                onSelectProfile = onSelectProfile,
-                onCreateProfile = onCreateProfile,
-                onRenameProfile = onRenameProfile,
-                onDeleteProfile = onDeleteProfile,
-            )
-            ModePicker(mode = editingMode, onChange = onChangeMode)
-        }
-        CalmTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            label = stringResource(R.string.allowed_apps_search),
-            leadingIcon = {
-                Icon(imageVector = Icons.Default.Search, contentDescription = null)
-            },
-            trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { searchQuery = "" }) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.allowed_apps_clear_search)
-                        )
-                    }
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = PageMargin, vertical = 16.dp)
-        )
-
-        Text(
-            text = stringResource(
-                if (editingMode == AllowedAppsMode.BLOCKLIST) R.string.allowed_apps_intro_blocklist
-                else R.string.allowed_apps_intro
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 13.sp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = PageMargin)
-                .padding(bottom = 8.dp)
-        )
-
-        PullToRefreshBox(
-            isRefreshing = isLoading,
-            onRefresh = onRefresh,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+    // Il meno possibile sopra la lista (segnalato: "troppe pillole e troppo
+    // testo, le app troppo in basso"): il suono è una riga che apre un
+    // dialogo, la regola un solo controllo a due segmenti; cosa significa
+    // una spunta lo dice la riga del conteggio subito sopra le app. Tutto
+    // scorre insieme alla lista.
+    PullToRefreshBox(
+        isRefreshing = isLoading,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
         ) {
-            if (!isLoading && filteredApps.isEmpty()) {
-                Box(
+            if (profile != null) {
+                item(key = "sound") {
+                    SoundRow(selected = profile.sound, onChange = onChangeSound)
+                }
+                item(key = "mode") {
+                    ModePicker(mode = editingMode, onChange = onChangeMode)
+                }
+            }
+            item(key = "search") {
+                CalmTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = stringResource(R.string.allowed_apps_search),
+                    leadingIcon = {
+                        Icon(imageVector = Icons.Default.Search, contentDescription = null)
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(
+                                    imageVector = Icons.Default.Clear,
+                                    contentDescription = stringResource(R.string.allowed_apps_clear_search)
+                                )
+                            }
+                        }
+                    },
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                        .fillMaxWidth()
+                        .padding(horizontal = PageMargin, vertical = 12.dp)
+                )
+            }
+            item(key = "count") {
+                Text(
+                    text = if (editingMode == AllowedAppsMode.BLOCKLIST) {
+                        stringResource(R.string.allowed_apps_count_blocklist, pickedCount)
+                    } else {
+                        stringResource(R.string.allowed_apps_count_allowlist, pickedCount, AllowedAppsManager.MAX_ALLOWED_APPS)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = PageMargin)
+                        .padding(bottom = 6.dp)
+                        .semantics { heading() },
+                )
+            }
+            if (!isLoading && filteredApps.isEmpty()) {
+                item(key = "empty") {
                     Text(
                         text = stringResource(R.string.allowed_apps_empty_filtered),
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                         fontSize = 15.sp,
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 8.dp)
-                ) {
-                    items(filteredApps, key = { it.packageName }) { item ->
-                        AppRow(item = item, onToggle = onToggle)
-                    }
+                items(filteredApps, key = { it.packageName }) { item ->
+                    AppRow(item = item, onToggle = onToggle)
                 }
             }
         }
+    }
+}
+
+/**
+ * Una riga "etichetta … valore", alta almeno 48dp, tutta toccabile:
+ * profilo e suono stanno ciascuno su una riga invece che in una fila di
+ * pillole. TalkBack la legge una volta, "Profilo, Standard".
+ */
+@Composable
+private fun ChoiceRow(label: String, value: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = PageMargin, vertical = 6.dp)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Text(
+            text = label,
+            color = MaterialTheme.colorScheme.muted(0.7f),
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 4.dp).size(20.dp),
+        )
+    }
+}
+
+/** Il suono del profilo: una riga, e le scelte in un dialogo (come in Impostazioni). */
+@Composable
+private fun SoundRow(selected: RelaxSound?, onChange: (RelaxSound?) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    ChoiceRow(
+        label = stringResource(R.string.relax_sound_label),
+        value = stringResource(selected?.labelRes ?: R.string.relax_sound_default),
+        icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        onClick = { open = true },
+    )
+    if (open) {
+        // Il dialogo resta aperto dopo la scelta: il suono toccato si sente
+        // finché non si chiude (prima la scelta lo chiudeva, alla cieca).
+        val context = LocalContext.current
+        val preview = rememberSoundPreview {
+            AllowedAppsManager.getInstance(context).generalSound()
+        }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.relax_sound_label)) },
+            text = {
+                SoundPicker(
+                    selected = selected,
+                    allowDefault = true,
+                    showLabel = false,
+                    onChange = onChange,
+                    onPreview = preview,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(android.R.string.ok)) }
+            },
+        )
     }
 }
 
@@ -304,156 +369,83 @@ private fun calmSwitchColors(): SwitchColors = SwitchDefaults.colors(
 /** Lunghezza massima del nome di un profilo: deve stare in una pillola. */
 private const val PROFILE_NAME_MAX = 20
 
-/**
- * Le pillole dei profili in cima alla schermata, più "Nuovo" finché c'è
- * posto. Il profilo scelto, se non è lo Standard, porta una matita: toccarlo
- * apre "Modifica profilo" (nome, e in fondo "Elimina profilo"). Prima
- * "Rinomina" ed "Elimina" stavano sotto le pillole come due link sciolti,
- * staccati dal profilo a cui si riferivano.
- */
-@OptIn(ExperimentalLayoutApi::class)
+/** Conferma prima di eliminare un profilo (dalla pagina del profilo). */
 @Composable
-private fun ProfileBar(
-    profiles: List<AllowedAppsProfile>,
-    editingProfileId: Int,
-    canCreateProfile: Boolean,
-    onSelectProfile: (Int) -> Unit,
-    onCreateProfile: (String) -> Unit,
-    onRenameProfile: (String) -> Unit,
-    onDeleteProfile: () -> Unit,
-) {
-    var naming by rememberSaveable { mutableStateOf<String?>(null) } // null = nessun dialogo; "" = nuovo
-    var editingName by rememberSaveable { mutableStateOf(false) }
-    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
-    val editing = profiles.firstOrNull { it.id == editingProfileId } ?: profiles.first()
-
-    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            profiles.forEach { profile ->
-                val editable = profile.id == editing.id && !profile.isDefault
-                CalmPill(
-                    label = profile.name,
-                    selected = profile.id == editing.id,
-                    trailingIcon = if (editable) Icons.Filled.Edit else null,
-                    trailingIconDescription = stringResource(R.string.allowed_profile_edit_title),
-                    onClick = { if (editable) editingName = true else onSelectProfile(profile.id) },
-                )
+internal fun ProfileDeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.allowed_profile_delete_title, name)) },
+        text = { Text(stringResource(R.string.allowed_profile_delete_body)) },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                Text(stringResource(R.string.allowed_profile_delete))
             }
-            if (canCreateProfile) {
-                CalmPill(
-                    label = stringResource(R.string.allowed_profile_new),
-                    selected = false,
-                    isChoice = false,
-                    onClick = { naming = "" },
-                )
-            }
-        }
-    }
-
-    naming?.let { initial ->
-        ProfileNameDialog(
-            initial = initial,
-            onDismiss = { naming = null },
-            onConfirm = { onCreateProfile(it); naming = null },
-        )
-    }
-    if (editingName) {
-        ProfileNameDialog(
-            initial = editing.name,
-            title = stringResource(R.string.allowed_profile_edit_title),
-            onDismiss = { editingName = false },
-            onConfirm = { onRenameProfile(it); editingName = false },
-            onDelete = { editingName = false; confirmingDelete = true },
-        )
-    }
-    if (confirmingDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmingDelete = false },
-            title = { Text(stringResource(R.string.allowed_profile_delete_title, editing.name)) },
-            text = { Text(stringResource(R.string.allowed_profile_delete_body)) },
-            confirmButton = {
-                TextButton(onClick = { onDeleteProfile(); confirmingDelete = false }) {
-                    Text(stringResource(R.string.allowed_profile_delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingDelete = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
-        )
-    }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+        },
+    )
 }
 
 /**
- * Allowlist ("Solo queste") o blocklist ("Tutte tranne queste") per il
- * profilo in modifica — stesso idioma delle pillole di durata/profilo
- * ([CalmPill] come scelta a due esclusiva, non un componente nuovo).
- * Cambiare modalità non svuota [AllowedAppsProfile.packages]: le stesse app
- * selezionate vengono reinterpretate col nuovo significato.
+ * La regola del profilo in un solo controllo a due segmenti: "Blocca tutto,
+ * tranne" (allowlist) o "Blocca solo" (blocklist). Niente etichetta né
+ * paragrafo: la riga del conteggio sopra la lista dice cosa vuol dire una
+ * spunta. Cambiare regola non svuota [AllowedAppsProfile.packages]: le
+ * stesse app cambiano significato.
  */
 @Composable
 private fun ModePicker(mode: AllowedAppsMode, onChange: (AllowedAppsMode) -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = PageMargin, vertical = 8.dp)) {
-        Text(
-            text = stringResource(R.string.allowed_apps_mode_label),
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.muted(0.7f),
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(top = 6.dp),
-        ) {
-            CalmPill(
-                label = stringResource(R.string.allowed_apps_mode_allowlist),
-                selected = mode == AllowedAppsMode.ALLOWLIST,
-                onClick = { onChange(AllowedAppsMode.ALLOWLIST) },
-            )
-            CalmPill(
-                label = stringResource(R.string.allowed_apps_mode_blocklist),
-                selected = mode == AllowedAppsMode.BLOCKLIST,
-                onClick = { onChange(AllowedAppsMode.BLOCKLIST) },
+    val options = listOf(
+        AllowedAppsMode.ALLOWLIST to R.string.allowed_apps_mode_allowlist,
+        AllowedAppsMode.BLOCKLIST to R.string.allowed_apps_mode_blocklist,
+    )
+    // Colori espliciti: i default usano secondaryContainer, che le palette
+    // non personalizzano (vedi CLAUDE.md, "Theming").
+    val colors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.primary,
+        activeContentColor = MaterialTheme.colorScheme.onPrimary,
+        activeBorderColor = MaterialTheme.colorScheme.primary,
+        inactiveContainerColor = MaterialTheme.colorScheme.background,
+        inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+        inactiveBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+    )
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PageMargin, vertical = 8.dp),
+    ) {
+        options.forEachIndexed { index, (value, label) ->
+            SegmentedButton(
+                selected = mode == value,
+                onClick = { onChange(value) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                colors = colors,
+                icon = {},
+                label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
 }
 
 @Composable
-private fun ProfileNameDialog(
+internal fun ProfileNameDialog(
     initial: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
     title: String = stringResource(R.string.allowed_profile_name_title),
-    onDelete: (() -> Unit)? = null,
 ) {
     var name by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
-                CalmTextField(
-                    value = name,
-                    onValueChange = { name = it.take(PROFILE_NAME_MAX) },
-                    label = stringResource(R.string.allowed_profile_name_hint),
-                )
-                // Separata dal nome e in rosso: l'unica azione distruttiva
-                // del dialogo, che comunque chiede conferma.
-                if (onDelete != null) {
-                    Spacer(Modifier.height(16.dp))
-                    TextButton(
-                        onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.allowed_profile_delete_action))
-                    }
-                }
-            }
+            CalmTextField(
+                value = name,
+                onValueChange = { name = it.take(PROFILE_NAME_MAX) },
+                label = stringResource(R.string.allowed_profile_name_hint),
+            )
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(name.trim()) }, enabled = name.isNotBlank()) {

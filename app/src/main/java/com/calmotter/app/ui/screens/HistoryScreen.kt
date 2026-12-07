@@ -423,6 +423,7 @@ private fun SessionRow(session: SessionRecord) {
                     text = when {
                         session.completedNaturally -> stringResource(R.string.history_item_natural)
                         session.endReason == EndReason.SLOW_EXIT -> stringResource(R.string.history_item_slow_exit)
+                        session.endReason == EndReason.EMERGENCY -> stringResource(R.string.history_item_emergency)
                         else -> stringResource(R.string.history_item_early, durationWords(LocalContext.current, session.plannedMinutes))
                     },
                     fontSize = 13.sp,

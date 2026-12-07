@@ -71,6 +71,7 @@ import com.calmotter.app.CalmCountdown
 import com.calmotter.app.PasswordManager
 import com.calmotter.app.R
 import com.calmotter.app.SessionManager
+import com.calmotter.app.sound.RelaxSound
 import com.calmotter.app.nfc.NfcTapGuard
 import com.calmotter.app.ui.mascot.OtterZenMark
 import kotlinx.coroutines.delay
@@ -123,6 +124,7 @@ fun BlockScreen(
     val context = LocalContext.current
 
     var showUnlockDialog by rememberSaveable { mutableStateOf(false) }
+    var showEmergencyConfirm by rememberSaveable { mutableStateOf(false) }
     // Le decisioni (chi rilascia chi, come finisce la pausa, avanzamento,
     // respiro) stanno in BlockSessionController, provato a parte; qui solo
     // lo stato di ciò che si vede. Creato una volta: legge lo stato di gruppo
@@ -463,6 +465,22 @@ fun BlockScreen(
             }
         }
 
+        // Il suono di relax di questa pausa, se ce n'è uno (specs/relax-sound/):
+        // si può spegnere e riaccendere senza password, non allenta nulla.
+        val relaxSound = remember { sessionManager.sessionSound() }
+        if (relaxSound != RelaxSound.OFF) {
+            var soundOn by remember { mutableStateOf(!sessionManager.isSoundMuted()) }
+            SoundToggle(
+                sound = relaxSound,
+                playing = soundOn,
+                onToggle = { on ->
+                    soundOn = on
+                    sessionManager.setSoundMuted(!on)
+                },
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
+
         // Row di sole app consentite, badge circolare tinto (primary a bassa
         // opacità + contenuto primary — non più un riempimento primary pieno
         // con onPrimary: quel look, ereditato da prima che il resto dell'app
@@ -550,12 +568,24 @@ fun BlockScreen(
                 null
             },
             slowExitMinutes = controller.slowExitWaitMinutes,
+            // Sempre, anche con l'uscita lenta spenta: vedi emergencyExit().
+            onEmergency = { showEmergencyConfirm = true },
             // Il secondo modo va detto, altrimenti resta scopribile solo per
             // caso: il lettore NFC è già attivo mentre questo dialogo è aperto.
             message = if (controller.canBeReleasedByNfc) stringResource(R.string.unlock_or_tap_hint) else null,
             onVerified = {
                 showUnlockDialog = false
                 exitAfterEarlyEnd(controller.unlockWithPassword())
+            },
+        )
+    }
+
+    if (showEmergencyConfirm) {
+        EmergencyExitDialog(
+            onStay = { showEmergencyConfirm = false },
+            onConfirm = {
+                showEmergencyConfirm = false
+                exitAfterEarlyEnd(controller.emergencyExit())
             },
         )
     }

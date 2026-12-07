@@ -12,7 +12,7 @@
 | `AppBlockerAccessibilityService.kt` | `shouldBlock()` reads the active session's profile (`mode` + `packages`) instead of a single allowed set |
 | `AllowedAppLaunchItems.kt` | Block-screen launch badges: mode-aware (see "Mode" below) |
 | `UsageWatcher.kt` | Usage-pause "stays excluded from the count" check: mode-aware (see "Mode" below) |
-| `AllowedAppsActivity.kt` / `AllowedAppsScreen.kt` | Profile switcher at the top (pills), add; rename/delete from the selected pill's pencil; mode picker (two pills) below the profile switcher |
+| `AllowedAppsActivity.kt` / `AllowedAppsScreen.kt` | One scrolling column: a Profile row (menu: profiles, New profile, Edit profile), a Sound row (dialog), the rule as a two-segment control, search, a count line "Stay open · 1 of 3" / "Blocked · 2", the list |
 | `MainScreen.kt` | Profile line under the pills, only with 2+ profiles |
 
 ## Storage
@@ -109,3 +109,36 @@ editor row, Home dialog ("Which apps stay in this pause?"), TalkBack line
 ("Apps that stay: Standard"), the limit ("At most 10 apps"); store
 listing, privacy policy and README follow. Resource keys unchanged.
 
+
+## Page layout (2026-11-09)
+
+The page read as confusing (reported): "Only these / All except these" did
+not say what "these" were nor whether they stayed or were blocked, the sound
+sat between that choice and the list it referred to, the explanation came
+after the search, and the same "on" switch meant "stays" in one mode and
+"blocked" in the other. Now: title "Profiles"; sections **Profile**,
+**Sound**, **Apps**; the rule as full phrases ("Block all except…" /
+"Block only…") with a sentence under it; a count line above the list that
+says what a switched-on row means. Everything scrolls together, so the
+controls give their space back to the list. The sound sits before the apps
+rather than after: at the end of a long app list nobody would find it.
+
+Second pass (same day, after testing rc2: "too many pills, too much text,
+apps too low, sound is too many pills"): profile and sound became one row
+each (a menu and a dialog), the rule a two-segment control without label or
+explanation, section labels went away. The count line above the list is the
+only text left. "Default" sound reads "Same as Settings".
+
+Third pass (2026-11-10, "the dropdown is confusing", then tabs): choosing a
+profile and configuring it are now two pages. `ProfilesActivity` /
+`ProfilesScreen` is the fork reached from Settings (after the password):
+one card per profile with its rule and app count ("Blocks everything except
+2 apps", "Blocks only 4 apps", "Blocks everything" / "Blocks nothing" at
+zero) and its sound, plus "New profile" pinned at the bottom while there is
+room. The list shows even with only Standard, so the page never changes
+shape and "New profile" is always where you expect it. Tapping a card (or
+creating a profile) opens `AllowedAppsActivity` with `EXTRA_PROFILE_ID`:
+the title is the profile name, rename (pencil) and delete (bin, with
+confirmation) are ActionBar icons on non-default profiles, and the page
+body is sound row, rule segments, search, count line, apps. Deleting
+returns to the list; the list reloads on resume.

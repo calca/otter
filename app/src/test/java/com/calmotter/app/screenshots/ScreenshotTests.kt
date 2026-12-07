@@ -5,11 +5,17 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isDialog
+import com.calmotter.app.ui.screens.EmergencyExitDialog
+import com.calmotter.app.ui.screens.PasswordVerifyCard
 import androidx.test.core.app.ApplicationProvider
 import com.calmotter.app.AllowedAppsManager
 import com.calmotter.app.AllowedAppsMode
@@ -29,6 +35,7 @@ import com.calmotter.app.SessionManager
 import com.calmotter.app.SessionRecord
 import com.calmotter.app.installFakeAndroidKeyStore
 import com.calmotter.app.ui.screens.AllowedAppsScreen
+import com.calmotter.app.ui.screens.ProfilesScreen
 import com.calmotter.app.ui.screens.AppItem
 import com.calmotter.app.ui.screens.BlockScreen
 import com.calmotter.app.ui.screens.ClosingMomentScreen
@@ -194,6 +201,35 @@ class ScreenScreenshotTest(private val night: Boolean) {
         SessionRecord(startTimeMs = at(27, 9, 10), plannedMinutes = 30, effectiveMinutes = 30, completedNaturally = true,
             endReason = EndReason.NATURAL),
     )
+
+    /**
+     * Il dialogo di sblocco della pausa, con le altre strade: uscita lenta ed
+     * emergenza. Il contenuto senza la finestra (vedi [PasswordVerifyCard]).
+     */
+    @Test
+    fun unlockDialog() = capture("unlock-dialog") {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            PasswordVerifyCard(
+                passwordManager = PasswordManager.getInstance(context),
+                title = "Unlock",
+                confirmLabel = "Unlock",
+                onDismiss = {},
+                onVerified = {},
+                message = null,
+                onSlowExit = {},
+                slowExitMinutes = 10,
+                onEmergency = {},
+            )
+        }
+    }
+
+    /** La conferma dell'uscita d'emergenza (una finestra di dialogo: niente campi animati). */
+    @Test
+    fun emergencyDialog() {
+        compose.setContent { CalmOtterTheme(appTheme = AppTheme.SAGE) { WindowBackground { EmergencyExitDialog(onStay = {}, onConfirm = {}) } } }
+        compose.mainClock.advanceTimeBy(1_000)
+        Screenshots.assertMatches(compose.onNode(isDialog()), "emergency-dialog-sage-$mode")
+    }
 
     /** Una pausa programmata appena partita: l'origine al posto di "In pausa" e il benvenuto. */
     @Test
@@ -380,7 +416,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
 
     private fun testIcon(): Bitmap = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
 
-    /** Il nuovo picker di modalità (allowlist/blocklist, issue #2) sotto le pillole dei profili. */
+    /** La pagina di un profilo: suono, regola (allowlist/blocklist, issue #2), app. */
     @Test
     fun allowedApps() = capture("allowed-apps") {
         val apps = listOf(
@@ -393,8 +429,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
             apps = apps,
             onToggle = {},
             onRefresh = {},
-            profiles = AllowedAppsManager.getInstance(context).profiles(),
-            editingProfileId = AllowedAppsManager.DEFAULT_PROFILE_ID,
+            profile = AllowedAppsManager.getInstance(context).profile(AllowedAppsManager.DEFAULT_PROFILE_ID),
         )
     }
 
@@ -410,8 +445,23 @@ class ScreenScreenshotTest(private val night: Boolean) {
             apps = apps,
             onToggle = {},
             onRefresh = {},
-            profiles = AllowedAppsManager.getInstance(context).profiles(),
-            editingProfileId = AllowedAppsManager.DEFAULT_PROFILE_ID,
+            profile = AllowedAppsManager.getInstance(context).profile(AllowedAppsManager.DEFAULT_PROFILE_ID),
+        )
+    }
+
+    /** Il bivio dei profili: uno per regola, con riassunto e "Nuovo profilo" in fondo. */
+    @Test
+    fun profiles() = capture("profiles") {
+        val manager = AllowedAppsManager.getInstance(context)
+        manager.setPackages(AllowedAppsManager.DEFAULT_PROFILE_ID, setOf("com.maps", "com.messages"))
+        val work = manager.createProfile("Lavoro")!!
+        manager.setMode(work.id, AllowedAppsMode.BLOCKLIST)
+        manager.setPackages(work.id, setOf("com.social"))
+        ProfilesScreen(
+            profiles = manager.profiles(),
+            canCreateProfile = manager.canCreateProfile(),
+            onOpenProfile = {},
+            onCreateProfile = {},
         )
     }
 }

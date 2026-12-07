@@ -130,6 +130,20 @@ class BlockSessionController(
         session.endSession(reason = EndReason.SLOW_EXIT)
         return canReleaseOthers
     }
+
+    // --- Uscita d'emergenza (specs/slow-exit/, User Story 2) ----------------
+
+    /**
+     * Emergenza: la pausa finisce subito, senza password né attesa, e resta
+     * in Cronologia come "chiusa per emergenza". Sempre disponibile, non si
+     * spegne: chi tiene la password non può togliere la via d'uscita a chi è
+     * in difficoltà. La conferma la chiede la schermata.
+     * @return true se prima di uscire va offerto il rilascio degli altri.
+     */
+    fun emergencyExit(): Boolean {
+        session.endSession(reason = EndReason.EMERGENCY)
+        return canReleaseOthers
+    }
 }
 
 /** Tolleranza sull'orario di fine: un tick appena prima della scadenza resta una scadenza. */

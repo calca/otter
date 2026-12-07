@@ -23,7 +23,7 @@ everything described is live in `main` today.
 - [`breathing-pause/`](breathing-pause/requirements.md) — the 10-minute pause with a breathing ring, and the single remembered duration
 - [`together-activity/`](together-activity/requirements.md) — the host proposes something to do together; it travels with the pause
 - [`closing-moment/`](closing-moment/requirements.md) — "How was it?" after a completed pause, saved in History
-- [`slow-exit/`](slow-exit/requirements.md) — on by default: end a pause without the password after a 10-minute wait
+- [`slow-exit/`](slow-exit/requirements.md) — on by default: end a pause without the password after a 10-minute wait; always, an emergency exit that ends it at once
 - [`pause-origin/`](pause-origin/requirements.md) — a pause that started by itself says why: label, notification title, a welcome on arrival
 - [`otter-daily-hint/`](otter-daily-hint/requirements.md) — once a day, a random invitation in the bubble over the otter; can point to scheduled pauses
 - [`together-history/`](together-history/requirements.md) — time spent with each companion, and a "Together" filter
@@ -42,7 +42,7 @@ Each feature has:
 ## Proposed (not built yet)
 
 - [`relax-sound/`](relax-sound/requirements.md) — a soft generated sound under the pause (rain, waves, noise, drone); **Status: Proposed**.
-- [`floating-bubble/`](floating-bubble/requirements.md) — a small bubble over other apps during a pause and before one starts (issue #4); **Status: Proposed**.
+- [`floating-bubble/`](floating-bubble/requirements.md) — a small bubble over other apps during a pause and before one starts (issue #4), off by default.
 
 New proposals are written before the code and
 marked **Status: Proposed** at the top of each file, with "Decisioni
