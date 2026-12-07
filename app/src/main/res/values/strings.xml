@@ -557,10 +557,7 @@
         <item quantity="other">giorni con una pausa</item>
     </plurals>
     <string name="share_week_tile_title">La tua settimana di calma</string>
-    <plurals name="share_week_tile_body">
-        <item quantity="one">%1$d giorno su 7 con una pausa. Condividila?</item>
-        <item quantity="other">%1$d giorni su 7 con una pausa. Condividila?</item>
-    </plurals>
+    <string name="share_week_tile_body">Se ti va, puoi condividerla con qualcuno.</string>
     <string name="share_week_sheet_title">Condividi la settimana</string>
     <string name="share_week_sheet_hint">Scegli una scheda. Ci sono solo i numeri: niente nomi né note.</string>
     <string name="share_week_button">Condividi</string>

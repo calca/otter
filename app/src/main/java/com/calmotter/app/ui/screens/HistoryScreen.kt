@@ -253,7 +253,7 @@ private fun OverviewPage(
     ) {
         StatsBar(sessions = sessions, modifier = Modifier.fillMaxWidth())
         if (onShareWeek != null && weekSessions > 0) {
-            ShareWeekTile(daysWithPause = minutesByDay.count { it > 0 }, onClick = onShareWeek)
+            ShareWeekTile(onClick = onShareWeek)
         }
         WeeklyGoalCard(
             goal = goal,
@@ -711,38 +711,36 @@ private fun ClosingPhraseCard(now: Long, modifier: Modifier = Modifier) {
  * fondo alla pagina non lo vedeva nessuno.
  */
 @Composable
-private fun ShareWeekTile(daysWithPause: Int, onClick: () -> Unit) {
+private fun ShareWeekTile(onClick: () -> Unit) {
+    // Tenue come le altre card del Riepilogo: un invito, non un pulsante che chiama.
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(colors.primary)
+            .background(colors.primary.copy(alpha = 0.06f))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.background),
-            contentAlignment = Alignment.Center,
-        ) { OtterZenMark(markSize = 46.dp) }
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
+        OtterZenMark(markSize = 36.dp)
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(
                 stringResource(R.string.share_week_tile_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.onPrimary,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onSurface,
             )
             Text(
-                pluralStringResource(R.plurals.share_week_tile_body, daysWithPause, daysWithPause),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onPrimary.copy(alpha = 0.85f),
+                stringResource(R.string.share_week_tile_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted(0.7f),
             )
         }
         Icon(
             Icons.Default.Share,
             contentDescription = null,
-            tint = colors.onPrimary,
+            tint = colors.muted(0.6f),
+            modifier = Modifier.size(20.dp),
         )
     }
 }
