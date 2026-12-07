@@ -184,8 +184,11 @@ private fun CardPreview(
                     drawLayer(layer)
                 },
         ) {
-            CompositionLocalProvider(LocalDensity provides Density(CARD_SCALE, 1f)) {
-                WeekShareCard(style = style, data = data, now = now)
+            // Per TalkBack la miniatura è solo il suo nome (sopra), non i testi della scheda.
+            Box(Modifier.clearAndSetSemantics {}) {
+                CompositionLocalProvider(LocalDensity provides Density(CARD_SCALE, 1f)) {
+                    WeekShareCard(style = style, data = data, now = now)
+                }
             }
         }
     }
