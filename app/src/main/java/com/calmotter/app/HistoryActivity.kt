@@ -1,9 +1,11 @@
 package com.calmotter.app
 
 import android.annotation.SuppressLint
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -11,12 +13,16 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import com.calmotter.app.ui.screens.ClearHistoryConfirmDialog
 import com.calmotter.app.ui.screens.HistoryScreen
 import com.calmotter.app.ui.screens.HistoryTab
+import com.calmotter.app.ui.screens.WeekCardStyle
+import com.calmotter.app.ui.screens.WeekShareSheet
+import com.calmotter.app.ui.screens.weekCardDataOf
 import com.calmotter.app.ui.screens.WeeklyGoalDialog
 import com.calmotter.app.ui.theme.CalmOtterTheme
 import java.io.File
@@ -49,6 +55,7 @@ class HistoryActivity : BaseActivity() {
     private var goal by mutableStateOf<WeeklyGoal?>(null)
     private var showGoalDialog by mutableStateOf(false)
     private var showClearConfirmDialog by mutableStateOf(false)
+    private var showShareSheet by mutableStateOf(false)
     private lateinit var uiPrefs: SharedPreferences
     private var initialTab = HistoryTab.Overview
 
@@ -59,6 +66,7 @@ class HistoryActivity : BaseActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_GOAL_DIALOG, showGoalDialog)
         outState.putBoolean(STATE_CLEAR_DIALOG, showClearConfirmDialog)
+        outState.putBoolean(STATE_SHARE_SHEET, showShareSheet)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,6 +85,11 @@ class HistoryActivity : BaseActivity() {
         savedInstanceState?.let {
             showGoalDialog = it.getBoolean(STATE_GOAL_DIALOG)
             showClearConfirmDialog = it.getBoolean(STATE_CLEAR_DIALOG)
+            showShareSheet = it.getBoolean(STATE_SHARE_SHEET)
+        }
+        // Dalla nota della domenica, "Condividi la settimana": il foglio si apre subito.
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_SHARE_WEEK, false)) {
+            showShareSheet = weekCardDataOf(sessions, null).isShareable
         }
         // La scheda con cui si apre: quella chiesta da chi apre la
         // Cronologia (EXTRA_TAB), altrimenti l'ultima vista — una comodità
@@ -93,7 +106,20 @@ class HistoryActivity : BaseActivity() {
                     onEditGoal = { showGoalDialog = true },
                     initialTab = initialTab,
                     onTabChange = { tab -> runCatching { uiPrefs.edit { putString(KEY_TAB, tab.name) } } },
+                    onShareWeek = { showShareSheet = true },
                 )
+
+                if (showShareSheet) {
+                    val phrase = remember { PhraseManager.getInstance(this).randomPhrase() }
+                    WeekShareSheet(
+                        data = weekCardDataOf(sessions, phrase),
+                        initialStyle = WeekCardStyle.entries.firstOrNull { it.name == uiPrefs.getString(KEY_SHARE_CARD, null) }
+                            ?: WeekCardStyle.RHYTHM,
+                        onStyleChange = { style -> runCatching { uiPrefs.edit { putString(KEY_SHARE_CARD, style.name) } } },
+                        onShare = { bitmap -> showShareSheet = false; shareWeekImage(bitmap) },
+                        onDismiss = { showShareSheet = false },
+                    )
+                }
 
                 if (showGoalDialog) {
                     WeeklyGoalDialog(
@@ -173,6 +199,25 @@ class HistoryActivity : BaseActivity() {
         startActivity(Intent.createChooser(sendIntent, getString(R.string.history_export)))
     }
 
+    /**
+     * L'immagine della settimana al menu di condivisione di Android, con il
+     * link a Play nel testo. Il file resta nella cache dell'app (lo stesso
+     * FileProvider dell'esportazione CSV) e si sovrascrive ogni volta.
+     */
+    private fun shareWeekImage(bitmap: Bitmap) {
+        val file = File(cacheDir, "calm_otter_week.png")
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TEXT, getString(R.string.share_week_text, Share.PLAY_STORE_URL))
+            clipData = ClipData.newRawUri(null, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(Intent.createChooser(send, getString(R.string.share_week_sheet_title)))
+    }
+
     companion object {
         private const val MENU_CLEAR = 1
         private const val MENU_EXPORT = 2
@@ -180,6 +225,11 @@ class HistoryActivity : BaseActivity() {
         private const val KEY_TAB = "tab"
         private const val STATE_GOAL_DIALOG = "goal_dialog"
         private const val STATE_CLEAR_DIALOG = "clear_dialog"
+        private const val STATE_SHARE_SHEET = "share_sheet"
+        private const val KEY_SHARE_CARD = "share_card"
+
+        /** Extra opzionale: apre subito il foglio "Condividi la settimana". */
+        const val EXTRA_SHARE_WEEK = "com.calmotter.app.extra.SHARE_WEEK"
 
         /** Extra opzionale: il nome di una [HistoryTab] con cui aprire. */
         const val EXTRA_TAB = "com.calmotter.app.extra.HISTORY_TAB"

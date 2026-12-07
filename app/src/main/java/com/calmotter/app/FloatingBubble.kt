@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -129,38 +130,7 @@ internal class FloatingBubbleWindow(private val service: android.accessibilityse
             setViewTreeViewModelStoreOwner(lifecycleOwner)
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)
             setContent {
-                CalmOtterTheme(appTheme = appTheme) {
-                    // La lontra della Home in un cerchio, con il tempo in
-                    // un'etichetta sotto: si riconosce come Calm Otter senza
-                    // leggere. Niente Surface (quello di Material3 consuma i
-                    // tocchi: trascinamento e click non arriverebbero) e
-                    // niente ombra (la finestra stretta la taglia a rettangolo).
-                    Box(contentAlignment = Alignment.TopCenter) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .padding(bottom = 14.dp)
-                                .size(56.dp)
-                                .background(MaterialTheme.colorScheme.background, CircleShape)
-                                .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                                .clip(CircleShape),
-                        ) {
-                            // La lontra di Home e blocco (OtterZenMark), non
-                            // l'OtterFloatMark tenue: si riconosce subito.
-                            OtterZenMark(markSize = 52.dp)
-                        }
-                        Text(
-                            text,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            maxLines = 1,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape)
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
-                    }
-                }
+                CalmOtterTheme(appTheme = appTheme) { FloatingBubbleContent(text) }
             }
             contentDescription = description
             isClickable = true
@@ -290,5 +260,41 @@ internal class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, Save
     fun destroy() {
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()
+    }
+}
+
+/**
+ * La bolla: la lontra della Home in un cerchio, con il tempo in
+ * un'etichetta sotto, così si riconosce come Calm Otter senza leggere.
+ * Niente Surface, perché quello di Material3 consuma i tocchi e trascinamento
+ * e click non arriverebbero. Niente ombra, perché la finestra stretta la
+ * taglierebbe a rettangolo. Gli screenshot dello store la usano così com'è.
+ */
+@Composable
+internal fun FloatingBubbleContent(text: String) {
+    Box(contentAlignment = Alignment.TopCenter) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .padding(bottom = 14.dp)
+                .size(56.dp)
+                .background(MaterialTheme.colorScheme.background, CircleShape)
+                .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                .clip(CircleShape),
+        ) {
+            // La lontra di Home e blocco (OtterZenMark), non
+            // l'OtterFloatMark tenue: si riconosce subito.
+            OtterZenMark(markSize = 52.dp)
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onPrimary,
+            maxLines = 1,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+        )
     }
 }

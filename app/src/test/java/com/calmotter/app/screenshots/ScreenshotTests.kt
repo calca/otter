@@ -1,5 +1,9 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.ui.screens.WeekShareChooser
+import com.calmotter.app.ui.screens.weekCardDataOf
+import com.calmotter.app.ui.screens.WeekShareCard
+import com.calmotter.app.ui.screens.WeekCardStyle
 import com.calmotter.app.R
 import android.content.Context
 import android.graphics.Bitmap
@@ -321,8 +325,37 @@ class ScreenScreenshotTest(private val night: Boolean) {
 
     @Test
     fun history() = capture("history") {
-        HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = NOW)
+        HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = NOW, onShareWeek = {})
     }
+
+    /** Le tre schede della settimana da condividere, con i dati della Cronologia di prova. */
+    private fun weekCard(style: WeekCardStyle) = capture("week-card-${style.name.lowercase()}") {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            WeekShareCard(
+                style = style,
+                data = weekCardDataOf(history, "The mind needs empty space to make room for ideas.", now = NOW),
+                now = NOW,
+            )
+        }
+    }
+
+    /** Il foglio di scelta: le tre schede in miniatura, la prima scelta. */
+    @Test
+    fun weekShareChooser() = capture("week-share-chooser") {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            WeekShareChooser(
+                data = weekCardDataOf(history, "The mind needs empty space to make room for ideas.", now = NOW),
+                initialStyle = WeekCardStyle.RHYTHM,
+                onStyleChange = {},
+                onShare = {},
+                now = NOW,
+            )
+        }
+    }
+
+    @Test fun weekCardRhythm() = weekCard(WeekCardStyle.RHYTHM)
+    @Test fun weekCardStreak() = weekCard(WeekCardStyle.STREAK)
+    @Test fun weekCardPhrase() = weekCard(WeekCardStyle.PHRASE)
 
     @Test
     fun historySessions() = capture("history-sessions") {

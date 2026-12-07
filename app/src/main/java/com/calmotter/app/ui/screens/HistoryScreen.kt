@@ -1,5 +1,10 @@
 package com.calmotter.app.ui.screens
 
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import com.calmotter.app.durationWords
 import androidx.compose.ui.platform.LocalContext
 import com.calmotter.app.ui.theme.muted
@@ -144,6 +149,8 @@ fun HistoryScreen(
     now: Long = System.currentTimeMillis(),
     initialTab: HistoryTab = HistoryTab.Overview,
     onTabChange: (HistoryTab) -> Unit = {},
+    // "Condividi la settimana" sotto la settimana, se c'è stata almeno una pausa.
+    onShareWeek: (() -> Unit)? = null,
 ) {
     if (sessions.isEmpty()) {
         EmptyHistory()
@@ -198,7 +205,7 @@ fun HistoryScreen(
         }
         HorizontalPager(state = pager, modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
             when (tabs[page]) {
-                HistoryTab.Overview -> OverviewPage(sessions = sessions, goal = goal, onEditGoal = onEditGoal, now = now)
+                HistoryTab.Overview -> OverviewPage(sessions = sessions, goal = goal, onEditGoal = onEditGoal, now = now, onShareWeek = onShareWeek)
                 HistoryTab.Sessions -> PageColumn { MonthList(sessions = sessions, now = now) }
                 HistoryTab.Together -> PageColumn {
                     // Stesso passo di 12dp fra le card del Riepilogo.
@@ -225,6 +232,7 @@ private fun OverviewPage(
     goal: WeeklyGoal?,
     onEditGoal: () -> Unit,
     now: Long,
+    onShareWeek: (() -> Unit)? = null,
 ) {
     val streak = SessionStreak.currentStreakDays(sessions, now)
     val (minutesByDay, weekSessions, weekMinutes) = weeklyChartData(sessions, now)
@@ -244,6 +252,9 @@ private fun OverviewPage(
             .padding(horizontal = PageMargin, vertical = 12.dp),
     ) {
         StatsBar(sessions = sessions, modifier = Modifier.fillMaxWidth())
+        if (onShareWeek != null && weekSessions > 0) {
+            ShareWeekTile(onClick = onShareWeek)
+        }
         WeeklyGoalCard(
             goal = goal,
             weekSessions = weekSessions,
@@ -690,5 +701,46 @@ private fun ClosingPhraseCard(now: Long, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
+    }
+}
+
+/**
+ * L'invito a condividere la settimana, in alto nel Riepilogo: una tessera
+ * piena del colore della palette, con l'otter, che parla della settimana
+ * ("5 giorni su 7 con una pausa") prima di chiedere qualcosa. Un link in
+ * fondo alla pagina non lo vedeva nessuno.
+ */
+@Composable
+private fun ShareWeekTile(onClick: () -> Unit) {
+    // Tenue come le altre card del Riepilogo: un invito, non un pulsante che chiama.
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.primary.copy(alpha = 0.06f))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OtterZenMark(markSize = 36.dp)
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(
+                stringResource(R.string.share_week_tile_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onSurface,
+            )
+            Text(
+                stringResource(R.string.share_week_tile_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted(0.7f),
+            )
+        }
+        Icon(
+            Icons.Default.Share,
+            contentDescription = null,
+            tint = colors.muted(0.6f),
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
