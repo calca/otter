@@ -97,8 +97,16 @@ Suggested text:
 > can be switched off from the pause screen, and stops when the pause
 > ends. The service is the same one that keeps the pause running.
 
-Video: a few seconds of a pause with a sound chosen, the sound toggle on
-the pause screen, and the media notification/volume.
+Declared on 2026-12-07 (task: Media playback) with the video
+https://www.youtube.com/watch?v=_IaXKrM9G_0 (unlisted): a pause with rain,
+the sound switched off and on from the pause screen, the pause
+notification, and the bubble over the Phone keypad. Recorded on the
+emulator; the audio is the app's own rain generator muxed in afterwards,
+because `screenrecord` doesn't capture sound.
+
+Play only lists a new foreground service type after a bundle that uses it
+has been uploaded, and the API upload is refused until it is declared: the
+1.1.0 bundle had to be uploaded from the Console (internal track) first.
 
 ## Other permissions
 
