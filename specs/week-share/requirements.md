@@ -9,7 +9,7 @@ clean image, so I can tell others about it without exposing private details.
 
 ## Acceptance criteria
 
-1. History → Overview has "Share my week" under the week, but only if the
+1. History → Overview has a "Your calm week" tile near the top, under the totals and before the goal and the chart ("5 of 7 days with a pause. Share it?"). It is filled with the palette color and shows the otter, but only if the
    last 7 days include at least one pause.
 2. The Sunday-evening note has a "Share my week" action. It opens History
    with the sheet already open.

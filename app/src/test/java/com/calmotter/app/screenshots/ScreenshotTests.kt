@@ -325,7 +325,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
 
     @Test
     fun history() = capture("history") {
-        HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = NOW)
+        HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = NOW, onShareWeek = {})
     }
 
     /** Le tre schede della settimana da condividere, con i dati della Cronologia di prova. */

@@ -552,6 +552,11 @@
         <item quantity="one">day with a pause</item>
         <item quantity="other">days with a pause</item>
     </plurals>
+    <string name="share_week_tile_title">Your calm week</string>
+    <plurals name="share_week_tile_body">
+        <item quantity="one">%1$d of 7 days with a pause. Share it?</item>
+        <item quantity="other">%1$d of 7 days with a pause. Share it?</item>
+    </plurals>
     <string name="share_week_sheet_title">Share my week</string>
     <string name="share_week_sheet_hint">Pick a card. It only shows numbers: no names, no notes.</string>
     <string name="share_week_button">Share</string>

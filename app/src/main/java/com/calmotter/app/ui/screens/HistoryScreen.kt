@@ -1,5 +1,10 @@
 package com.calmotter.app.ui.screens
 
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import com.calmotter.app.durationWords
 import androidx.compose.ui.platform.LocalContext
 import com.calmotter.app.ui.theme.muted
@@ -247,6 +252,9 @@ private fun OverviewPage(
             .padding(horizontal = PageMargin, vertical = 12.dp),
     ) {
         StatsBar(sessions = sessions, modifier = Modifier.fillMaxWidth())
+        if (onShareWeek != null && weekSessions > 0) {
+            ShareWeekTile(daysWithPause = minutesByDay.count { it > 0 }, onClick = onShareWeek)
+        }
         WeeklyGoalCard(
             goal = goal,
             weekSessions = weekSessions,
@@ -259,13 +267,6 @@ private fun OverviewPage(
             summaryText = summaryText,
             now = now,
         )
-        if (onShareWeek != null && weekSessions > 0) {
-            CalmLinkRow(
-                text = stringResource(R.string.share_week_sheet_title),
-                onClick = onShareWeek,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-        }
         ClosingPhraseCard(now = now)
     }
 }
@@ -700,5 +701,48 @@ private fun ClosingPhraseCard(now: Long, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
+    }
+}
+
+/**
+ * L'invito a condividere la settimana, in alto nel Riepilogo: una tessera
+ * piena del colore della palette, con l'otter, che parla della settimana
+ * ("5 giorni su 7 con una pausa") prima di chiedere qualcosa. Un link in
+ * fondo alla pagina non lo vedeva nessuno.
+ */
+@Composable
+private fun ShareWeekTile(daysWithPause: Int, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.primary)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.background),
+            contentAlignment = Alignment.Center,
+        ) { OtterZenMark(markSize = 46.dp) }
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(
+                stringResource(R.string.share_week_tile_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onPrimary,
+            )
+            Text(
+                pluralStringResource(R.plurals.share_week_tile_body, daysWithPause, daysWithPause),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onPrimary.copy(alpha = 0.85f),
+            )
+        }
+        Icon(
+            Icons.Default.Share,
+            contentDescription = null,
+            tint = colors.onPrimary,
+        )
     }
 }

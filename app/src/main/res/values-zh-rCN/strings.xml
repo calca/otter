@@ -514,6 +514,10 @@
     <plurals name="share_rhythm_label">
         <item quantity="other">天有过暂停</item>
     </plurals>
+    <string name="share_week_tile_title">你平静的一周</string>
+    <plurals name="share_week_tile_body">
+        <item quantity="other">7 天中有 %1$d 天暂停过。分享一下？</item>
+    </plurals>
     <string name="share_week_sheet_title">分享这一周</string>
     <string name="share_week_sheet_hint">选一张卡片。只有数字，没有名字和笔记。</string>
     <string name="share_week_button">分享</string>
