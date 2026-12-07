@@ -1,5 +1,17 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.PhraseManager
+import com.calmotter.app.ui.screens.SettingsScreen
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.ColumnScope
+import com.calmotter.app.ui.screens.PasswordVerifyCard
+import com.calmotter.app.ui.screens.SoundPicker
+import com.calmotter.app.sound.RelaxSound
+import com.calmotter.app.FloatingBubbleContent
+import com.calmotter.app.R
+import com.calmotter.app.AllowedAppsManager
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
@@ -55,7 +67,6 @@ import com.calmotter.app.SessionRecord
 import com.calmotter.app.installFakeAndroidKeyStore
 import com.calmotter.app.ui.mascot.OtterZenMark
 import com.calmotter.app.ui.screens.BlockScreen
-import com.calmotter.app.ui.screens.ClosingMomentScreen
 import com.calmotter.app.ui.screens.HistoryScreen
 import com.calmotter.app.ui.screens.MainScreen
 import com.calmotter.app.ui.screens.QuickTogetherReaderScreen
@@ -246,6 +257,8 @@ class StoreScreenshotsTest(private val lang: String) {
 
     @Test
     fun s2Block() {
+        // Con la pioggia: sotto la frase compare "Pioggia · accesa".
+        AllowedAppsManager.getInstance(context).setGeneralSound(RelaxSound.RAIN)
         SessionManager.getInstance(context).startSession(60)
         storeShot("02-pause.png", t("Si ferma tutto,\ntranne il telefono", "Everything stops\nbut the phone"), AppTheme.STILL_WATER) {
             BlockScreen(
@@ -260,13 +273,129 @@ class StoreScreenshotsTest(private val lang: String) {
         }
     }
 
+    /** La scelta del suono, come nel dialogo delle Impostazioni, con la pioggia scelta. */
     @Test
-    fun s3Together() = storeShot("03-together.png", t("Una pausa insieme,\ncon un tocco", "Pause together,\nwith one tap"), AppTheme.DAWN_CLAY) {
+    fun s3Sound() = storeShot("03-sound.png", t("Pioggia, onde\no silenzio", "Rain, waves\nor silence"), AppTheme.DUSK_SAND) {
+        DialogOver {
+            Text(stringResource(R.string.relax_sound_label), style = MaterialTheme.typography.headlineSmall)
+            Text(
+                stringResource(R.string.relax_sound_dialog_body),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 16.dp, bottom = 12.dp),
+            )
+            SoundPicker(selected = RelaxSound.RAIN, allowDefault = false, onChange = {}, showLabel = false, onPreview = {})
+        }
+    }
+
+    /**
+     * La bolla sopra un'app consentita durante una pausa. L'app sotto è
+     * uno schizzo neutro (blocchi grigi), non un'app vera: conta la bolla.
+     */
+    @Test
+    fun s6Bubble() = storeShot("06-bubble.png", t("Il tempo che resta,\nsopra le altre app", "Time left,\nover other apps"), AppTheme.STILL_WATER) {
+        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF3F4F6))) {
+            Column(modifier = Modifier.fillMaxSize().padding(top = 48.dp, start = 20.dp, end = 20.dp)) {
+                Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFFE2E5EA)))
+                Box(Modifier.padding(top = 20.dp).fillMaxWidth().height(260.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFDCE6DF)))
+                repeat(4) {
+                    Row(modifier = Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFE2E5EA)))
+                        Column(Modifier.padding(start = 14.dp)) {
+                            Box(Modifier.width(170.dp).height(14.dp).clip(RoundedCornerShape(7.dp)).background(Color(0xFFD5D9DF)))
+                            Box(Modifier.padding(top = 8.dp).width(110.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFE2E5EA)))
+                        }
+                    }
+                }
+            }
+            // Un po' più grande del vero (1,3x): Play mostra gli screenshot piccoli.
+            Box(modifier = Modifier.align(Alignment.TopEnd).padding(top = 230.dp, end = 18.dp).graphicsLayer(scaleX = 1.3f, scaleY = 1.3f)) {
+                FloatingBubbleContent("45 min")
+            }
+        }
+    }
+
+    /** "Sblocca" con le altre vie d'uscita: l'attesa di 10 minuti e l'emergenza. */
+    @Test
+    fun s7WayOut() {
+        SessionManager.getInstance(context).startSession(60)
+        storeShot("07-way-out.png", t("Un'uscita\nc'è sempre", "There's always\na way out"), AppTheme.SAGE) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                BlockScreen(
+                    sessionManager = SessionManager.getInstance(context),
+                    passwordManager = PasswordManager.getInstance(context),
+                    phraseText = null,
+                    onExpiredImmediately = {},
+                    onExpiredNaturally = {},
+                    onUnlocked = {},
+                )
+                Box(
+                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PasswordVerifyCard(
+                        passwordManager = PasswordManager.getInstance(context),
+                        title = stringResource(R.string.unlock),
+                        confirmLabel = stringResource(R.string.unlock),
+                        onDismiss = {},
+                        onVerified = {},
+                        message = null,
+                        onSlowExit = {},
+                        slowExitMinutes = 10,
+                        onEmergency = {},
+                    )
+                }
+            }
+        }
+    }
+
+    /** Un dialogo come quelli dell'app, sopra la pagina velata. */
+    @Composable
+    private fun DialogOver(content: @Composable ColumnScope.() -> Unit) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        ) {
+            // Sotto, la pagina da cui si apre: le Impostazioni.
+            SettingsScreen(
+                currentTheme = AppTheme.DUSK_SAND,
+                partnerName = null,
+                passwordManager = PasswordManager.getInstance(context),
+                phraseManager = PhraseManager.getInstance(context),
+                resumeSignal = 0,
+                isAccessibilityServiceEnabled = { true },
+                isDndAccessGranted = { true },
+                onGrantAccessibility = {},
+                onGrantDnd = {},
+                onPickTheme = {},
+                onManageAppsVerified = {},
+                onChangePassword = {},
+                onOpenSource = {},
+            )
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
+                        content()
+                        Text(
+                            stringResource(R.string.close),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.align(Alignment.End).padding(top = 20.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun s4Together() = storeShot("04-together.png", t("Una pausa insieme,\ncon un tocco", "Pause together,\nwith one tap"), AppTheme.DAWN_CLAY) {
         QuickTogetherReaderScreen(durationMinutes = 60, activityId = 16, message = null, onAnotherActivity = {}, onOtherWays = {}, onBack = {})
     }
 
     @Test
-    fun s4Schedules() = storeShot("04-schedules.png", t("Pause che partono\nda sole", "Pauses that start\non their own"), AppTheme.SAGE) {
+    fun s5Schedules() = storeShot("05-schedules.png", t("Pause che partono\nda sole", "Pauses that start\non their own"), AppTheme.SAGE) {
         ScheduledPausesScreen(
             schedules = listOf(
                 ScheduledPause(id = 1, days = 0b0011111, startMinuteOfDay = 21 * 60, durationMinutes = 60),
@@ -281,12 +410,7 @@ class StoreScreenshotsTest(private val lang: String) {
     }
 
     @Test
-    fun s5Closing() = storeShot("05-closing.png", t("Un attimo per dire\ncom'è andata", "A moment to say\nhow it went"), AppTheme.DUSK_SAND) {
-        ClosingMomentScreen(effectiveMinutes = 60, onDone = { _, _ -> }, onSkip = {})
-    }
-
-    @Test
-    fun s6History() = storeShot("06-history.png", t("La tua settimana,\na colpo d'occhio", "Your week,\nat a glance"), AppTheme.STILL_WATER) {
+    fun s8History() = storeShot("08-history.png", t("La tua settimana,\na colpo d'occhio", "Your week,\nat a glance"), AppTheme.DAWN_CLAY) {
         HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = System.currentTimeMillis())
     }
 
