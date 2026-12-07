@@ -514,10 +514,14 @@
     <plurals name="share_rhythm_label">
         <item quantity="other">天有过暂停</item>
     </plurals>
+    <string name="share_week_sheet_title">分享这一周</string>
+    <string name="share_week_sheet_hint">选一张卡片。只有数字，没有名字和笔记。</string>
+    <string name="share_week_button">分享</string>
+    <string name="share_card_rhythm">节奏</string>
+    <string name="share_card_streak">里程碑</string>
+    <string name="share_card_phrase">一句话</string>
+    <string name="share_week_text">我和 Calm Otter 的一周 🦦 %1$s</string>
     <string name="share_week_default_phrase">停下来，本身就是一步。</string>
-    <plurals name="share_week_pauses">
-        <item quantity="other">%1$d 次暂停</item>
-    </plurals>
     <plurals name="share_streak_label">
         <item quantity="other">连续天数</item>
     </plurals>

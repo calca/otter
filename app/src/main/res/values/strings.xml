@@ -556,11 +556,14 @@
         <item quantity="one">giorno con una pausa</item>
         <item quantity="other">giorni con una pausa</item>
     </plurals>
+    <string name="share_week_sheet_title">Condividi la settimana</string>
+    <string name="share_week_sheet_hint">Scegli una scheda. Ci sono solo i numeri: niente nomi né note.</string>
+    <string name="share_week_button">Condividi</string>
+    <string name="share_card_rhythm">Il ritmo</string>
+    <string name="share_card_streak">Il traguardo</string>
+    <string name="share_card_phrase">La frase</string>
+    <string name="share_week_text">La mia settimana con Calm Otter 🦦 %1$s</string>
     <string name="share_week_default_phrase">Prendersi una pausa è già un passo.</string>
-    <plurals name="share_week_pauses">
-        <item quantity="one">%1$d pausa</item>
-        <item quantity="other">%1$d pause</item>
-    </plurals>
     <plurals name="share_streak_label">
         <item quantity="one">giorno di fila</item>
         <item quantity="other">giorni di fila</item>

@@ -38,7 +38,6 @@ import com.calmotter.app.R
 import com.calmotter.app.SessionRecord
 import com.calmotter.app.SessionStreak
 import com.calmotter.app.ui.mascot.OtterZenMark
-import com.calmotter.app.ui.theme.muted
 
 /**
  * Le schede "la mia settimana" da condividere sui social: tre storie
@@ -210,13 +209,6 @@ private fun StreakCard(data: WeekCardData) {
             Spacer(Modifier.weight(1f))
             Text(figure.toString(), fontSize = 96.sp, lineHeight = 96.sp, fontWeight = FontWeight.Bold, color = onBg)
             Text(label, style = MaterialTheme.typography.headlineSmall, color = onBg, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(16.dp))
-            Text(
-                statsLine(data, includeStreak = false),
-                style = MaterialTheme.typography.bodyLarge,
-                color = onBg.copy(alpha = 0.75f),
-                textAlign = TextAlign.Center,
-            )
             Spacer(Modifier.weight(1f))
             Brand(color = onBg)
         }
@@ -243,14 +235,6 @@ private fun PhraseCard(data: WeekCardData) {
             lineHeight = 40.sp,
             fontStyle = FontStyle.Italic,
             color = colors.onSurface,
-        )
-        Spacer(Modifier.height(32.dp))
-        Box(Modifier.width(40.dp).height(2.dp).background(colors.primary.copy(alpha = 0.5f)))
-        Spacer(Modifier.height(16.dp))
-        Text(
-            statsLine(data),
-            style = MaterialTheme.typography.bodyLarge,
-            color = colors.muted(0.75f),
         )
         Spacer(Modifier.weight(1f))
         Brand(color = colors.primary)
@@ -288,16 +272,5 @@ private fun androidx.compose.foundation.layout.ColumnScope.Brand(color: Color) {
             modifier = Modifier.padding(start = 10.dp),
         )
     }
-}
-
-/** "5 pause · 4h 45m · 5 giorni di fila": i numeri in una riga. */
-@Composable
-private fun statsLine(data: WeekCardData, includeStreak: Boolean = true, includeMinutes: Boolean = true): String {
-    val parts = mutableListOf(pluralStringResource(R.plurals.share_week_pauses, data.sessions, data.sessions))
-    if (includeMinutes) parts += formatHistoryMinutes(data.minutes)
-    if (includeStreak && data.streakDays >= 2) {
-        parts += pluralStringResource(R.plurals.streak_days, data.streakDays, data.streakDays)
-    }
-    return parts.joinToString(" · ")
 }
 

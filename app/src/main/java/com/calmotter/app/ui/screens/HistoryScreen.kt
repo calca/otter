@@ -144,6 +144,8 @@ fun HistoryScreen(
     now: Long = System.currentTimeMillis(),
     initialTab: HistoryTab = HistoryTab.Overview,
     onTabChange: (HistoryTab) -> Unit = {},
+    // "Condividi la settimana" sotto la settimana, se c'è stata almeno una pausa.
+    onShareWeek: (() -> Unit)? = null,
 ) {
     if (sessions.isEmpty()) {
         EmptyHistory()
@@ -198,7 +200,7 @@ fun HistoryScreen(
         }
         HorizontalPager(state = pager, modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
             when (tabs[page]) {
-                HistoryTab.Overview -> OverviewPage(sessions = sessions, goal = goal, onEditGoal = onEditGoal, now = now)
+                HistoryTab.Overview -> OverviewPage(sessions = sessions, goal = goal, onEditGoal = onEditGoal, now = now, onShareWeek = onShareWeek)
                 HistoryTab.Sessions -> PageColumn { MonthList(sessions = sessions, now = now) }
                 HistoryTab.Together -> PageColumn {
                     // Stesso passo di 12dp fra le card del Riepilogo.
@@ -225,6 +227,7 @@ private fun OverviewPage(
     goal: WeeklyGoal?,
     onEditGoal: () -> Unit,
     now: Long,
+    onShareWeek: (() -> Unit)? = null,
 ) {
     val streak = SessionStreak.currentStreakDays(sessions, now)
     val (minutesByDay, weekSessions, weekMinutes) = weeklyChartData(sessions, now)
@@ -256,6 +259,13 @@ private fun OverviewPage(
             summaryText = summaryText,
             now = now,
         )
+        if (onShareWeek != null && weekSessions > 0) {
+            CalmLinkRow(
+                text = stringResource(R.string.share_week_sheet_title),
+                onClick = onShareWeek,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
         ClosingPhraseCard(now = now)
     }
 }

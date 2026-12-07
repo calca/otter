@@ -118,11 +118,20 @@ object WeeklySummary {
             context, 0, HistoryActivity.intent(context, HistoryTab.Overview).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE,
         )
+        // Un'azione per condividere la settimana: apre la Cronologia con il foglio delle schede.
+        val share = PendingIntent.getActivity(
+            context, 1,
+            HistoryActivity.intent(context, HistoryTab.Overview)
+                .putExtra(HistoryActivity.EXTRA_SHARE_WEEK, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile_otter)
             .setContentTitle(context.getString(R.string.weekly_note_title))
             .setContentText(noteText(context, sessions))
             .setContentIntent(open)
+            .addAction(0, context.getString(R.string.share_week_sheet_title), share)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)

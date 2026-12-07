@@ -1,5 +1,6 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.ui.screens.WeekShareChooser
 import com.calmotter.app.ui.screens.weekCardDataOf
 import com.calmotter.app.ui.screens.WeekShareCard
 import com.calmotter.app.ui.screens.WeekCardStyle
@@ -333,6 +334,20 @@ class ScreenScreenshotTest(private val night: Boolean) {
             WeekShareCard(
                 style = style,
                 data = weekCardDataOf(history, "The mind needs empty space to make room for ideas.", now = NOW),
+                now = NOW,
+            )
+        }
+    }
+
+    /** Il foglio di scelta: le tre schede in miniatura, la prima scelta. */
+    @Test
+    fun weekShareChooser() = capture("week-share-chooser") {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            WeekShareChooser(
+                data = weekCardDataOf(history, "The mind needs empty space to make room for ideas.", now = NOW),
+                initialStyle = WeekCardStyle.RHYTHM,
+                onStyleChange = {},
+                onShare = {},
                 now = NOW,
             )
         }

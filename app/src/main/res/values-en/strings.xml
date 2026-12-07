@@ -552,11 +552,14 @@
         <item quantity="one">day with a pause</item>
         <item quantity="other">days with a pause</item>
     </plurals>
+    <string name="share_week_sheet_title">Share my week</string>
+    <string name="share_week_sheet_hint">Pick a card. It only shows numbers: no names, no notes.</string>
+    <string name="share_week_button">Share</string>
+    <string name="share_card_rhythm">Rhythm</string>
+    <string name="share_card_streak">Milestone</string>
+    <string name="share_card_phrase">Phrase</string>
+    <string name="share_week_text">My week with Calm Otter 🦦 %1$s</string>
     <string name="share_week_default_phrase">Taking a break is already a step.</string>
-    <plurals name="share_week_pauses">
-        <item quantity="one">%1$d pause</item>
-        <item quantity="other">%1$d pauses</item>
-    </plurals>
     <plurals name="share_streak_label">
         <item quantity="one">day in a row</item>
         <item quantity="other">days in a row</item>
