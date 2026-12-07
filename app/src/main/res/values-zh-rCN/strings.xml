@@ -510,7 +510,10 @@
 
     <!-- Schede della settimana da condividere (WeekShareCards.kt) -->
     <string name="share_week_title">我的一周</string>
-    <string name="share_week_away">远离手机</string>
+    <string name="share_rhythm_figure">%1$d / 7</string>
+    <plurals name="share_rhythm_label">
+        <item quantity="other">天有过暂停</item>
+    </plurals>
     <string name="share_week_default_phrase">停下来，本身就是一步。</string>
     <plurals name="share_week_pauses">
         <item quantity="other">%1$d 次暂停</item>

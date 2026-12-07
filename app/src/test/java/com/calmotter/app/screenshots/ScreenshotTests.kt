@@ -338,7 +338,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
         }
     }
 
-    @Test fun weekCardWeek() = weekCard(WeekCardStyle.WEEK)
+    @Test fun weekCardRhythm() = weekCard(WeekCardStyle.RHYTHM)
     @Test fun weekCardStreak() = weekCard(WeekCardStyle.STREAK)
     @Test fun weekCardPhrase() = weekCard(WeekCardStyle.PHRASE)
 

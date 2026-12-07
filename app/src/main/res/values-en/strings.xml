@@ -547,7 +547,11 @@
 
     <!-- Schede della settimana da condividere (WeekShareCards.kt) -->
     <string name="share_week_title">My week</string>
-    <string name="share_week_away">away from my phone</string>
+    <string name="share_rhythm_figure">%1$d of 7</string>
+    <plurals name="share_rhythm_label">
+        <item quantity="one">day with a pause</item>
+        <item quantity="other">days with a pause</item>
+    </plurals>
     <string name="share_week_default_phrase">Taking a break is already a step.</string>
     <plurals name="share_week_pauses">
         <item quantity="one">%1$d pause</item>

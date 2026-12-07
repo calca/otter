@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,7 +53,7 @@ import com.calmotter.app.ui.theme.muted
  * Una scheda misura [WEEK_CARD_WIDTH] x [WEEK_CARD_HEIGHT] (9:16): a 3x
  * fa 1080x1920, il formato delle storie.
  */
-enum class WeekCardStyle { WEEK, STREAK, PHRASE }
+enum class WeekCardStyle { RHYTHM, STREAK, PHRASE }
 
 val WEEK_CARD_WIDTH: Dp = 360.dp
 val WEEK_CARD_HEIGHT: Dp = 640.dp
@@ -85,21 +84,22 @@ fun weekCardDataOf(records: List<SessionRecord>, phrase: String?, now: Long = Sy
 @Composable
 fun WeekShareCard(style: WeekCardStyle, data: WeekCardData, now: Long = System.currentTimeMillis()) {
     when (style) {
-        WeekCardStyle.WEEK -> WeekChartCard(data, now)
+        WeekCardStyle.RHYTHM -> RhythmCard(data, now)
         WeekCardStyle.STREAK -> StreakCard(data)
         WeekCardStyle.PHRASE -> PhraseCard(data)
     }
 }
 
 /**
- * 1. La settimana: il tempo totale in grande e sette barre piene, larghe
- * quanto la scheda, sullo sfondo color stagno. L'otter sta seduto sulla
- * barra di oggi. Non è il grafico della Cronologia rimpicciolito: qui le
- * barre sono il soggetto.
+ * 1. Il ritmo: sette piccoli stagni, uno per giorno. Pieno se quel giorno
+ * c'è stata una pausa, solo un cerchio leggero se no; l'otter sta in
+ * quello di oggi. Niente minuti, altezze o totali: racconta la costanza,
+ * non la prestazione (un grafico a barre invitava a confrontare i giorni).
  */
 @Composable
-private fun WeekChartCard(data: WeekCardData, now: Long) {
+private fun RhythmCard(data: WeekCardData, now: Long) {
     val colors = MaterialTheme.colorScheme
+    val days = data.minutesByDay.count { it > 0 }
     CardFrame(background = colors.tertiary.copy(alpha = 0.45f).compositeOver(colors.background)) {
         Text(
             stringResource(R.string.share_week_title).uppercase(),
@@ -107,97 +107,69 @@ private fun WeekChartCard(data: WeekCardData, now: Long) {
             color = colors.primary,
             letterSpacing = 1.5.sp,
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.weight(1f))
+        WeekPonds(data.minutesByDay, now)
+        Spacer(Modifier.weight(1f))
         Text(
-            formatHistoryMinutes(data.minutes),
+            stringResource(R.string.share_rhythm_figure, days),
             fontSize = 64.sp,
             lineHeight = 66.sp,
             fontWeight = FontWeight.Bold,
             color = colors.primary,
         )
         Text(
-            stringResource(R.string.share_week_away),
+            pluralStringResource(R.plurals.share_rhythm_label, days),
             style = MaterialTheme.typography.titleLarge,
             color = colors.onSurface,
         )
-        Spacer(Modifier.height(28.dp))
-        WeekBars(data.minutesByDay, now, modifier = Modifier.fillMaxWidth().weight(1f))
-        Spacer(Modifier.height(24.dp))
-        Text(
-            // Il tempo è già la cifra grande in alto.
-            statsLine(data, includeMinutes = false),
-            style = MaterialTheme.typography.bodyLarge,
-            color = colors.onSurface.copy(alpha = 0.75f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(40.dp))
         Brand(color = colors.primary)
     }
 }
 
-/** Sette barre arrotondate (slot 0 = sei giorni fa, 6 = oggi), le iniziali sotto, l'otter su oggi. */
+/** I sette stagni su due file (quattro e tre, sfalsate), con l'iniziale del giorno sotto. */
 @Composable
-private fun WeekBars(minutesByDay: IntArray, now: Long, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
+private fun WeekPonds(minutesByDay: IntArray, now: Long) {
     val initials = stringArrayResource(R.array.weekday_initials)
     val todayLabel = stringResource(R.string.weekly_chart_today)
-    val max = (minutesByDay.maxOrNull() ?: 0).coerceAtLeast(1)
-    val calendar = java.util.Calendar.getInstance().apply { timeInMillis = now }
-    val todayIndex = calendar.get(java.util.Calendar.DAY_OF_WEEK) - 1
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        minutesByDay.forEachIndexed { i, minutes ->
-            val isToday = i == 6
-            val dayIndex = ((todayIndex - (6 - i)) % 7 + 7) % 7
-            Column(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Bottom,
-            ) {
-                if (isToday) {
-                    Box(
-                        modifier = Modifier.size(46.dp).clip(CircleShape).background(colors.background),
-                        contentAlignment = Alignment.Center,
-                    ) { OtterZenMark(markSize = 44.dp) }
-                    Spacer(Modifier.height(6.dp))
-                }
-                if (minutes > 0) {
-                    Text(
-                        formatHistoryMinutes(minutes),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isToday) colors.primary else colors.onSurface.copy(alpha = 0.6f),
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                }
-                // Le barre si dividono l'altezza rimasta; un giorno senza pause è un segno basso.
-                Box(
-                    modifier = Modifier
-                        .width(30.dp)
-                        .fillMaxHeight(if (minutes > 0) (minutes.toFloat() / max).coerceIn(0.08f, 1f) * 0.72f else 0.03f)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(
-                            when {
-                                minutes == 0 -> colors.onSurface.copy(alpha = 0.12f)
-                                isToday -> colors.primary
-                                else -> colors.primary.copy(alpha = 0.45f)
-                            }
-                        ),
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    if (isToday) todayLabel else initials[dayIndex],
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isToday) colors.primary else colors.onSurface.copy(alpha = 0.6f),
-                    maxLines = 1,
-                )
-            }
+    val todayIndex = java.util.Calendar.getInstance().apply { timeInMillis = now }.get(java.util.Calendar.DAY_OF_WEEK) - 1
+    fun label(slot: Int) = if (slot == 6) todayLabel else initials[((todayIndex - (6 - slot)) % 7 + 7) % 7]
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            (0..3).forEach { DayPond(minutesByDay[it] > 0, it == 6, label(it)) }
         }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            (4..6).forEach { DayPond(minutesByDay[it] > 0, it == 6, label(it)) }
+        }
+    }
+}
+
+@Composable
+private fun DayPond(paused: Boolean, isToday: Boolean, label: String) {
+    val colors = MaterialTheme.colorScheme
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(66.dp)) {
+        Box(modifier = Modifier.size(66.dp), contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val r = size.minDimension / 2
+                if (paused) {
+                    drawCircle(colors.primary.copy(alpha = 0.18f), radius = r)
+                    drawCircle(colors.surfaceBright, radius = r * 0.74f)
+                    drawCircle(colors.primary.copy(alpha = 0.22f), radius = r * 0.5f)
+                } else {
+                    drawCircle(colors.onSurface.copy(alpha = 0.18f), radius = r * 0.9f, style = Stroke(1.5.dp.toPx()))
+                }
+            }
+            if (isToday) OtterZenMark(markSize = 44.dp)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+            color = if (isToday) colors.primary else colors.onSurface.copy(alpha = 0.6f),
+            maxLines = 1,
+        )
     }
 }
 
