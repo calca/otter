@@ -507,4 +507,18 @@
     <string name="bubble_upcoming">%1$s后</string>
     <string name="bubble_description_active">暂停进行中，还剩 %1$s。点按打开 Calm Otter</string>
     <string name="bubble_description_upcoming">暂停将在 %1$s后开始。点按打开 Calm Otter</string>
+
+    <!-- Schede della settimana da condividere (WeekShareCards.kt) -->
+    <string name="share_week_title">我的一周</string>
+    <string name="share_week_away">远离手机</string>
+    <string name="share_week_default_phrase">停下来，本身就是一步。</string>
+    <plurals name="share_week_pauses">
+        <item quantity="other">%1$d 次暂停</item>
+    </plurals>
+    <plurals name="share_streak_label">
+        <item quantity="other">连续天数</item>
+    </plurals>
+    <plurals name="share_pauses_label">
+        <item quantity="other">本周暂停次数</item>
+    </plurals>
 </resources>

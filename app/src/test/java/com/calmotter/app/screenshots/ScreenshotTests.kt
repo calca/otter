@@ -1,5 +1,8 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.ui.screens.weekCardDataOf
+import com.calmotter.app.ui.screens.WeekShareCard
+import com.calmotter.app.ui.screens.WeekCardStyle
 import com.calmotter.app.R
 import android.content.Context
 import android.graphics.Bitmap
@@ -323,6 +326,21 @@ class ScreenScreenshotTest(private val night: Boolean) {
     fun history() = capture("history") {
         HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = NOW)
     }
+
+    /** Le tre schede della settimana da condividere, con i dati della Cronologia di prova. */
+    private fun weekCard(style: WeekCardStyle) = capture("week-card-${style.name.lowercase()}") {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            WeekShareCard(
+                style = style,
+                data = weekCardDataOf(history, "The mind needs empty space to make room for ideas.", now = NOW),
+                now = NOW,
+            )
+        }
+    }
+
+    @Test fun weekCardWeek() = weekCard(WeekCardStyle.WEEK)
+    @Test fun weekCardStreak() = weekCard(WeekCardStyle.STREAK)
+    @Test fun weekCardPhrase() = weekCard(WeekCardStyle.PHRASE)
 
     @Test
     fun historySessions() = capture("history-sessions") {
