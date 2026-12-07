@@ -15,9 +15,19 @@
     <string name="permission_reason_accessibility">无障碍：用于识别当前打开的应用，并显示暂停界面。</string>
     <string name="permission_reason_dnd">勿扰模式：用于在暂停期间静音通知，同时允许来电、闹钟和音乐。</string>
     <string name="close">关闭</string>
-    <string name="settings_info_label">关于</string>
-    <string name="settings_info_open_source">开源，MIT 许可证</string>
-    <string name="settings_info_feedback">发送反馈</string>
+    <string name="settings_info_rate">为 Calm Otter 评分</string>
+    <string name="settings_info_rate_subtitle">在 Google Play 上留下评价</string>
+    <string name="settings_info_recommend">邀请你的朋友</string>
+    <string name="settings_info_recommend_subtitle">与任何人分享 Calm Otter</string>
+    <string name="settings_open_source_section">开源项目</string>
+    <string name="settings_info_support">请我喝杯咖啡</string>
+    <string name="settings_info_support_subtitle">支持应用的开发</string>
+    <string name="settings_info_source">源代码</string>
+    <string name="settings_info_source_subtitle">在 GitHub 上，MIT 许可证</string>
+    <string name="settings_info_feedback">报告问题</string>
+    <string name="settings_info_feedback_subtitle">在 GitHub 上提交报告</string>
+    <string name="settings_footer_made_by">由 calca 制作</string>
+    <string name="settings_footer_license">许可证</string>
     <string name="settings_version">Calm Otter %1$s（构建 %2$d）</string>
 
     <string name="hint_partner_name">你的名字（可选）</string>
@@ -463,8 +473,6 @@
     <string name="share_chooser_title">分享</string>
     <string name="closing_share">分享这次暂停</string>
     <string name="group_pause_invite_link">朋友没有 Calm Otter？邀请 TA</string>
-    <string name="settings_info_recommend">推荐 Calm Otter</string>
-    <string name="settings_info_rate">在 Google Play 上评分</string>
 
     <!-- "Avvicina i telefoni" (specs/nfc-quick-together/). -->
     <string name="quick_together_title">让两部手机互相靠近</string>
