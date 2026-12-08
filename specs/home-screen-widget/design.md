@@ -261,3 +261,45 @@ opens the pause screen right away, like the Quick Settings tile — before,
 the launcher stayed as it was and it wasn't clear the pause had started.
 
 **Verified on a real phone (2026-10-04):** look and tap behaviour as above.
+
+## As of 1.4: fully responsive, palette colors, three durations
+
+The widget is resizable from 1×1 up with no maximum, and the layout follows
+the real size (`SizeMode.Exact`, `widgetLayoutFor()`), not fixed buckets:
+
+| Size (dp) | Layout | Content |
+|---|---|---|
+| width < 100 | `COMPACT` | otter, duration |
+| height < 100, width < 200 | `PILL` | otter, "Pause", duration |
+| height < 100, width ≥ 200 | `DURATIONS` | otter, three duration pills |
+| height ≥ 100, width < 180 | `TALL` | big otter, "Start a pause", duration |
+| height ≥ 100, width ≥ 180 | `FULL` | otter + phrase of the day, three pills |
+
+Otter, text and pills scale with the size. Default placement is 4×1.
+
+- **Three durations** (`WIDGET_DURATIONS` = 10, 30, 60 min, all in
+  `SESSION_DURATION_OPTIONS`): each pill is its own click with the minutes
+  as an action parameter (`PauseWidgetTapAction`); the rest of the widget
+  starts the last duration. The pill equal to `LastDuration` is filled
+  (`primary`), the others veiled (`veil`). Each pill has a TalkBack name
+  ("Start a pause, 30 minutes").
+- **Colors** come from the palette chosen in the app (`paletteFor()`):
+  background, text, primary, accent (the otter), veil. Glance's resource
+  `ColorProvider` is restricted API, so `WidgetColors` reads each color in a
+  day and a night configuration and passes the pair; dark mode switches
+  without a redraw. `ThemeManager.setTheme()` refreshes the widget.
+- **Otter**: `ic_otter_widget_mark`, one white shape tinted with the
+  palette accent; eyes and nose are drawn in the opposite winding so they
+  stay holes showing the widget background. `ic_otter_widget` stays for the
+  XML `initialLayout`/`previewLayout`.
+- **In a pause**: "On pause", plus "Tap to go back to your pause" where it
+  fits; no countdown, same reasons as above.
+- **Picker preview**: on Android 15+ `providePreview()` renders the real
+  widget; `publishPreviewsOnce()` (from `MainActivity`) sets it once per
+  versionCode, because the system rate-limits it. Older versions keep
+  `previewLayout`.
+- **Tests**: `WidgetLayoutTest` (size → layout), `WidgetScreenshotTest`
+  (Glance `compose()` → RemoteViews applied to a View under Robolectric,
+  one golden per size, dark, Dawn Clay, and in a pause). Robolectric does
+  not clip outlines, so the goldens show square corners; on a device the
+  widget and the pills are rounded.

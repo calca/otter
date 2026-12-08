@@ -192,6 +192,10 @@
     <string name="widget_description">一键开始暂停</string>
     <string name="widget_label_idle">暂停</string>
     <string name="widget_label_active">暂停中</string>
+    <string name="widget_start_pause">开始暂停</string>
+    <string name="widget_start_duration">开始 %1$s 的暂停</string>
+    <string name="widget_open_pause">打开进行中的暂停</string>
+    <string name="widget_active_hint">点按返回暂停</string>
 
     <!-- Onboarding -->
     <string name="onb1_title">真正离开手机，休息一下</string>

@@ -35,8 +35,11 @@ internal object Screenshots {
     private const val CHANNEL_TOLERANCE = 24
     private const val MAX_DIFFERENT_FRACTION = 0.002
 
-    fun assertMatches(node: SemanticsNodeInteraction, name: String) {
-        val actual = node.captureToImage().asAndroidBitmap()
+    fun assertMatches(node: SemanticsNodeInteraction, name: String) =
+        assertMatches(node.captureToImage().asAndroidBitmap(), name)
+
+    /** Per ciò che non è Compose (il widget, disegnato da RemoteViews). */
+    fun assertMatches(actual: Bitmap, name: String) {
         val golden = File(goldenDir, "$name.png")
         if (record) {
             goldenDir.mkdirs()

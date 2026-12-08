@@ -121,3 +121,11 @@ WHEN Accessibility or Do Not Disturb are missing THEN a tap SHALL open the
 app on the permission explanation instead of starting a pause. See
 design.md, "Simplified".
 
+
+## Update (1.4): fully responsive
+
+The widget SHALL be resizable to any size from 1×1 up and SHALL fill it with
+a layout fit for that size (see design.md, "As of 1.4"). WHEN it is wide
+THEN it SHALL offer three durations (10 min, 30 min, 1 h), each starting a
+pause of that length with one tap. Its colors SHALL follow the palette chosen
+in the app, in light and dark mode.

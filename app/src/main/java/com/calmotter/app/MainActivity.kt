@@ -120,6 +120,7 @@ class MainActivity : BaseActivity() {
         sessionHistoryManager = SessionHistoryManager.getInstance(applicationContext)
         phraseManager = PhraseManager.getInstance(applicationContext)
         currentTheme = ThemeManager.getTheme(this)
+        PauseWidgetProvider.publishPreviewsOnce(applicationContext)
         onBackPressedDispatcher.addCallback(this, blockBackPressedCallback)
 
         // Su Android 13+ chiediamo il permesso per le notifiche al primo avvio

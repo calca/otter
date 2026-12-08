@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    La lontra del widget in un solo colore, da tingere con la palette
+    (ColorFilter.tint in PauseWidgetProvider.kt): testa e orecchie bianche,
+    occhi e naso vuoti. Gli occhi e il naso sono tracciati nel verso opposto
+    alla testa, così con la regola nonZero restano buchi e ci si vede lo
+    sfondo del widget, mentre le orecchie (stesso verso della testa) si
+    uniscono alla testa invece di bucarla.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="nonZero"
+        android:pathData="M29,58 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0
+                           M30,42 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0
+                           M58,42 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0
+                           M40,62 a6,2.2 0 1,1 12,0 a6,2.2 0 1,1 -12,0
+                           M56,62 a6,2.2 0 1,1 12,0 a6,2.2 0 1,1 -12,0
+                           M51.5,72 a2.5,2.5 0 1,1 5,0 a2.5,2.5 0 1,1 -5,0" />
+</vector>
