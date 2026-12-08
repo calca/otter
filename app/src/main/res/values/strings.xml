@@ -217,6 +217,10 @@
     <string name="widget_description">Avvia una pausa con un tocco</string>
     <string name="widget_label_idle">Pausa</string>
     <string name="widget_label_active">In pausa</string>
+    <string name="widget_start_pause">Inizia una pausa</string>
+    <string name="widget_start_duration">Inizia una pausa di %1$s</string>
+    <string name="widget_open_pause">Apri la pausa in corso</string>
+    <string name="widget_active_hint">Tocca per tornare alla pausa</string>
 
     <!-- Onboarding -->
     <string name="onb1_title">Una pausa vera dal telefono</string>

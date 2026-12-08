@@ -213,6 +213,10 @@
     <string name="widget_description">Start a pause in one tap</string>
     <string name="widget_label_idle">Pause</string>
     <string name="widget_label_active">On pause</string>
+    <string name="widget_start_pause">Start a pause</string>
+    <string name="widget_start_duration">Start a pause, %1$s</string>
+    <string name="widget_open_pause">Open the pause in progress</string>
+    <string name="widget_active_hint">Tap to go back to your pause</string>
 
     <!-- Onboarding -->
     <string name="onb1_title">A real break from your phone</string>

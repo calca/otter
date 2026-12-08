@@ -38,6 +38,8 @@ object ThemeManager {
     fun setTheme(context: Context, theme: AppTheme) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit { putString(KEY, theme.key) }
+        // Il widget prende i colori dalla palette: va ridisegnato.
+        PauseWidgetProvider.updateAllWidgets(context)
     }
 
     /**

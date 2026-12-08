@@ -261,3 +261,53 @@ opens the pause screen right away, like the Quick Settings tile — before,
 the launcher stayed as it was and it wasn't clear the pause had started.
 
 **Verified on a real phone (2026-10-04):** look and tap behaviour as above.
+
+## As of 1.4: transparent, the otter in the pond, duration pebbles
+
+No background: on the launcher there are only the Home pond and, when there
+is room, the durations as round pebbles. The layout follows the real size
+(`SizeMode.Exact`, `widgetSpecFor()`), from 1×1 up with no maximum:
+
+- **Wide** (width ≥ 1.6 × height): pond on the left, pebbles beside it.
+- **Otherwise**: pond on top, pebbles under it.
+- **Pebbles**: three (`WIDGET_DURATIONS` = 10, 30, 60 min, all in
+  `SESSION_DURATION_OPTIONS`) when they fit at ≥ 34dp, otherwise one with
+  the last duration, otherwise none (1×1: the pond alone). `WidgetLayoutTest`
+  checks every size from 40 to 500dp: everything fits, no pebble under 34dp.
+
+| Typical size | Shows |
+|---|---|
+| 1×1 | pond and otter |
+| 2×1 | pond, last-duration pebble |
+| 4×1, 4×2 | pond, three pebbles beside |
+| 2×2, 4×3 | pond, three pebbles under |
+
+- **Pond**: four concentric discs in PondStill's proportions (veil 45%,
+  pale, surfaceBright, pale) with the otter in the middle. Discs are
+  `widget_circle` tinted through `background(ImageProvider, alpha,
+  colorFilter)`, so they are round on every API level (Glance's
+  `cornerRadius` only works from Android 12). The pond is the main button:
+  it starts the last duration, or opens the pause in progress.
+- **Pebbles**: number and unit ("30 / min", "1 / h"); the last duration is
+  filled with `primary`, the others are `surfaceBright` with a 2dp `veil`
+  rim, which keeps them apart from any wallpaper. Each is its own click
+  (minutes as an action parameter) with a TalkBack name ("Start a pause, 30
+  minutes").
+- **In a pause**: the outer ring turns `primary`, and where pebbles would go
+  an "On pause" pill (`widget_pill`). No countdown, same reasons as above.
+- **Colors** come from the palette chosen in the app (`paletteFor()`).
+  Glance's resource `ColorProvider` is restricted API, so `WidgetColors`
+  reads each color in a day and a night configuration and passes the pair;
+  dark mode switches without a redraw. `ThemeManager.setTheme()` refreshes
+  the widget.
+- **Otter**: `ic_otter_widget_mark`, one white shape tinted with the
+  palette accent; eyes and nose are drawn in the opposite winding so they
+  stay holes. `ic_otter_widget` stays for the XML `initialLayout`/
+  `previewLayout`.
+- **Picker preview**: on Android 15+ `providePreview()` renders the real
+  widget; `publishPreviewsOnce()` (from `MainActivity`) sets it once per
+  versionCode, because the system rate-limits it. Older versions keep
+  `previewLayout`.
+- **Tests**: `WidgetLayoutTest` and `WidgetScreenshotTest` (Glance
+  `compose()` → RemoteViews applied to a View under Robolectric, drawn on a
+  grey "wallpaper"; one golden per size, dark, Dawn Clay, and in a pause).

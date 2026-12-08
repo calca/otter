@@ -121,3 +121,13 @@ WHEN Accessibility or Do Not Disturb are missing THEN a tap SHALL open the
 app on the permission explanation instead of starting a pause. See
 design.md, "Simplified".
 
+
+## Update (1.4): transparent and fully responsive
+
+The widget SHALL have no background: the otter in the Home pond and, when
+there is room, the durations as round pebbles. It SHALL be resizable to any
+size from 1×1 up and fit its content to that size (see design.md, "As of
+1.4"). WHEN there is room THEN it SHALL offer three durations (10 min,
+30 min, 1 h), each starting a pause of that length with one tap; the pond
+starts the last duration. Its colors SHALL follow the palette chosen in the
+app, in light and dark mode.
