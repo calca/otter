@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.Color
 import android.os.Build
 import androidx.core.content.edit
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,8 +27,6 @@ import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
-import androidx.glance.appwidget.appWidgetBackground
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
@@ -38,54 +35,60 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.text.FontStyle
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.color.ColorProvider
+import androidx.glance.unit.ColorProvider as GlanceColor
 import com.calmotter.app.ui.theme.paletteFor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** Le tre durate che il widget offre quando è largo: la pausa respiro, mezz'ora, un'ora. */
+/** Le tre durate che il widget offre quando c'è spazio: la pausa respiro, mezz'ora, un'ora. */
 internal val WIDGET_DURATIONS = listOf(10, 30, 60)
 
 /**
- * Come si dispone il widget, scelto dalla misura vera (SizeMode.Exact): non
- * ci sono taglie fisse, ogni larghezza e altezza cade in una di queste.
+ * Come si dispone il widget alla sua misura vera (SizeMode.Exact): lo
+ * stagno con la lontra, e accanto (se il widget è largo) o sotto (se è alto)
+ * i sassi delle durate — tre se ci stanno, altrimenti uno con l'ultima
+ * durata, altrimenti nessuno. Misure in dp.
  */
-internal enum class WidgetLayout {
-    /** Stretto: lontra e durata una sopra l'altra. */
-    COMPACT,
-    /** Basso: una pillola con lontra, "Pausa" e la durata. */
-    PILL,
-    /** Basso e largo: lontra e le tre durate da toccare. */
-    DURATIONS,
-    /** Alto e stretto: lontra grande, "Inizia una pausa", la durata. */
-    TALL,
-    /** Alto e largo: lontra e frase del giorno, sotto le tre durate. */
-    FULL,
-}
+internal data class WidgetSpec(val vertical: Boolean, val pond: Float, val pebble: Float, val pebbles: Int)
 
-internal fun widgetLayoutFor(size: DpSize): WidgetLayout {
+private const val PEBBLE_GAP = 6f
+private const val PEBBLE_MIN = 34f
+
+internal fun widgetSpecFor(size: DpSize): WidgetSpec {
     val w = size.width.value
     val h = size.height.value
-    return when {
-        w < 100f -> WidgetLayout.COMPACT
-        h < 100f -> if (w < 200f) WidgetLayout.PILL else WidgetLayout.DURATIONS
-        w < 180f -> WidgetLayout.TALL
-        else -> WidgetLayout.FULL
+    return if (w >= h * 1.6f) {
+        val pond = minOf(h, w * 0.5f) - 8f
+        val room = w - pond - 16f
+        var pebble = (h * 0.55f).coerceIn(36f, 52f)
+        val three = minOf(pebble, (room - 2 * PEBBLE_GAP) / 3f)
+        when {
+            three >= PEBBLE_MIN -> WidgetSpec(false, pond, three, 3)
+            room >= PEBBLE_MIN -> { pebble = minOf(pebble, room); WidgetSpec(false, pond, pebble, 1) }
+            else -> WidgetSpec(false, minOf(w, h) - 8f, 0f, 0)
+        }
+    } else {
+        val three = minOf((w / 3.6f).coerceIn(36f, 52f), (w - 2 * PEBBLE_GAP) / 3f)
+        val pondOverThree = minOf(w, h - three - 8f) - 8f
+        val one = minOf(40f, w)
+        val pondOverOne = minOf(w, h - one - 8f) - 8f
+        when {
+            three >= PEBBLE_MIN && pondOverThree >= 40f -> WidgetSpec(true, pondOverThree, three, 3)
+            one >= PEBBLE_MIN && pondOverOne >= 40f -> WidgetSpec(true, pondOverOne, one, 1)
+            else -> WidgetSpec(true, minOf(w, h) - 8f, 0f, 0)
+        }
     }
 }
 
@@ -106,6 +109,7 @@ internal class WidgetColors(context: Context, theme: AppTheme) {
     val onPrimary = pair(p.onPrimary)
     val accent = pair(p.accent)
     val veil = pair(p.veil)
+    val bright = pair(p.surfaceBright)
 
     private companion object {
         fun modeContext(context: Context, mode: Int): Context {
@@ -120,13 +124,13 @@ private val MinutesKey = ActionParameters.Key<Int>("minutes")
 
 /**
  * Widget per la home screen del launcher, in Jetpack Glance: **una
- * scorciatoia per iniziare una pausa**. Si adatta a qualunque misura
- * ([widgetLayoutFor]): da 1×1 (lontra e durata) fino ai formati larghi, dove
- * offre tre durate da toccare ([WIDGET_DURATIONS]) e, se è anche alto, la
- * frase del giorno. Colori dalla palette dell'app, chiaro e scuro.
+ * scorciatoia per iniziare una pausa**, senza sfondo: la lontra nello
+ * stagno della Home e, se c'è spazio, le durate come sassi tondi accanto o
+ * sotto ([widgetSpecFor], [WIDGET_DURATIONS]). Si adatta a qualunque misura,
+ * con i colori della palette dell'app, chiaro e scuro.
  *
  * Durante una pausa il launcher è coperto dalla schermata della pausa, quindi
- * il widget mostra solo "In pausa", senza conto alla rovescia: si aggiorna
+ * il widget mostra solo lo stagno col bordo colorato e "In pausa", senza conto alla rovescia: si aggiorna
  * all'inizio e alla fine della pausa, quando cambia la durata scelta in Home
  * e quando cambia la palette.
  *
@@ -170,225 +174,138 @@ class PauseGlanceWidget : GlanceAppWidget() {
 
 @Composable
 internal fun WidgetContent(context: Context, active: Boolean, lastMinutes: Int, colors: WidgetColors) {
-    val size = LocalSize.current
-    val layout = widgetLayoutFor(size)
-    val mainCd = if (active) context.getString(R.string.widget_open_pause)
+    val spec = widgetSpecFor(LocalSize.current)
+    // Sfondo trasparente: sul launcher restano solo lo stagno e i sassi.
+    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val pond = @Composable { Pond(context, active, lastMinutes, spec.pond, colors) }
+        val side = @Composable {
+            if (active) {
+                if (spec.pebbles > 0) OnPauseLabel(context, spec, colors)
+            } else {
+                Pebbles(context, lastMinutes, spec, colors)
+            }
+        }
+        if (spec.vertical) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
+                pond()
+                if (spec.pebbles > 0) {
+                    Spacer(GlanceModifier.height(8.dp))
+                    side()
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally) {
+                pond()
+                if (spec.pebbles > 0) {
+                    Spacer(GlanceModifier.width(8.dp))
+                    side()
+                }
+            }
+        }
+    }
+}
+
+/** Un disco della palette, pieno, su cui si appoggia [content]. */
+@Composable
+private fun Disc(
+    size: Float,
+    color: GlanceColor,
+    alpha: Float = 1f,
+    modifier: GlanceModifier = GlanceModifier,
+    content: @Composable () -> Unit = {},
+) {
+    Box(
+        modifier = modifier
+            .size(size.dp)
+            .background(ImageProvider(R.drawable.widget_circle), alpha = alpha, colorFilter = ColorFilter.tint(color)),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+/**
+ * Lo stagno della Home in piccolo: quattro dischi concentrici (velo, pallido,
+ * chiaro, pallido, nelle proporzioni di PondStill) e la lontra al centro.
+ * È il pulsante principale: avvia una pausa con l'ultima durata, o apre
+ * quella in corso. In pausa il bordo prende il colore primario.
+ */
+@Composable
+private fun Pond(context: Context, active: Boolean, lastMinutes: Int, d: Float, colors: WidgetColors) {
+    val cd = if (active) context.getString(R.string.widget_open_pause)
         else context.getString(R.string.widget_start_duration, durationWords(context, lastMinutes))
     Box(
         modifier = GlanceModifier
-            .fillMaxSize()
-            .appWidgetBackground()
-            .background(colors.background)
-            .cornerRadius(20.dp)
+            .size(d.dp)
             .clickable(actionRunCallback<PauseWidgetTapAction>())
-            .semantics { contentDescription = mainCd },
+            .semantics { contentDescription = cd },
         contentAlignment = Alignment.Center,
     ) {
-        if (active) {
-            ActiveContent(context, layout, size, colors)
-        } else when (layout) {
-            WidgetLayout.COMPACT -> CompactContent(lastMinutes, size, colors)
-            WidgetLayout.PILL -> PillContent(context, lastMinutes, size, colors)
-            WidgetLayout.DURATIONS -> DurationsContent(context, lastMinutes, size, colors)
-            WidgetLayout.TALL -> TallContent(context, lastMinutes, size, colors)
-            WidgetLayout.FULL -> FullContent(context, lastMinutes, size, colors)
+        Disc(d, if (active) colors.primary else colors.veil, alpha = if (active) 0.55f else 0.45f) {
+            Disc(d * 0.80f, colors.veil, alpha = 0.85f) {
+                Disc(d * 0.60f, colors.bright) {
+                    Disc(d * 0.36f, colors.veil)
+                }
+            }
         }
-    }
-}
-
-private fun Float.clamp(min: Float, max: Float) = coerceIn(min, max)
-
-@Composable
-private fun Otter(size: Dp, colors: WidgetColors) {
-    Image(
-        provider = ImageProvider(R.drawable.ic_otter_widget_mark),
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(colors.accent),
-        modifier = GlanceModifier.size(size),
-    )
-}
-
-@Composable
-private fun CompactContent(lastMinutes: Int, size: DpSize, colors: WidgetColors) {
-    val side = minOf(size.width.value, size.height.value)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
-        Otter((side * 0.55f).clamp(26f, 64f).dp, colors)
-        Text(
-            durationPillLabel(lastMinutes),
-            maxLines = 1,
-            style = TextStyle(
-                fontSize = (side * 0.16f).clamp(10f, 15f).sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.onBackground,
-            ),
+        Image(
+            provider = ImageProvider(R.drawable.ic_otter_widget_mark),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(colors.accent),
+            modifier = GlanceModifier.size((d * 0.56f).dp),
         )
-    }
-}
-
-@Composable
-private fun PillContent(context: Context, lastMinutes: Int, size: DpSize, colors: WidgetColors) {
-    val h = size.height.value
-    Row(
-        modifier = GlanceModifier.padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Otter((h * 0.6f).clamp(30f, 52f).dp, colors)
-        Spacer(GlanceModifier.width(10.dp))
-        Column {
-            Text(
-                context.getString(R.string.widget_label_idle),
-                maxLines = 1,
-                style = TextStyle(fontSize = (h * 0.2f).clamp(13f, 17f).sp, fontWeight = FontWeight.Bold, color = colors.onBackground),
-            )
-            Text(
-                durationPillLabel(lastMinutes),
-                maxLines = 1,
-                style = TextStyle(fontSize = (h * 0.17f).clamp(11f, 14f).sp, color = colors.onBackground),
-            )
-        }
-    }
-}
-
-@Composable
-private fun DurationsContent(context: Context, lastMinutes: Int, size: DpSize, colors: WidgetColors) {
-    val h = size.height.value
-    Row(
-        modifier = GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Otter((h * 0.75f).clamp(32f, 56f).dp, colors)
-        Spacer(GlanceModifier.width(10.dp))
-        DurationPills(context, lastMinutes, height = (h - 16f).clamp(36f, 56f).dp, colors = colors)
-    }
-}
-
-@Composable
-private fun TallContent(context: Context, lastMinutes: Int, size: DpSize, colors: WidgetColors) {
-    val side = minOf(size.width.value, size.height.value)
-    Column(
-        modifier = GlanceModifier.padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Otter((side * 0.45f).clamp(40f, 96f).dp, colors)
-        Spacer(GlanceModifier.height(6.dp))
-        Text(
-            context.getString(R.string.widget_start_pause),
-            maxLines = 2,
-            style = TextStyle(
-                fontSize = (side * 0.12f).clamp(13f, 18f).sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.onBackground,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        Text(
-            durationPillLabel(lastMinutes),
-            maxLines = 1,
-            style = TextStyle(fontSize = (side * 0.1f).clamp(11f, 15f).sp, color = colors.onBackground),
-        )
-    }
-}
-
-@Composable
-private fun FullContent(context: Context, lastMinutes: Int, size: DpSize, colors: WidgetColors) {
-    val h = size.height.value
-    val phrases = context.resources.getStringArray(R.array.pause_phrases)
-    // La frase del giorno, la stessa del Riepilogo (HistoryScreen, ClosingPhraseCard).
-    val phrase = phrases[Math.floorMod(System.currentTimeMillis() / 86_400_000L, phrases.size.toLong()).toInt()]
-    val pillHeight = (h * 0.32f).clamp(40f, 56f)
-    Column(modifier = GlanceModifier.fillMaxSize().padding(14.dp)) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Otter((h - pillHeight - 40f).clamp(36f, 88f).dp, colors)
-            Spacer(GlanceModifier.width(12.dp))
-            Text(
-                phrase,
-                maxLines = if (h < 150f) 2 else 4,
-                style = TextStyle(
-                    fontSize = (h * 0.1f).clamp(13f, 17f).sp,
-                    fontStyle = FontStyle.Italic,
-                    color = colors.onBackground,
-                ),
-                modifier = GlanceModifier.defaultWeight(),
-            )
-        }
-        Spacer(GlanceModifier.height(8.dp))
-        DurationPills(context, lastMinutes, height = pillHeight.dp, colors = colors)
     }
 }
 
 /**
- * Le tre durate, a larghezza uguale. Quella scelta l'ultima volta è piena,
- * le altre velate. Ognuna è un pulsante a sé per TalkBack.
+ * Le durate come sassi rotondi accanto allo stagno: tre se ci stanno,
+ * altrimenti solo l'ultima scelta. Quella scelta l'ultima volta è piena, le
+ * altre chiare con un bordo velato, che le stacca da qualunque sfondo.
  */
 @Composable
-private fun DurationPills(context: Context, lastMinutes: Int, height: Dp, colors: WidgetColors) {
-    Row(modifier = GlanceModifier.fillMaxWidth().height(height)) {
-        WIDGET_DURATIONS.forEachIndexed { i, minutes ->
-            if (i > 0) Spacer(GlanceModifier.width(6.dp))
-            val selected = minutes == lastMinutes
-            val cd = context.getString(R.string.widget_start_duration, durationWords(context, minutes))
-            Box(
-                modifier = GlanceModifier
-                    .defaultWeight()
-                    .fillMaxHeight()
-                    .background(if (selected) colors.primary else colors.veil)
-                    .cornerRadius(height / 2)
-                    .clickable(actionRunCallback<PauseWidgetTapAction>(actionParametersOf(MinutesKey to minutes)))
-                    .semantics { contentDescription = cd },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    durationPillLabel(minutes),
-                    maxLines = 1,
-                    style = TextStyle(
-                        fontSize = (height.value * 0.3f).clamp(12f, 15f).sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (selected) colors.onPrimary else colors.onBackground,
-                    ),
-                )
-            }
+private fun Pebbles(context: Context, lastMinutes: Int, spec: WidgetSpec, colors: WidgetColors) {
+    val durations = if (spec.pebbles >= 3) WIDGET_DURATIONS else listOf(lastMinutes)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        durations.forEachIndexed { i, minutes ->
+            if (i > 0) Spacer(GlanceModifier.width(PEBBLE_GAP.dp))
+            Pebble(context, minutes, selected = minutes == lastMinutes, size = spec.pebble, colors = colors)
         }
     }
 }
 
 @Composable
-private fun ActiveContent(context: Context, layout: WidgetLayout, size: DpSize, colors: WidgetColors) {
-    val h = size.height.value
-    val side = minOf(size.width.value, h)
-    val label = context.getString(R.string.widget_label_active)
-    when (layout) {
-        WidgetLayout.COMPACT -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Otter((side * 0.55f).clamp(26f, 64f).dp, colors)
-            Text(label, maxLines = 1, style = TextStyle(fontSize = (side * 0.15f).clamp(10f, 14f).sp, fontWeight = FontWeight.Bold, color = colors.onBackground))
-        }
-        WidgetLayout.PILL, WidgetLayout.DURATIONS -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Otter((h * 0.6f).clamp(30f, 52f).dp, colors)
-            Spacer(GlanceModifier.width(10.dp))
-            Column {
-                Text(label, maxLines = 1, style = TextStyle(fontSize = (h * 0.2f).clamp(13f, 17f).sp, fontWeight = FontWeight.Bold, color = colors.onBackground))
-                if (layout == WidgetLayout.DURATIONS) {
-                    Text(context.getString(R.string.widget_active_hint), maxLines = 1, style = TextStyle(fontSize = 12.sp, color = colors.onBackground))
-                }
+private fun Pebble(context: Context, minutes: Int, selected: Boolean, size: Float, colors: WidgetColors) {
+    val cd = context.getString(R.string.widget_start_duration, durationWords(context, minutes))
+    val number = if (minutes < 60) "$minutes" else "${minutes / 60}"
+    val unit = if (minutes < 60) "min" else "h"
+    val ink = if (selected) colors.onPrimary else colors.primary
+    Disc(
+        size,
+        if (selected) colors.primary else colors.veil,
+        modifier = GlanceModifier
+            .clickable(actionRunCallback<PauseWidgetTapAction>(actionParametersOf(MinutesKey to minutes)))
+            .semantics { contentDescription = cd },
+    ) {
+        Disc(size - 4f, if (selected) colors.primary else colors.bright) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(number, maxLines = 1, style = TextStyle(fontSize = (size * 0.34f).sp, fontWeight = FontWeight.Bold, color = ink))
+                Text(unit, maxLines = 1, style = TextStyle(fontSize = (size * 0.2f).coerceAtLeast(9f).sp, color = ink))
             }
         }
-        WidgetLayout.TALL, WidgetLayout.FULL -> Column(
-            modifier = GlanceModifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Otter((side * 0.45f).clamp(40f, 96f).dp, colors)
-            Spacer(GlanceModifier.height(6.dp))
-            Text(label, maxLines = 1, style = TextStyle(fontSize = (side * 0.12f).clamp(14f, 20f).sp, fontWeight = FontWeight.Bold, color = colors.onBackground))
-            // Il suggerimento solo se c'è spazio: troncato a metà non aiuta.
-            if (h >= 160f) Text(
-                context.getString(R.string.widget_active_hint),
-                maxLines = 2,
-                style = TextStyle(fontSize = 12.sp, color = colors.onBackground, textAlign = TextAlign.Center),
-            )
-        }
+    }
+}
+
+/** In pausa, al posto dei sassi: "In pausa" su una pillola chiara. */
+@Composable
+private fun OnPauseLabel(context: Context, spec: WidgetSpec, colors: WidgetColors) {
+    Box(
+        modifier = GlanceModifier
+            .background(ImageProvider(R.drawable.widget_pill), colorFilter = ColorFilter.tint(colors.bright))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Text(
+            context.getString(R.string.widget_label_active),
+            maxLines = 1,
+            style = TextStyle(fontSize = (spec.pebble * 0.3f).coerceIn(12f, 15f).sp, fontWeight = FontWeight.Bold, color = colors.primary),
+        )
     }
 }
 
