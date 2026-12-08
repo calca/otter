@@ -1,0 +1,1 @@
+New: the widget has been redesigned. It no longer has a background: the otter sits in a pond on your home screen, in your palette's colours. Next to it are three pebbles that start a 10-minute, 30-minute or 1-hour pause straight away. It fits any size, from a single square to a large tile.
