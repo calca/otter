@@ -80,6 +80,7 @@ import com.calmotter.app.PhraseManager
 import com.calmotter.app.R
 import com.calmotter.app.BubbleSettings
 import com.calmotter.app.UsagePauseManager
+import com.calmotter.app.BreathBeforeManager
 import com.calmotter.app.sound.RelaxSound
 
 /**
@@ -118,6 +119,7 @@ fun SettingsScreen(
     onManageAppsVerified: () -> Unit,
     onScheduledPauses: () -> Unit = {},
     onUsagePause: () -> Unit = {},
+    onBreathBefore: () -> Unit = {},
     onChangePassword: () -> Unit,
     onOpenSource: () -> Unit,
     onFeedback: () -> Unit = {},
@@ -287,6 +289,26 @@ fun SettingsScreen(
                     icon = {
                         Icon(
                             painter = painterResource(R.drawable.ic_phone_time),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
+                RowDivider()
+                // Un respiro prima (specs/breath-before/): quante app, o "No".
+                val breathRule = remember(resumeSignal) { BreathBeforeManager.getInstance(context).rule() }
+                SettingsActionRow(
+                    label = stringResource(R.string.breath_before_title),
+                    value = if (breathRule.enabled) {
+                        pluralStringResource(R.plurals.breath_before_settings_value, breathRule.packages.size, breathRule.packages.size)
+                    } else {
+                        stringResource(R.string.settings_slow_exit_off)
+                    },
+                    onClick = onBreathBefore,
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_breath),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp),

@@ -36,6 +36,9 @@ import com.calmotter.app.ui.screens.ScheduleEditorScreen
 import com.calmotter.app.ui.screens.ScheduledPausesScreen
 import com.calmotter.app.ui.screens.SettingsScreen
 import com.calmotter.app.ui.screens.UsagePauseScreen
+import com.calmotter.app.ui.screens.BreathBeforeScreen
+import com.calmotter.app.ui.screens.BreathBeforeSettingsScreen
+import com.calmotter.app.BreathBeforeRule
 import com.calmotter.app.ui.theme.CalmOtterTheme
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -208,6 +211,20 @@ class AccessibilityAuditTest(private val night: Boolean) {
             profiles = AllowedAppsManager.getInstance(context).profiles(),
             accessibilityOn = true,
             onChange = {},
+        )
+    }
+
+    @Test fun breathBefore() = audit("breath-before") {
+        BreathBeforeScreen(appLabel = "Instagram", countToday = 4, onLetGo = {}, onOpen = {}, onPause = {}, startReady = true)
+    }
+
+    @Test fun breathBeforeSettings() = audit("breath-before-settings") {
+        BreathBeforeSettingsScreen(
+            rule = BreathBeforeRule(enabled = true, packages = setOf("a")),
+            appNames = listOf("Instagram"),
+            accessibilityOn = false,
+            onChange = {},
+            onPickApps = {},
         )
     }
 

@@ -74,7 +74,8 @@ Play Console.
 4. **Fill in App content** with [`declarations.md`](declarations.md),
    including the **Accessibility video** (record it on a real phone:
    disclosure → enable → start a pause → open a blocked app). The
-   Accessibility description changed on 2026-10-15 ("After long use"): if
+   Accessibility description changed on 2026-10-15 ("After long use") and
+   on 2026-12-09 ("A breath before"): if
    the declaration was already filled in, paste the new text and make
    sure the video shows the current disclosure.
 5. **Upload the AAB to Internal testing** first, install it from Play on

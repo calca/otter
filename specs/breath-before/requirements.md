@@ -1,6 +1,6 @@
 # A Breath Before — Requirements
 
-> **Status: Proposed** (2026-12-09).
+> **Status: Implemented** (2026-12-09, rc-1.5).
 
 ## Context
 
@@ -99,8 +99,11 @@ back to an app I just decided to open.
    breath screen SHALL close, and the pause's block SHALL take over if
    the app is not allowed.
 4. A pause started from "Pause for 10 minutes" SHALL count in History
-   like any other breathing pause. It SHALL NOT be marked as coming from
-   the breath screen (see design.md, "Decisioni aperte" 3).
+   like any other breathing pause. During the pause, its status label SHALL
+   say "Instead of an app", with a welcome line ("You chose the pause. Ten
+   minutes, just for you."). In History, its row SHALL say "Instead of an
+   app". The app itself SHALL never be named, neither during the pause
+   nor in History (decided 2026-12-09).
 
 ## Privacy
 

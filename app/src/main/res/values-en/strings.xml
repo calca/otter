@@ -117,6 +117,8 @@
     <string name="pause_welcome_scheduled">It\'s time for the pause you scheduled.</string>
     <string name="pause_welcome_surprise">Surprise! A pause you didn\'t see coming.</string>
     <string name="pause_welcome_usage">The screen has been on for a while: let\'s take a break.</string>
+    <string name="pause_origin_breath">Instead of an app</string>
+    <string name="pause_welcome_breath">You chose the pause. Ten minutes, just for you.</string>
     <string name="pause_not_started_title">The pause didn\'t start</string>
     <string name="pause_not_started_text">Two permissions are needed: tap to fix them.</string>
 
@@ -502,7 +504,7 @@
     <string name="group_pause_other_version_lobby">The other phone has a different version of Calm Otter: update the app on both.</string>
     <!-- Informativa sull'accessibilità prima delle impostazioni di sistema (richiesta da Google Play) -->
     <string name="a11y_disclosure_title">How Calm Otter uses Accessibility</string>
-    <string name="a11y_disclosure_what">Calm Otter uses Android\'s Accessibility service only to know which app is in the foreground: to cover it with the pause screen and, if you turn on “After long use”, to count the time with the screen on; if you turn on the bubble, to show the pause time over other apps.</string>
+    <string name="a11y_disclosure_what">Calm Otter uses Android\'s Accessibility service only to know which app is in the foreground: to cover it with the pause screen; if you turn on “After long use”, to count the time with the screen on; if you turn on “A breath before”, to show a breath before the apps you chose; if you turn on the bubble, to show the pause time over other apps.</string>
     <string name="a11y_disclosure_not">It doesn\'t read what\'s on the screen or what you type. It doesn\'t collect, store or send this information anywhere: the app doesn\'t use the internet.</string>
     <string name="a11y_disclosure_off">You can turn it off at any time in Accessibility settings.</string>
     <string name="a11y_disclosure_accept">Agree and continue</string>
@@ -574,4 +576,27 @@
         <item quantity="one">pause this week</item>
         <item quantity="other">pauses this week</item>
     </plurals>
+
+    <!-- Un respiro prima (specs/breath-before/) -->
+    <string name="breath_before_title">A breath before</string>
+    <plurals name="breath_before_count">
+        <item quantity="one">%1$s, the first time today</item>
+        <item quantity="other">%1$s, %2$d times today</item>
+    </plurals>
+    <string name="breath_before_let_go">Let it go</string>
+    <string name="breath_before_open">Open %1$s</string>
+    <string name="breath_before_pause">Pause for 10 minutes</string>
+    <string name="breath_before_grace">Before it asks again</string>
+    <string name="breath_before_grace_less">Less time</string>
+    <string name="breath_before_grace_more">More time</string>
+    <string name="breath_before_apps">Apps</string>
+    <string name="breath_before_none">No app chosen</string>
+    <string name="breath_before_explain">When you open one of these apps outside a pause, the otter asks for one breath. Then it\'s up to you.</string>
+    <string name="breath_before_needs_permissions">It needs Calm Otter\'s Accessibility, the same as the pause: without it, the breath doesn\'t show.</string>
+    <string name="breath_before_rules">After “Open” that app doesn\'t ask again for the time you chose. During a pause it doesn\'t show: the pause decides. Today\'s count stays on the phone and resets at midnight.</string>
+    <plurals name="breath_before_settings_value">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="breath_before_picked">Chosen: %1$d</string>
 </resources>

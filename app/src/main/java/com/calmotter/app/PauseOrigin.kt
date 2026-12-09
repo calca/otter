@@ -20,8 +20,13 @@ enum class PauseOrigin {
     MANUAL,
     SCHEDULED,
     SURPRISE,
-    USAGE;
+    USAGE,
+    // Scelta da "Un respiro prima" (specs/breath-before/) al posto di
+    // un'app: l'ha avviata l'utente, ma vale la pena dirlo, nella pausa e
+    // poi in Cronologia. Senza dire quale app.
+    BREATH;
 
+    /** Arriva con un benvenuto: tutte tranne quella avviata a mano. */
     val isAutomatic: Boolean get() = this != MANUAL
 
     /** "Pausa delle 21:00", "Pausa a sorpresa"…; null per una pausa avviata a mano. */
@@ -32,6 +37,7 @@ enum class PauseOrigin {
         SCHEDULED -> context.getString(R.string.pause_origin_scheduled, "%02d:%02d".format(detail / 60, detail % 60))
         SURPRISE -> context.getString(R.string.pause_origin_surprise)
         USAGE -> context.getString(R.string.pause_origin_usage, durationWords(context, detail))
+        BREATH -> context.getString(R.string.pause_origin_breath)
     }
 
     /** La frase dell'otter all'arrivo di una pausa automatica; 0 per una avviata a mano. */
@@ -41,6 +47,7 @@ enum class PauseOrigin {
             SCHEDULED -> R.string.pause_welcome_scheduled
             SURPRISE -> R.string.pause_welcome_surprise
             USAGE -> R.string.pause_welcome_usage
+            BREATH -> R.string.pause_welcome_breath
         }
 
     companion object {

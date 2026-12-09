@@ -2,7 +2,8 @@
 
 ## Storage
 
-`PauseOrigin` (`PauseOrigin.kt`) is `MANUAL`, `SCHEDULED`, `SURPRISE`,
+`PauseOrigin` (`PauseOrigin.kt`) is `MANUAL`, `SCHEDULED`, `SURPRISE`, `BREATH`
+(specs/breath-before/, chosen instead of an app; also recorded in History),
 `USAGE`. `SessionManager.startSession` takes `origin` (default `MANUAL`)
 and `originDetail`, saved in the session prefs (`session_origin`,
 `session_origin_detail`) and removed by `endSession`, like the other

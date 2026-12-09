@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 // snapshot — non sono mai state esportate quando questa opzione era ancora
 // `false`, e non sono ricostruibili a ritroso da qui: quello che si può
 // verificare ora in avanti a ogni nuova versione parte da questa.
-@Database(entities = [SessionRecord::class], version = 4, exportSchema = true)
+@Database(entities = [SessionRecord::class], version = 5, exportSchema = true)
 abstract class CalmOtterDatabase : RoomDatabase() {
     abstract fun sessionRecordDao(): SessionRecordDao
 
@@ -75,8 +75,18 @@ abstract class CalmOtterDatabase : RoomDatabase() {
             }
         }
 
+        // Versione 5 (specs/breath-before/): origin, da dove è partita la
+        // pausa. Le righe precedenti non lo sanno e restano vuote: nessuna
+        // poteva essere nata da "Un respiro prima".
         @VisibleForTesting
-        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        internal val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE sessions ADD COLUMN origin TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        @VisibleForTesting
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
         /** L'istanza dell'app: vive in [AppGraph], una per Application (vedi CalmOtterApplication). */
         fun getInstance(context: Context): CalmOtterDatabase = context.appGraph.database

@@ -119,6 +119,9 @@ fun AllowedAppsScreen(
     profile: AllowedAppsProfile? = null,
     onChangeMode: (AllowedAppsMode) -> Unit = {},
     onChangeSound: (RelaxSound?) -> Unit = {},
+    // La riga del conteggio quando la lista non è un profilo ("Un respiro
+    // prima"): null = quella dei profili, consentite o vietate.
+    countText: ((picked: Int) -> String)? = null,
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
 
@@ -176,7 +179,9 @@ fun AllowedAppsScreen(
             }
             item(key = "count") {
                 Text(
-                    text = if (editingMode == AllowedAppsMode.BLOCKLIST) {
+                    text = if (countText != null) {
+                        countText(pickedCount)
+                    } else if (editingMode == AllowedAppsMode.BLOCKLIST) {
                         stringResource(R.string.allowed_apps_count_blocklist, pickedCount)
                     } else {
                         stringResource(R.string.allowed_apps_count_allowlist, pickedCount, AllowedAppsManager.MAX_ALLOWED_APPS)

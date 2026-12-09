@@ -1,6 +1,6 @@
 # Calm Otter — Privacy Policy
 
-*Last updated: 7 December 2026*
+*Last updated: 9 December 2026*
 
 **Short version: Calm Otter collects nothing. Everything stays on your phone.**
 
@@ -10,11 +10,15 @@ Everything Calm Otter stores lives **only on your device**, inside the app's
 private storage:
 
 - **Your pause history**: when each pause started, how long it lasted, how
-  it ended, the first names of the people you paused with, the activity
-  suggested for a shared pause, and your optional answer and short note
-  after a pause.
+  it ended, how it started (by your tap, on a schedule, instead of an app…,
+  never which app), the first names of the people you paused with, the
+  activity suggested for a shared pause, and your optional answer and short
+  note after a pause.
 - **Your settings**: theme, durations, the lists of apps that stay, scheduled
   pauses, and the other switches in Settings.
+- **"A breath before"**, only if you turn it on: the apps you chose and, for
+  those apps only, how many times the breath showed today and until when an
+  app you opened won't ask again. It resets at midnight.
 - **The password**, never in plain text: only a salted PBKDF2-HMAC-SHA256
   hash, encrypted with a key held by Android Keystore.
 
@@ -45,7 +49,9 @@ the Play Store link, and you choose whether and where to send it.
   a break; that count is a few timestamps on the phone, with no record of
   which apps you used. It does not read what is on the screen or what you
   type (`canRetrieveWindowContent` is off), and the app in the foreground
-  is used on the spot, never stored or sent. If you turn on the bubble, the
+  is used on the spot, never stored or sent. If you turn on "A breath
+  before", it also shows a breath when you open one of the apps you chose,
+  outside a pause. If you turn on the bubble, the
   same service draws it over other apps to show the time of the pause. The
   app explains this and asks for your consent before you enable it.
 - **Do Not Disturb access**: to silence notifications during a pause, and
@@ -86,7 +92,7 @@ address with a new date. Questions: open an issue at
 
 # Calm Otter — Informativa sulla privacy
 
-*Ultimo aggiornamento: 7 dicembre 2026*
+*Ultimo aggiornamento: 9 dicembre 2026*
 
 **In breve: Calm Otter non raccoglie nulla. Tutto resta sul tuo telefono.**
 
@@ -96,11 +102,15 @@ Tutto ciò che Calm Otter salva resta **solo sul tuo dispositivo**, nella
 memoria privata dell'app:
 
 - **La cronologia delle pause**: quando sono iniziate, quanto sono durate,
-  come sono finite, i nomi delle persone con cui le hai fatte, l'attività
-  proposta in una pausa di gruppo, e la risposta e la breve nota facoltative
-  a fine pausa.
+  come sono finite, come sono partite (con un tuo tocco, programmate, al
+  posto di un'app…, mai quale app), i nomi delle persone con cui le hai
+  fatte, l'attività proposta in una pausa di gruppo, e la risposta e la
+  breve nota facoltative a fine pausa.
 - **Le impostazioni**: tema, durate, liste delle app che restano, pause
   programmate e gli altri interruttori.
+- **"Un respiro prima"**, solo se lo attivi: le app che hai scelto e, solo
+  per quelle, quante volte oggi è comparso il respiro e fino a quando
+  un'app che hai aperto non chiede di nuovo. Si azzera a mezzanotte.
 - **La password**, mai in chiaro: solo un hash PBKDF2-HMAC-SHA256 con sale,
   cifrato con una chiave custodita da Android Keystore.
 
@@ -130,7 +140,9 @@ link al Play Store, e sei tu a decidere se e dove mandarlo.
   un uso lungo", conta anche da quanto lo schermo è acceso senza una pausa:
   pochi orari salvati sul telefono, senza traccia di quali app hai usato.
   Non legge il contenuto dello schermo né quello che scrivi, e l'app in
-  primo piano si usa sul momento, senza salvarla né inviarla. Se accendi
+  primo piano si usa sul momento, senza salvarla né inviarla. Se attivi
+  "Un respiro prima", mostra anche un respiro quando apri una delle app che
+  hai scelto, fuori da una pausa. Se accendi
   la bolla, lo stesso servizio la disegna sopra le altre app per mostrare
   il tempo della pausa. L'app lo spiega e chiede il consenso prima
   dell'attivazione.

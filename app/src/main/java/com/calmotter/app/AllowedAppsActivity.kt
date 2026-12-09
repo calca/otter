@@ -232,42 +232,7 @@ class AllowedAppsActivity : BaseActivity() {
         // dal tetto di MAX_ALLOWED_APPS: mostrarlo qui con una checkbox
         // vuota farebbe pensare all'utente che vada selezionato esplicitamente
         // per restare raggiungibile durante la pausa, il che non è vero.
-        //
-        // Calm Otter stessa è esclusa allo stesso modo — ma per entrambi i
-        // flavor, non solo quello in esecuzione: `channel` (vedi CLAUDE.md)
-        // esiste apposta perché beta e stable stiano installate fianco a
-        // fianco sullo stesso dispositivo, quindi filtrare solo `packageName`
-        // lasciava passare l'ALTRO flavor come se fosse un'app qualunque
-        // (segnalato: "nella lista deve essere escluso Calm Otter, è sempre
-        // abilitato come il phone" — visto proprio con beta e stable
-        // installate insieme). `removeSuffix(".beta")` funziona per entrambe
-        // le direzioni: da beta risale a "com.calmotter.app" e filtra i due
-        // applicationId; da stable non ha nulla da togliere e filtra la
-        // coppia comunque.
-        val ownBasePackage = packageName.removeSuffix(".beta")
-        val dialerPackage = dialerPackageName(this)
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        return packageManager
-            .queryIntentActivities(intent, PackageManager.MATCH_ALL)
-            .map { it.activityInfo }
-            .filter {
-                it.packageName != ownBasePackage &&
-                    it.packageName != "$ownBasePackage.beta" &&
-                    it.packageName != dialerPackage
-            }
-            .distinctBy { it.packageName }
-            .sortedWith(compareBy(
-                { it.packageName !in allowed }, // consentite in cima
-                { it.loadLabel(packageManager).toString().lowercase() }
-            ))
-            .map { info ->
-                AppItem(
-                    label       = info.loadLabel(packageManager).toString(),
-                    packageName = info.packageName,
-                    icon        = info.loadIcon(packageManager).toBitmap(),
-                    isAllowed   = info.packageName in allowed
-                )
-            }
+        return loadLauncherApps(this, allowed, excluded = setOfNotNull(dialerPackageName(this)))
     }
 
     companion object {
@@ -277,4 +242,47 @@ class AllowedAppsActivity : BaseActivity() {
         private const val MENU_RENAME = 1
         private const val MENU_DELETE = 2
     }
+}
+
+/**
+ * Le app con un'icona nel launcher, quelle in [selected] in cima, poi per
+ * nome. Usata dai profili e da "Un respiro prima" (BreathBeforeAppsActivity).
+ * Da chiamare su un thread IO: icone comprese, può richiedere qualche secondo.
+ *
+ * Calm Otter stessa è sempre esclusa, per entrambi i flavor e non solo
+ * quello in esecuzione: `channel` (vedi CLAUDE.md) esiste apposta perché
+ * beta e stable stiano installate fianco a fianco sullo stesso dispositivo,
+ * quindi filtrare solo `packageName` lasciava passare l'ALTRO flavor come se
+ * fosse un'app qualunque (segnalato: "nella lista deve essere escluso Calm
+ * Otter, è sempre abilitato come il phone" — visto proprio con beta e
+ * stable installate insieme). `removeSuffix(".beta")` funziona per
+ * entrambe le direzioni: da beta risale a "com.calmotter.app" e filtra i
+ * due applicationId; da stable non ha nulla da togliere e filtra la coppia
+ * comunque.
+ */
+internal fun loadLauncherApps(context: android.content.Context, selected: Set<String>, excluded: Set<String>): List<AppItem> {
+    val packageManager = context.packageManager
+    val ownBasePackage = context.packageName.removeSuffix(".beta")
+    val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    return packageManager
+        .queryIntentActivities(intent, PackageManager.MATCH_ALL)
+        .map { it.activityInfo }
+        .filter {
+            it.packageName != ownBasePackage &&
+                it.packageName != "$ownBasePackage.beta" &&
+                it.packageName !in excluded
+        }
+        .distinctBy { it.packageName }
+        .sortedWith(compareBy(
+            { it.packageName !in selected }, // scelte in cima
+            { it.loadLabel(packageManager).toString().lowercase() }
+        ))
+        .map { info ->
+            AppItem(
+                label       = info.loadLabel(packageManager).toString(),
+                packageName = info.packageName,
+                icon        = info.loadIcon(packageManager).toBitmap(),
+                isAllowed   = info.packageName in selected
+            )
+        }
 }

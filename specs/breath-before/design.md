@@ -1,6 +1,8 @@
 # A Breath Before — Design
 
-> **Status: Proposed** (2026-12-09).
+> **Status: Implemented** (2026-12-09, rc-1.5). The sections below are the
+> proposal as written before the code; "As built" at the end says where the
+> code differs.
 
 ## Where it hooks in
 
@@ -157,20 +159,64 @@ with an `ic_breath` icon (the ring, single stroke).
   restart, the first event sets it with `changed = true`, so a chosen app
   already in front shows the breath once. This is acceptable, and rare.
 
-## Decisioni aperte
+## Decisions (2026-12-09)
 
-1. **One breath (10 s) or a shorter wait?** one sec defaults to a few
-   seconds. The proposal is one full breath, because it matches the
-   existing ring and the name. It may feel long at the 6th opening of
-   the day. The fallback is a "short breath" setting (inhale only, 4 s).
-2. **Password protection.** Unprotected here on purpose. A "protected"
-   option would mean the list can only shrink with the password, as with
-   scheduled pauses. Add it only if someone asks.
-3. **"Pause for 10 minutes" in History** could carry its origin
-   (`pause-origin`, "you chose it instead of Instagram"). It is left out,
-   because it names an app in the history, against Privacy 2.
-4. **Counting the apps.** "N times today" is the only place where Calm
-   Otter looks at which apps the person uses (usage-pause chose not to).
-   It covers only the apps the person picked, only today, and stays on
-   the phone. If this still feels like too much, the line can be dropped
-   and nothing would be counted.
+1. **One full breath, 10 s**, fixed. No "short breath" setting.
+2. **No password**, ever: it is a nudge, not a pact.
+3. **History says it, without the app**: the pause carries
+   `PauseOrigin.BREATH` ("Instead of an app"), shown in the block screen's
+   status label and in the History row. The app is never named.
+4. **The count stays**: "Instagram, 4 times today", for the chosen apps
+   only, today only, on the phone.
+
+## As built: notes
+
+- **Files.**
+  - `BreathBefore.kt` holds the pure parts: the rule, the state,
+    `BreathBeforeGate` (an `object` that takes `now` and `today`
+    instead of a clock), `breathBeforeExcluded()` and
+    `BreathBeforeManager` (in `AppGraph`).
+  - The breath screen is `BreathBeforeActivity` /
+    `ui/screens/BreathBeforeScreen.kt`.
+  - The settings page is `BreathBeforeSettingsActivity` /
+    `BreathBeforeSettingsScreen`, with its row in Settings → Automatic
+    (`ic_breath`).
+  - The app list is `BreathBeforeAppsActivity`. It reuses
+    `AllowedAppsScreen` with a `countText`, and the loader is factored
+    out as `loadLauncherApps()`.
+- **"A different app", not `changed`.** The service keeps
+  `lastExternalPackage`, the last full-screen app that isn't Calm Otter,
+  in memory only. `changed` alone would have shown the breath again right
+  after "Open": app → breath screen (Calm Otter) → the same app is two
+  changes. Ignoring Calm Otter's own windows makes that a non-event. It
+  also means that unlocking a pause straight back into the same app shows
+  no breath.
+- **The window.** `singleInstance`, `excludeFromRecents` and `noHistory`
+  (Home or a switch to another app closes it), like
+  `BlockOverlayActivity`. The bridge overlay takes a `breath` flag and
+  shows the breathing ring, at its exhaled size, instead of the progress
+  ring. `onSessionStarted()` closes an open breath screen through a weak
+  reference.
+- **After the breath**, the ring stays still at half and the line reads
+  "Breathe slowly", the existing `breathing_slowly`. The choices fade in
+  over 600 ms, in a polite live region.
+- **History.** The Room database is now at version 5, with an `origin TEXT NOT
+  NULL DEFAULT ''` column (`MIGRATION_4_5`). Every pause now records its
+  `PauseOrigin` name, and older rows stay empty. Only `BREATH` is shown, as
+  "Instead of an app" under the outcome line. The CSV export is unchanged.
+- **Verified on the API 37 emulator (Pixel_10_Pro).** With Chrome and Clock
+  chosen:
+  - Opening Chrome was covered at once by the bridge, then by the breath
+    screen ("Chrome, the first time today"), with the choices after 10 s.
+  - Home and Chrome again: "2 times today".
+  - "Open Chrome" left Chrome in front. Home and Chrome again within the
+    10 minutes opened Chrome with no breath.
+  - Clock → "Pause for 10 minutes" started the pause, labelled "Instead of
+    an app" with the welcome line. After unlocking with the password,
+    History showed the row "Ended early — planned 10 minutes · Instead of
+    an app".
+  - Clock again → "Let it go" went to the launcher.
+- **Docs.** `docs/privacy-policy.md` (both languages),
+  `docs/store/declarations.md` and the in-app Accessibility disclosure now
+  mention the feature. The Play Accessibility declaration needs the new
+  text pasted in at the next release (`docs/store/README.md`, step 4).

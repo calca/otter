@@ -248,6 +248,7 @@ class SessionManager internal constructor(private val context: Context) {
                     companions         = prefs.getString(KEY_COMPANIONS, "").orEmpty(),
                     activityId         = prefs.getInt(KEY_GROUP_ACTIVITY, 0),
                     endReason          = reason,
+                    origin             = prefs.getString(KEY_ORIGIN, null) ?: PauseOrigin.MANUAL.name,
                 )
             )
         }

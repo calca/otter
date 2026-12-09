@@ -75,6 +75,7 @@ class SettingsActivity : BaseActivity() {
                     onManageAppsVerified = { startActivity(Intent(this, ProfilesActivity::class.java)) },
                     onScheduledPauses = { startActivity(Intent(this, ScheduledPausesActivity::class.java)) },
                     onUsagePause = { startActivity(Intent(this, UsagePauseActivity::class.java)) },
+                    onBreathBefore = { startActivity(Intent(this, BreathBeforeSettingsActivity::class.java)) },
                     onChangePassword = { startActivity(Intent(this, ChangePasswordActivity::class.java)) },
                     onOpenSource = { openUrl(GITHUB_REPO_URL) },
                     onFeedback = { openUrl(feedbackUrl()) },

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calmotter.app.EndReason
 import com.calmotter.app.Mood
+import com.calmotter.app.PauseOrigin
 import com.calmotter.app.R
 import com.calmotter.app.SessionRecord
 import com.calmotter.app.SessionStreak
@@ -476,6 +477,16 @@ private fun SessionRow(session: SessionRecord) {
                             )
                         }
                     }
+                }
+                // Scelta al posto di un'app (specs/breath-before/): si dice,
+                // ma non quale.
+                if (session.origin == PauseOrigin.BREATH.name) {
+                    Text(
+                        text = stringResource(R.string.pause_origin_breath),
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
                 }
                 // Il momento di chiusura (specs/closing-moment/): la risposta e
                 // la nota, se ci sono. Senza nessuna delle due la riga resta

@@ -114,6 +114,8 @@
     <string name="pause_welcome_scheduled">到了你预定的暂停时间。</string>
     <string name="pause_welcome_surprise">惊喜！一次你没想到的暂停。</string>
     <string name="pause_welcome_usage">屏幕已经亮了很久：休息一下吧。</string>
+    <string name="pause_origin_breath">代替打开应用</string>
+    <string name="pause_welcome_breath">你选择了暂停。十分钟，只属于你。</string>
     <string name="pause_not_started_title">暂停没有开始</string>
     <string name="pause_not_started_text">需要两项权限：点按以设置。</string>
 
@@ -465,7 +467,7 @@
     <string name="group_pause_other_version_lobby">对方手机上的 Calm Otter 版本不同：请在两部手机上更新应用。</string>
     <!-- Informativa sull'accessibilità prima delle impostazioni di sistema (richiesta da Google Play) -->
     <string name="a11y_disclosure_title">Calm Otter 如何使用无障碍功能</string>
-    <string name="a11y_disclosure_what">Calm Otter 仅使用 Android 的无障碍服务来识别当前位于前台的应用：以便用暂停界面将其覆盖；如果你开启“长时间使用后”，还会用来统计屏幕亮起的时间；如果你开启悬浮气泡，还会用来在其他应用上方显示暂停时间。</string>
+    <string name="a11y_disclosure_what">Calm Otter 仅使用 Android 的无障碍服务来识别当前位于前台的应用：以便用暂停界面将其覆盖；如果你开启“长时间使用后”，还会用来统计屏幕亮起的时间；如果你开启“先深呼吸”，还会用来在你选择的应用之前显示一次深呼吸；如果你开启悬浮气泡，还会用来在其他应用上方显示暂停时间。</string>
     <string name="a11y_disclosure_not">它不会读取屏幕上的内容或你输入的文字，也不会收集、存储或向任何地方发送这些信息：应用不使用互联网。</string>
     <string name="a11y_disclosure_off">你可以随时在无障碍设置中关闭它。</string>
     <string name="a11y_disclosure_accept">同意并继续</string>
@@ -534,4 +536,25 @@
     <plurals name="share_pauses_label">
         <item quantity="other">本周暂停次数</item>
     </plurals>
+
+    <!-- Un respiro prima (specs/breath-before/) -->
+    <string name="breath_before_title">先深呼吸</string>
+    <plurals name="breath_before_count">
+        <item quantity="other">%1$s，今天第 %2$d 次</item>
+    </plurals>
+    <string name="breath_before_let_go">算了</string>
+    <string name="breath_before_open">打开 %1$s</string>
+    <string name="breath_before_pause">暂停 10 分钟</string>
+    <string name="breath_before_grace">再次询问前</string>
+    <string name="breath_before_grace_less">更短</string>
+    <string name="breath_before_grace_more">更长</string>
+    <string name="breath_before_apps">应用</string>
+    <string name="breath_before_none">未选择应用</string>
+    <string name="breath_before_explain">在暂停之外打开这些应用时，水獭会请你先深呼吸一次。然后由你决定。</string>
+    <string name="breath_before_needs_permissions">需要 Calm Otter 的无障碍服务，与暂停相同：没有它，深呼吸不会出现。</string>
+    <string name="breath_before_rules">选择“打开”后，该应用在你设定的时间内不会再次询问。暂停期间不会出现：由暂停决定。今天的次数只保存在手机上，午夜清零。</string>
+    <plurals name="breath_before_settings_value">
+        <item quantity="other">%d 个应用</item>
+    </plurals>
+    <string name="breath_before_picked">已选择：%1$d</string>
 </resources>

@@ -342,6 +342,28 @@ class SessionManagerTest {
     }
 
     @Test
+    fun aPauseChosenInsteadOfAnAppIsRememberedInHistoryWithoutTheApp() {
+        val manager = SessionManager.getInstance(context)
+        manager.startSession(10, rememberDuration = false, origin = PauseOrigin.BREATH)
+
+        assertEquals(context.getString(R.string.pause_origin_breath), manager.originLabel())
+        assertTrue(manager.consumeArrivalWelcome())
+        manager.endSession()
+
+        val record = SessionHistoryManager.getInstance(context).getAll().single()
+        assertEquals(PauseOrigin.BREATH.name, record.origin)
+    }
+
+    @Test
+    fun aManualPauseIsRecordedAsManual() {
+        val manager = SessionManager.getInstance(context)
+        manager.startSession(30)
+        manager.endSession()
+
+        assertEquals(PauseOrigin.MANUAL.name, SessionHistoryManager.getInstance(context).getAll().single().origin)
+    }
+
+    @Test
     fun theOriginDoesNotOutliveThePause() {
         val manager = SessionManager.getInstance(context)
         manager.startSession(60, origin = PauseOrigin.SURPRISE)

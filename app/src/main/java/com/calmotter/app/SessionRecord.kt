@@ -49,6 +49,11 @@ data class SessionRecord(
     // Come è finita la pausa (EndReason). completedNaturally resta perché
     // serie e obiettivi lo leggono — vedi specs/slow-exit/.
     val endReason: String = EndReason.UNKNOWN,
+    // Da dove è partita: il nome di [PauseOrigin] ("MANUAL", "BREATH"…).
+    // Vuoto per le pause registrate prima della versione 5 del database.
+    // La Cronologia lo mostra solo per BREATH, "Al posto di un'app"
+    // (specs/breath-before/), senza mai dire quale app.
+    val origin: String = "",
 )
 
 /** Come è finita una pausa — colonna `endReason` di [SessionRecord]. */

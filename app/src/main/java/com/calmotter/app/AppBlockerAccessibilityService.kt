@@ -33,6 +33,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.calmotter.app.ui.mascot.OtterZenMark
 import com.calmotter.app.ui.screens.OtterAnchoredScreen
+import com.calmotter.app.ui.screens.BreathingRing
 import com.calmotter.app.ui.screens.OtterMarkSize
 import com.calmotter.app.ui.screens.ProgressRing
 import com.calmotter.app.ui.theme.CalmOtterTheme
@@ -149,17 +150,28 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             if (changed) refreshBubble()
         }
         // Tastiere e barre di sistema si aprono *sopra* l'app: non la cambiano.
+        var otherAppOpened = false
         if (event.isFullScreen && packageName !in keyboardPackages() &&
             packageName != BlockPolicy.SYSTEM_UI_PACKAGE && packageName != BlockPolicy.ANDROID_PACKAGE
         ) {
             usageWatcher?.onForegroundApp(packageName)
+            // Un respiro prima: conta solo il passaggio a un'app *diversa*.
+            // Le finestre di Calm Otter non contano, così app → respiro → la
+            // stessa app (dopo "Apri") non è una nuova apertura.
+            if (packageName != this.packageName) {
+                otherAppOpened = packageName != lastExternalPackage
+                lastExternalPackage = packageName
+            }
         }
         val sessionManager = SessionManager.getInstance(applicationContext)
         // Il resto della decisione sta in [BlockPolicy.shouldBlock], valutata
         // più sotto; qui si esce subito perché fuori sessione (il caso
         // comune) non serve raccogliere nient'altro.
         val sessionActive = sessionManager.isSessionActive()
-        if (!sessionActive) return
+        if (!sessionActive) {
+            if (otherAppOpened) maybeShowBreathBefore(packageName)
+            return
+        }
 
         // **Solo finestre a schermo intero.** Una finestra che si apre
         // *sopra* la schermata corrente non significa che l'utente sia
@@ -210,6 +222,19 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         showBlockScreen()
     }
 
+    /**
+     * Un respiro prima (specs/breath-before/): fuori da una pausa, un'app
+     * scelta appena aperta. Prima la finestra-ponte con l'anello del respiro
+     * (copre subito l'app, come per il blocco), poi la schermata vera.
+     */
+    private fun maybeShowBreathBefore(pkg: String) {
+        val manager = BreathBeforeManager.getInstance(applicationContext)
+        if (pkg in exemptPackages() || !manager.shouldShow(pkg)) return
+        val count = manager.recordShown(pkg)
+        showBridgeOverlay(breath = true)
+        startActivity(BreathBeforeActivity.intent(this, pkg, count))
+    }
+
     private fun showBlockScreen() {
         // Copre subito lo schermo dell'app non consentita, PRIMA di provare ad
         // avviare BlockOverlayActivity: su alcuni dispositivi (osservato su
@@ -234,7 +259,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         startActivity(intent)
     }
 
-    private fun showBridgeOverlay() {
+    private fun showBridgeOverlay(breath: Boolean = false) {
         if (bridgeOverlay != null) return
         try {
             val windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -299,7 +324,13 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                             OtterAnchoredScreen(
                                 horizontalPadding = 40.dp,
                                 otter = {
-                                    ProgressRing(fraction = fraction, modifier = Modifier.size(182.dp))
+                                    // Il respiro parte espirato: lo stesso anello con cui
+                                    // si apre [BreathBeforeScreen].
+                                    if (breath) {
+                                        BreathingRing(fullness = { 0f }, modifier = Modifier.size(182.dp))
+                                    } else {
+                                        ProgressRing(fraction = fraction, modifier = Modifier.size(182.dp))
+                                    }
                                     OtterZenMark(markSize = OtterMarkSize)
                                 },
                                 below = {},
@@ -462,9 +493,14 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         /** L'ultima app vista a schermo intero, per [checkCurrentApp]. */
         @Volatile private var lastFullScreenPackage: String? = null
 
+        /** L'ultima app a schermo intero che non è Calm Otter, per [maybeShowBreathBefore]. Solo in memoria. */
+        @Volatile private var lastExternalPackage: String? = null
+
         /** Chiamato da [SessionManager.startSession]: vedi [checkCurrentApp]. */
         fun onSessionStarted() {
             val service = instance ?: return
+            // Una pausa partita: decide lei, il respiro si chiude.
+            BreathBeforeActivity.closeIfOpen()
             service.mainHandler.post {
                 service.upcomingStartsAt = 0L
                 service.checkCurrentApp()
