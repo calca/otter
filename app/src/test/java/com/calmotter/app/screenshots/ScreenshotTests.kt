@@ -438,6 +438,12 @@ class ScreenScreenshotTest(private val night: Boolean) {
         BreathBeforeScreen(appLabel = "Instagram", countToday = 4, onLetGo = {}, onOpen = {}, onPause = {}, startReady = true)
     }
 
+    /** Durante il respiro: solo "Lascia stare", le altre scelte arrivano dopo. */
+    @Test
+    fun breathBeforeBreathing() = capture("breath-before-breathing") {
+        BreathBeforeScreen(appLabel = "Instagram", countToday = 1, onLetGo = {}, onOpen = {}, onPause = {})
+    }
+
     @Test
     fun breathBeforeSettings() = capture("breath-before-settings") {
         BreathBeforeSettingsScreen(

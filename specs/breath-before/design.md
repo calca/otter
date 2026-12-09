@@ -197,6 +197,10 @@ with an `ic_breath` icon (the ring, single stroke).
   shows the breathing ring, at its exhaled size, instead of the progress
   ring. `onSessionStarted()` closes an open breath screen through a weak
   reference.
+- **"Let it go" from the first second.** After the first test on a
+  Samsung S25 ("the CTAs aren't visible"), the bottom CTA is always there.
+  "Open" and "Pause for 10 minutes" fade in above it when the breath ends,
+  growing upward, so the CTA never moves.
 - **After the breath**, the ring stays still at half and the line reads
   "Breathe slowly", the existing `breathing_slowly`. The choices fade in
   over 600 ms, in a polite live region.

@@ -102,27 +102,36 @@ fun BreathBeforeScreen(
             }
         },
         footer = {
-            AnimatedVisibility(visible = ready, enter = fadeIn(tween(600))) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 24.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.breath_before_open, appLabel))
-                    }
-                    TextButton(onClick = onPause, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.breath_before_pause))
-                    }
-                    Button(
-                        onClick = onLetGo,
-                        contentPadding = CtaPadding,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // "Apri" e la pausa arrivano a respiro finito; crescono verso
+                // l'alto, quindi la CTA in fondo non si sposta.
+                AnimatedVisibility(visible = ready, enter = fadeIn(tween(600))) {
+                    Column(
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(stringResource(R.string.breath_before_let_go))
+                        TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.breath_before_open, appLabel))
+                        }
+                        TextButton(onClick = onPause, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.breath_before_pause))
+                        }
                     }
+                }
+                // "Lascia stare" c'è dal primo secondo: durante il respiro
+                // non deve sembrare una trappola (segnalato: per 10 secondi
+                // non si vedeva nessun modo di uscire).
+                Button(
+                    onClick = onLetGo,
+                    contentPadding = CtaPadding,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.breath_before_let_go))
                 }
             }
         },

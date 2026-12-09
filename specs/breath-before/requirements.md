@@ -55,7 +55,10 @@ so I notice what I'm doing before I'm already doing it.
    and one line: "Instagram, the 4th time today." The count is the
    number of times the breath screen was shown for that app today,
    this one included.
-3. The choices SHALL appear only when the breath is over. They SHALL be:
+3. "Let it go" SHALL be visible from the first second (changed after the
+   first test on a phone: with nothing on screen for 10 seconds, the screen
+   felt like a trap). The other two choices SHALL appear only when the
+   breath is over. The choices SHALL be:
    - **"Let it go"**: the primary action. It goes to the Home screen.
    - **"Open Instagram"**: a quieter text button. It closes the screen
      and leaves the app where it was.
