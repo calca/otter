@@ -92,6 +92,29 @@ back to an app I just decided to open.
 4. "Let it go" and "Pause for 10 minutes" SHALL NOT start a grace time.
 5. The grace times and the counts SHALL reset at midnight.
 
+## User Story 3b: A free allowance first (added 2026-12-09, rc-1.5)
+
+As the phone's user, I want a chosen app to be free for a few opens or a
+few minutes each day before the first breath, so the breath only comes
+when I'm past what I consider fine.
+
+### Acceptance Criteria
+
+1. The settings page SHALL offer one rule at a time: "Right away" (the
+   default, as before), "A few opens" (1, 3 or 5; default 3) or "A few
+   minutes" (5, 15 or 30; default 15).
+2. The allowance SHALL be per app: each chosen app has its own opens or
+   minutes. It SHALL reset at midnight.
+3. With "A few opens", the first N openings of the day SHALL show no
+   breath; the breath SHALL show from opening N+1. An opening is the same
+   event as in User Story 3 (a change of the full-screen app).
+4. With "A few minutes", time SHALL count only while the chosen app is the
+   full-screen app with the screen on and no pause running. The breath
+   SHALL show at the first opening after the minutes are used up. It
+   SHALL NOT interrupt the app while it is in use (decided 2026-12-09).
+5. Once the allowance is over, the grace time after "Open" SHALL still
+   apply.
+
 ## User Story 4: Pauses come first
 
 ### Acceptance Criteria
@@ -113,7 +136,10 @@ back to an app I just decided to open.
 ## Privacy
 
 1. What is saved SHALL be only, for the chosen apps: today's date, how
-   many times the breath was shown today, and the end of the grace time.
+   many times the breath was shown today, and the end of the grace time;
+   with "A few opens", today's openings; with "A few minutes", today's
+   time in the app. Nothing of the allowance SHALL be saved under the
+   other rules.
    Nothing SHALL be saved for apps that were not chosen, and nothing
    about the days before.
 2. The counts SHALL stay on the phone. They SHALL NOT be shown in History,

@@ -16,7 +16,7 @@ Why "no" is correct: Play's definition of *collected* is data transmitted
 off the device. Everything Calm Otter stores (history, settings, the
 password hash, and, only with "After long use" on, a few timestamps of
 screen-on time with no app names; only with "A breath before" on, the apps
-the user chose and today's count for each) stays in the app's private storage, and the short-range
+the user chose and today's count, and optionally opens or time, for each) stays in the app's private storage, and the short-range
 Bluetooth/NFC exchange of a shared pause goes phone-to-phone, never to the
 developer or a third party. See `docs/privacy-policy.md`.
 Android's own backup (`allowBackup`, password excluded) goes to the user's
@@ -59,8 +59,10 @@ in `res/xml/accessibility_service_config.xml`), so Play requires:
    > outside a pause, when one of those apps comes to the foreground, the
    > service covers it with a short breathing screen; the user then
    > chooses to open the app anyway, go to the home screen, or start a
-   > 10-minute pause. Only the chosen apps and today's count for each are
-   > stored on the device. It does not retrieve window
+   > 10-minute pause. The user can give each chosen app a few free opens
+   > or minutes a day first; for that, the service notes when a chosen
+   > app comes to or leaves the foreground. Only the chosen apps and
+   > today's count, opens or time for each are stored on the device. It does not retrieve window
    > content (canRetrieveWindowContent=false), does not read text or user
    > input, does not perform actions on other apps, and transmits nothing:
    > the app has no INTERNET permission.

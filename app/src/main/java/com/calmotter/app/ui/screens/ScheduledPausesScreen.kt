@@ -695,6 +695,8 @@ internal fun OptionStepper(
     lessDescription: String,
     moreDescription: String,
     onChange: (Int) -> Unit,
+    // Il valore com'è scritto fra i due tasti: di solito una durata breve.
+    valueLabel: @Composable (Int) -> String = { durationPillLabel(it) },
     icon: @Composable () -> Unit = {
         Icon(
             painter = painterResource(R.drawable.ic_hourglass),
@@ -722,7 +724,7 @@ internal fun OptionStepper(
             onClick = { onChange(options[index - 1]) },
         )
         Text(
-            text = durationPillLabel(options[index]),
+            text = valueLabel(options[index]),
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,

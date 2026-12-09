@@ -3,8 +3,11 @@ package com.calmotter.app
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
@@ -28,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -66,6 +70,21 @@ class AppBlockerAccessibilityService : AccessibilityService() {
     /** Quando parte la prossima pausa annunciata dall'avviso; 0 = nessuna. Solo in memoria. */
     private var upcomingStartsAt = 0L
 
+    /** Un respiro prima, margine a minuti: il tempo nell'app scelta in primo piano. */
+    private val breathClock = BreathUsageClock()
+    /** L'ultima app a schermo intero (Calm Otter compresa), per riprendere il conto a schermo riacceso. */
+    private var breathClockPackage: String? = null
+    private val breathScreenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> moveBreathClock(null)
+                Intent.ACTION_USER_PRESENT -> moveBreathClock(breathClockPackage)
+                // Senza blocco schermo USER_PRESENT può non arrivare.
+                Intent.ACTION_SCREEN_ON -> if (!isKeyguardLocked()) moveBreathClock(breathClockPackage)
+            }
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -94,8 +113,33 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             notificationTimeout = EVENT_NOTIFICATION_TIMEOUT_MS
         }
         usageWatcher = UsageWatcher(applicationContext, mainHandler).also { it.start() }
+        val screenFilter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        ContextCompat.registerReceiver(this, breathScreenReceiver, screenFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
         refreshBubble()
     }
+
+    /**
+     * Sposta il conto del margine a minuti su [pkg] (o lo ferma, con `null`)
+     * e somma il tratto appena chiuso. Conta solo un'app scelta, con il
+     * margine a minuti acceso e fuori da una pausa: altrimenti nessun tempo
+     * viene registrato, nemmeno in locale.
+     */
+    private fun moveBreathClock(pkg: String?) {
+        val manager = BreathBeforeManager.getInstance(applicationContext)
+        val rule = manager.rule()
+        val counted = pkg?.takeIf {
+            rule.enabled && rule.allowance == BreathAllowance.MINUTES && it in rule.packages &&
+                !SessionManager.getInstance(applicationContext).isSessionActive()
+        }
+        breathClock.switchTo(counted, System.currentTimeMillis())?.let { (app, millis) -> manager.addUsage(app, millis) }
+    }
+
+    private fun isKeyguardLocked(): Boolean =
+        getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
 
     /**
      * Mostra, aggiorna o toglie la bolla secondo [bubbleState]. Si richiama a
@@ -155,6 +199,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             packageName != BlockPolicy.SYSTEM_UI_PACKAGE && packageName != BlockPolicy.ANDROID_PACKAGE
         ) {
             usageWatcher?.onForegroundApp(packageName)
+            breathClockPackage = packageName
+            moveBreathClock(packageName)
             // Un respiro prima: conta solo il passaggio a un'app *diversa*.
             // Le finestre di Calm Otter non contano, così app → respiro → la
             // stessa app (dopo "Apri") non è una nuova apertura.
@@ -229,8 +275,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
      */
     private fun maybeShowBreathBefore(pkg: String) {
         val manager = BreathBeforeManager.getInstance(applicationContext)
-        if (pkg in exemptPackages() || !manager.shouldShow(pkg)) return
-        val count = manager.recordShown(pkg)
+        if (pkg in exemptPackages()) return
+        val count = manager.onAppOpened(pkg) ?: return
         showBridgeOverlay(breath = true)
         startActivity(BreathBeforeActivity.intent(this, pkg, count))
     }
@@ -460,6 +506,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         usageWatcher?.stop()
         usageWatcher = null
+        moveBreathClock(null)
+        runCatching { unregisterReceiver(breathScreenReceiver) }
         mainHandler.removeCallbacks(bubbleTick)
         bubble?.hide()
         bubble = null

@@ -18,7 +18,8 @@ private storage:
   pauses, and the other switches in Settings.
 - **"A breath before"**, only if you turn it on: the apps you chose and, for
   those apps only, how many times the breath showed today and until when an
-  app you opened won't ask again. It resets at midnight.
+  app you opened won't ask again; if you give each app a few free opens or
+  minutes a day, also today's opens or time in it. It resets at midnight.
 - **The password**, never in plain text: only a salted PBKDF2-HMAC-SHA256
   hash, encrypted with a key held by Android Keystore.
 
@@ -110,7 +111,9 @@ memoria privata dell'app:
   programmate e gli altri interruttori.
 - **"Un respiro prima"**, solo se lo attivi: le app che hai scelto e, solo
   per quelle, quante volte oggi è comparso il respiro e fino a quando
-  un'app che hai aperto non chiede di nuovo. Si azzera a mezzanotte.
+  un'app che hai aperto non chiede di nuovo; se dai a ogni app qualche
+  apertura o qualche minuto liberi al giorno, anche le aperture o il tempo
+  di oggi in quell'app. Si azzera a mezzanotte.
 - **La password**, mai in chiaro: solo un hash PBKDF2-HMAC-SHA256 con sale,
   cifrato con una chiave custodita da Android Keystore.
 

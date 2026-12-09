@@ -58,6 +58,65 @@ class BreathBeforeGateTest {
         assertEquals(setOf(TIKTOK), state.counts.keys)
     }
 
+    @Test
+    fun firstOpensOfTheDayAreFree() {
+        val opens = rule.copy(allowance = BreathAllowance.OPENS, freeOpens = 3)
+        var state = BreathBeforeState()
+        repeat(3) {
+            state = BreathBeforeGate.onOpened(INSTA, opens, state, today)
+            assertFalse(BreathBeforeGate.shouldShow(INSTA, opens, state, now, today))
+        }
+        state = BreathBeforeGate.onOpened(INSTA, opens, state, today)
+        assertTrue(BreathBeforeGate.shouldShow(INSTA, opens, state, now, today))
+        // Per ogni app: TikTok ha le sue.
+        state = BreathBeforeGate.onOpened(TIKTOK, opens, state, today)
+        assertFalse(BreathBeforeGate.shouldShow(TIKTOK, opens, state, now, today))
+        // Domani si riparte.
+        val tomorrow = BreathBeforeGate.onOpened(INSTA, opens, state, today + 1)
+        assertFalse(BreathBeforeGate.shouldShow(INSTA, opens, tomorrow, now, today + 1))
+    }
+
+    @Test
+    fun firstMinutesOfTheDayAreFree() {
+        val minutes = rule.copy(allowance = BreathAllowance.MINUTES, freeMinutes = 15)
+        var state = BreathBeforeGate.onUsed(INSTA, 14 * MINUTE, minutes, BreathBeforeState(), today)
+        assertFalse(BreathBeforeGate.shouldShow(INSTA, minutes, state, now, today))
+        state = BreathBeforeGate.onUsed(INSTA, MINUTE, minutes, state, today)
+        assertTrue(BreathBeforeGate.shouldShow(INSTA, minutes, state, now, today))
+        assertFalse(BreathBeforeGate.shouldShow(TIKTOK, minutes, state, now, today))
+        assertFalse(BreathBeforeGate.shouldShow(INSTA, minutes, state, now, today + 1))
+    }
+
+    @Test
+    fun graceStillAppliesOnceTheAllowanceIsOver() {
+        val opens = rule.copy(allowance = BreathAllowance.OPENS, freeOpens = 1)
+        var state = BreathBeforeGate.onOpened(INSTA, opens, BreathBeforeState(), today)
+        state = BreathBeforeGate.onOpened(INSTA, opens, state, today)
+        state = BreathBeforeGate.onOpen(INSTA, opens, state, now, today)
+        state = BreathBeforeGate.onOpened(INSTA, opens, state, today)
+        assertFalse(BreathBeforeGate.shouldShow(INSTA, opens, state, now + MINUTE, today))
+    }
+
+    @Test
+    fun nothingIsCountedForTheOtherRules() {
+        // Si ricorda solo quello che serve alla regola scelta.
+        assertEquals(emptyMap<String, Int>(), BreathBeforeGate.onOpened(INSTA, rule, BreathBeforeState(), today).opens)
+        assertEquals(emptyMap<String, Long>(), BreathBeforeGate.onUsed(INSTA, MINUTE, rule, BreathBeforeState(), today).usedMillis)
+        assertEquals(
+            emptyMap<String, Long>(),
+            BreathBeforeGate.onUsed("com.other", MINUTE, rule.copy(allowance = BreathAllowance.MINUTES), BreathBeforeState(), today).usedMillis,
+        )
+    }
+
+    @Test
+    fun usageClockHandsBackTheClosedStretch() {
+        val clock = BreathUsageClock()
+        assertEquals(null, clock.switchTo(INSTA, 1_000L))
+        assertEquals(INSTA to 4_000L, clock.switchTo(null, 5_000L))
+        assertEquals(null, clock.switchTo(TIKTOK, 9_000L))
+        assertEquals(TIKTOK to 1_000L, clock.switchTo(INSTA, 10_000L))
+    }
+
     private companion object {
         const val INSTA = "com.instagram.android"
         const val TIKTOK = "com.zhiliaoapp.musically"
@@ -93,6 +152,26 @@ class BreathBeforeManagerTest {
 
         restarted.saveRule(restarted.rule().copy(packages = setOf("b")))
         assertTrue(restarted.state().counts.isEmpty())
+    }
+
+    @Test
+    fun allowanceSurvivesARestart() {
+        val manager = BreathBeforeManager.getInstance(context)
+        val day = LocalDate.of(2026, 12, 9)
+        manager.saveRule(BreathBeforeRule(enabled = true, packages = setOf("a"), allowance = BreathAllowance.OPENS, freeOpens = 1))
+        assertEquals(null, manager.onAppOpened("a", now = 1_000L, today = day))
+        assertEquals(1, manager.onAppOpened("a", now = 2_000L, today = day))
+
+        val restarted = BreathBeforeManager(context)
+        assertEquals(BreathAllowance.OPENS, restarted.rule().allowance)
+        assertEquals(2, restarted.onAppOpened("a", now = 3_000L, today = day))
+
+        restarted.saveRule(restarted.rule().copy(allowance = BreathAllowance.MINUTES, freeMinutes = 5))
+        val minutesDay = day.plusDays(1)
+        restarted.addUsage("a", 4 * 60_000L, minutesDay)
+        assertEquals(null, restarted.onAppOpened("a", now = 4_000L, today = minutesDay))
+        restarted.addUsage("a", 60_000L, minutesDay)
+        assertEquals(1, BreathBeforeManager(context).onAppOpened("a", now = 5_000L, today = minutesDay))
     }
 
     @Test

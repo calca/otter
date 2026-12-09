@@ -53,6 +53,7 @@ import com.calmotter.app.ui.screens.ScheduledPausesScreen
 import com.calmotter.app.ui.screens.UsagePauseScreen
 import com.calmotter.app.ui.screens.BreathBeforeScreen
 import com.calmotter.app.ui.screens.BreathBeforeSettingsScreen
+import com.calmotter.app.BreathAllowance
 import com.calmotter.app.BreathBeforeRule
 import com.calmotter.app.ui.screens.SettingsScreen
 import com.calmotter.app.ui.theme.CalmOtterTheme
@@ -447,7 +448,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
     @Test
     fun breathBeforeSettings() = capture("breath-before-settings") {
         BreathBeforeSettingsScreen(
-            rule = BreathBeforeRule(enabled = true, packages = setOf("a", "b", "c")),
+            rule = BreathBeforeRule(enabled = true, packages = setOf("a", "b", "c"), allowance = BreathAllowance.OPENS),
             appNames = listOf("Instagram", "TikTok", "YouTube"),
             accessibilityOn = true,
             onChange = {},

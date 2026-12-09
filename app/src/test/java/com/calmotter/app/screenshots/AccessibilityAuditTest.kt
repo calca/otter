@@ -38,6 +38,7 @@ import com.calmotter.app.ui.screens.SettingsScreen
 import com.calmotter.app.ui.screens.UsagePauseScreen
 import com.calmotter.app.ui.screens.BreathBeforeScreen
 import com.calmotter.app.ui.screens.BreathBeforeSettingsScreen
+import com.calmotter.app.BreathAllowance
 import com.calmotter.app.BreathBeforeRule
 import com.calmotter.app.ui.theme.CalmOtterTheme
 import org.junit.Assert.assertTrue
@@ -220,7 +221,7 @@ class AccessibilityAuditTest(private val night: Boolean) {
 
     @Test fun breathBeforeSettings() = audit("breath-before-settings") {
         BreathBeforeSettingsScreen(
-            rule = BreathBeforeRule(enabled = true, packages = setOf("a")),
+            rule = BreathBeforeRule(enabled = true, packages = setOf("a"), allowance = BreathAllowance.MINUTES),
             appNames = listOf("Instagram"),
             accessibilityOn = false,
             onChange = {},

@@ -1,6 +1,9 @@
 package com.calmotter.app.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -15,9 +18,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.calmotter.app.BREATH_FREE_MINUTES_OPTIONS
+import com.calmotter.app.BREATH_FREE_OPENS_OPTIONS
 import com.calmotter.app.BREATH_GRACE_OPTIONS
+import com.calmotter.app.BreathAllowance
 import com.calmotter.app.BreathBeforeRule
 import com.calmotter.app.R
 import com.calmotter.app.ui.theme.muted
@@ -87,6 +94,8 @@ fun BreathBeforeSettingsScreen(
                     icon = { RowIcon(Icons.AutoMirrored.Filled.List) },
                 )
                 CardDivider()
+                AllowanceChoice(rule = rule, onChange = onChange)
+                CardDivider()
                 OptionStepper(
                     label = stringResource(R.string.breath_before_grace),
                     options = BREATH_GRACE_OPTIONS,
@@ -103,6 +112,73 @@ fun BreathBeforeSettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.muted(0.65f),
             modifier = Modifier.padding(top = 16.dp),
+        )
+    }
+}
+
+/**
+ * Il margine libero prima del primo respiro del giorno, per ogni app: subito,
+ * dopo qualche apertura o dopo qualche minuto. Una regola alla volta; sotto,
+ * il contatore del valore e una riga che lo dice per intero.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AllowanceChoice(rule: BreathBeforeRule, onChange: (BreathBeforeRule) -> Unit) {
+    Column(modifier = Modifier.padding(vertical = 12.dp)) {
+        Text(
+            text = stringResource(R.string.breath_before_allowance),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 10.dp),
+        ) {
+            listOf(
+                BreathAllowance.NONE to R.string.breath_before_allowance_none,
+                BreathAllowance.OPENS to R.string.breath_before_allowance_opens,
+                BreathAllowance.MINUTES to R.string.breath_before_allowance_minutes,
+            ).forEach { (allowance, label) ->
+                CalmPill(
+                    label = stringResource(label),
+                    selected = rule.allowance == allowance,
+                    size = CalmPillSize.Small,
+                    onClick = { onChange(rule.copy(allowance = allowance)) },
+                )
+            }
+        }
+        when (rule.allowance) {
+            BreathAllowance.NONE -> Unit
+            BreathAllowance.OPENS -> OptionStepper(
+                label = stringResource(R.string.breath_before_free_opens),
+                options = BREATH_FREE_OPENS_OPTIONS,
+                value = rule.freeOpens,
+                lessDescription = stringResource(R.string.breath_before_free_less),
+                moreDescription = stringResource(R.string.breath_before_free_more),
+                onChange = { onChange(rule.copy(freeOpens = it)) },
+                valueLabel = { it.toString() },
+                icon = { RowIcon(Icons.AutoMirrored.Filled.List) },
+            )
+            BreathAllowance.MINUTES -> OptionStepper(
+                label = stringResource(R.string.breath_before_free_minutes),
+                options = BREATH_FREE_MINUTES_OPTIONS,
+                value = rule.freeMinutes,
+                lessDescription = stringResource(R.string.breath_before_free_less),
+                moreDescription = stringResource(R.string.breath_before_free_more),
+                onChange = { onChange(rule.copy(freeMinutes = it)) },
+            )
+        }
+        Text(
+            text = when (rule.allowance) {
+                BreathAllowance.NONE -> stringResource(R.string.breath_before_allowance_none_hint)
+                BreathAllowance.OPENS ->
+                    pluralStringResource(R.plurals.breath_before_allowance_opens_hint, rule.freeOpens, rule.freeOpens)
+                BreathAllowance.MINUTES ->
+                    pluralStringResource(R.plurals.breath_before_allowance_minutes_hint, rule.freeMinutes, rule.freeMinutes)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.muted(0.65f),
+            modifier = Modifier.padding(top = if (rule.allowance == BreathAllowance.NONE) 10.dp else 0.dp),
         )
     }
 }

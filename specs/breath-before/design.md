@@ -146,6 +146,31 @@ excluded apps (requirements 1.2).
 There is a new row in Settings → Automatic, under "After long use",
 with an `ic_breath` icon (the ring, single stroke).
 
+### Free allowance (added 2026-12-09)
+
+Under "Apps" sits "Before the first breath": three small `CalmPill`s
+(Right away / A few opens / A few minutes) and, for the last two, an
+`OptionStepper` for the value (1/3/5 opens, shown as a bare number through
+the new `valueLabel` parameter; 5/15/30 minutes), with one line that says
+the rule in full.
+
+- `BreathBeforeRule` gains `allowance: BreathAllowance` (`NONE`, `OPENS`,
+  `MINUTES`), `freeOpens` and `freeMinutes`; `BreathBeforeState` gains
+  `opens` and `usedMillis`, per app, same `day` reset and `keepOnly`.
+- `BreathBeforeGate.onOpened` counts an opening (only under `OPENS`),
+  `onUsed` adds time (only under `MINUTES`), and `shouldShow` returns
+  false while the app is within its allowance. The service calls
+  `BreathBeforeManager.onAppOpened(pkg)`, which counts and decides in one
+  step and returns the breath count or `null`.
+- **Minutes** come from the window events the service already gets, not
+  from `UsageStatsManager` (no new permission). `BreathUsageClock` holds the
+  stretch in progress in memory; the service moves it on every full-screen
+  window change (Calm Otter's own windows stop it, so the breath screen
+  doesn't count) and on `SCREEN_OFF` / `USER_PRESENT` / `SCREEN_ON`
+  unlocked, through its own runtime receiver. A closed stretch is added
+  with `addUsage`. A process death loses at most the stretch in progress.
+- The check is at opening only, so no timer runs while the app is open.
+
 ## Interplay
 
 - **Usage pause:** independent. The breath screen is Calm Otter's own
