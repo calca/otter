@@ -587,6 +587,7 @@
         <item quantity="one">%1$s, la prima volta oggi</item>
         <item quantity="other">%1$s, %2$d volte oggi</item>
     </plurals>
+    <string name="breath_before_after">Dopo il respiro puoi aprire %1$s, se vuoi.</string>
     <string name="breath_before_let_go">Lascia stare</string>
     <string name="breath_before_open">Apri %1$s</string>
     <string name="breath_before_pause">Pausa di 10 minuti</string>

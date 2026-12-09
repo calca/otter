@@ -58,7 +58,9 @@ so I notice what I'm doing before I'm already doing it.
 3. "Let it go" SHALL be visible from the first second (changed after the
    first test on a phone: with nothing on screen for 10 seconds, the screen
    felt like a trap). The other two choices SHALL appear only when the
-   breath is over. The choices SHALL be:
+   breath is over, as full-width outlined buttons above the CTA. Until then, in their place, one line SHALL say what
+   comes next: "After the breath you can open Instagram, if you want." The
+   choices SHALL be full width, and SHALL be:
    - **"Let it go"**: the primary action. It goes to the Home screen.
    - **"Open Instagram"**: a quieter text button. It closes the screen
      and leaves the app where it was.

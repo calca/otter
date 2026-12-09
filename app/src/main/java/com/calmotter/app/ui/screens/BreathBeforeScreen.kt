@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -86,9 +88,9 @@ fun BreathBeforeScreen(
 
     OtterAnchoredScreen(
         horizontalPadding = PageMargin,
-        // Due pulsanti di testo da 48dp, la CTA da 48dp, 12dp sopra e 24dp
-        // dal fondo: lo stesso conto di BlockScreen con due righe in più.
-        footerHeight = 180.dp,
+        // Due pulsanti contornati da 48dp con 8dp sotto ciascuno, la CTA da
+        // 48dp, 12dp sopra e 24dp dal fondo.
+        footerHeight = 196.dp,
         otter = {
             BreathingRing(
                 // A respiro finito l'anello resta mezzo pieno, fermo: il
@@ -108,17 +110,55 @@ fun BreathBeforeScreen(
                     .padding(top = 12.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // "Apri" e la pausa arrivano a respiro finito; crescono verso
-                // l'alto, quindi la CTA in fondo non si sposta.
+                // Durante il respiro, al posto delle scelte, una riga che dice
+                // cosa succede dopo (segnalato: senza, non si capiva che
+                // l'app si può aprire lo stesso). Alta quanto i due pulsanti,
+                // così al cambio la CTA in fondo non si sposta.
+                if (!ready) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.breath_before_after, appLabel),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.muted(0.75f),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                // "Apri" e la pausa arrivano a respiro finito: contornati e a
+                // tutta larghezza come la CTA sotto, ma più quieti (segnalato:
+                // da pulsanti di testo non sembravano a tutta larghezza).
+                // Il contorno di M3 (`outline`) non segue la palette: resta
+                // grigio. Primary attenuato, come le altre cornici dell'app.
+                val quietBorder = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+                val quietColors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
                 AnimatedVisibility(visible = ready, enter = fadeIn(tween(600))) {
                     Column(
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                     ) {
-                        TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
+                        OutlinedButton(
+                            onClick = onOpen,
+                            contentPadding = CtaPadding,
+                            border = quietBorder,
+                            colors = quietColors,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
                             Text(stringResource(R.string.breath_before_open, appLabel))
                         }
-                        TextButton(onClick = onPause, modifier = Modifier.heightIn(min = 48.dp)) {
+                        OutlinedButton(
+                            onClick = onPause,
+                            contentPadding = CtaPadding,
+                            border = quietBorder,
+                            colors = quietColors,
+                            modifier = Modifier
+                                .padding(top = 8.dp, bottom = 8.dp)
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                        ) {
                             Text(stringResource(R.string.breath_before_pause))
                         }
                     }

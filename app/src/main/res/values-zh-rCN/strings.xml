@@ -542,6 +542,7 @@
     <plurals name="breath_before_count">
         <item quantity="other">%1$s，今天第 %2$d 次</item>
     </plurals>
+    <string name="breath_before_after">深呼吸之后，如果你愿意，可以打开 %1$s。</string>
     <string name="breath_before_let_go">算了</string>
     <string name="breath_before_open">打开 %1$s</string>
     <string name="breath_before_pause">暂停 10 分钟</string>
