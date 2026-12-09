@@ -560,8 +560,8 @@
     <string name="breath_before_picked">已选择：%1$d</string>
     <string name="breath_before_allowance">第一次深呼吸之前</string>
     <string name="breath_before_allowance_none">立即</string>
-    <string name="breath_before_allowance_opens">打开几次</string>
-    <string name="breath_before_allowance_minutes">使用几分钟</string>
+    <string name="breath_before_allowance_opens">次数</string>
+    <string name="breath_before_allowance_minutes">分钟</string>
     <string name="breath_before_free_opens">免费打开次数</string>
     <string name="breath_before_free_minutes">免费分钟数</string>
     <string name="breath_before_free_less">更少</string>

@@ -606,8 +606,8 @@
     <string name="breath_before_picked">Scelte: %1$d</string>
     <string name="breath_before_allowance">Prima del primo respiro</string>
     <string name="breath_before_allowance_none">Subito</string>
-    <string name="breath_before_allowance_opens">Qualche apertura</string>
-    <string name="breath_before_allowance_minutes">Qualche minuto</string>
+    <string name="breath_before_allowance_opens">Aperture</string>
+    <string name="breath_before_allowance_minutes">Minuti</string>
     <string name="breath_before_free_opens">Aperture libere</string>
     <string name="breath_before_free_minutes">Minuti liberi</string>
     <string name="breath_before_free_less">Di meno</string>

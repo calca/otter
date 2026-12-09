@@ -456,6 +456,21 @@ class ScreenScreenshotTest(private val night: Boolean) {
         )
     }
 
+    // In italiano e alla larghezza di un Galaxy S25 (384dp): le tre
+    // pillole del margine devono stare su una riga (segnalato: con
+    // "Qualche apertura" / "Qualche minuto" andavano a capo).
+    @Test
+    @Config(qualifiers = "it-w384dp-h891dp-hdpi")
+    fun breathBeforeSettingsItalian() = capture("breath-before-settings-it") {
+        BreathBeforeSettingsScreen(
+            rule = BreathBeforeRule(enabled = true, packages = setOf("a", "b", "c"), allowance = BreathAllowance.MINUTES),
+            appNames = listOf("Instagram", "TikTok", "YouTube"),
+            accessibilityOn = true,
+            onChange = {},
+            onPickApps = {},
+        )
+    }
+
     @Test
     fun settings() = capture("settings") {
         SettingsScreen(

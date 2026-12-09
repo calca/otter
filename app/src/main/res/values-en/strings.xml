@@ -602,8 +602,8 @@
     <string name="breath_before_picked">Chosen: %1$d</string>
     <string name="breath_before_allowance">Before the first breath</string>
     <string name="breath_before_allowance_none">Right away</string>
-    <string name="breath_before_allowance_opens">A few opens</string>
-    <string name="breath_before_allowance_minutes">A few minutes</string>
+    <string name="breath_before_allowance_opens">Opens</string>
+    <string name="breath_before_allowance_minutes">Minutes</string>
     <string name="breath_before_free_opens">Free opens</string>
     <string name="breath_before_free_minutes">Free minutes</string>
     <string name="breath_before_free_less">Fewer</string>
