@@ -1,0 +1,122 @@
+# A Breath Before — Requirements
+
+> **Status: Proposed** (2026-12-09).
+
+## Context
+
+Today Calm Otter is either all or nothing: during a pause almost every app
+is blocked, outside a pause nothing happens. Most of the reaching for the
+phone happens in between: the thumb opens Instagram before the head has
+decided to. The apps that do best in this space (one sec, ScreenZen, Opal's
+delay) all work there, with a short wait before opening an app the person
+chose themselves.
+
+"A breath before" is that, in Calm Otter's voice. When an app the person
+picked is opened outside a pause, the otter covers it for one breath. Then
+the person picks: open it anyway, let it go, or take a 10-minute pause.
+It slows the gesture down but never blocks it. "Open" is always there.
+
+## User Story 1: Choose the apps
+
+As the phone's user, I want to pick the few apps I open without thinking,
+so the breath only comes where it helps.
+
+### Acceptance Criteria
+
+1. Settings → "Automatic" SHALL have a **"A breath before"** row, off by
+   default. It opens a page with an on/off switch, the list of apps, and
+   the "How long before it asks again" choice.
+2. The list of apps SHALL use the same app picker as the allowed-apps
+   profiles (installed apps with a launcher icon, searchable). The
+   following SHALL NOT be offered: Calm Otter itself, the Phone app, the
+   launcher, and Settings.
+3. WHEN the switch is on and no app is chosen THEN nothing SHALL happen,
+   and the row's subtitle SHALL say "No app chosen".
+4. "How long before it asks again" SHALL offer 5, 10, 30 minutes (default
+   10). This is the grace after "Open" (Story 3).
+5. The page SHALL work without a password: this is a nudge the person
+   gives themselves, not a pact (see design.md, "Decisioni aperte" 2).
+6. WHEN Accessibility is off THEN the page SHALL say that the feature
+   needs it, with the same button to turn it on as the pause has.
+
+## User Story 2: One breath when I open the app
+
+As the phone's user, I want a short pause between the tap and the feed,
+so I notice what I'm doing before I'm already doing it.
+
+### Acceptance Criteria
+
+1. WHEN a chosen app becomes the full-screen app in front, AND no pause
+   is active, AND the app is not in its grace time, THEN the system SHALL
+   cover it at once with the "breath" screen.
+2. The screen SHALL show the otter and the breathing ring of the
+   10-minute pause, running for **one breath** (4 s in, 6 s out). It
+   SHALL show the words "Breathe in" / "Breathe out" as the ring moves,
+   and one line: "Instagram, the 4th time today." The count is the
+   number of times the breath screen was shown for that app today,
+   this one included.
+3. The choices SHALL appear only when the breath is over. They SHALL be:
+   - **"Let it go"**: the primary action. It goes to the Home screen.
+   - **"Open Instagram"**: a quieter text button. It closes the screen
+     and leaves the app where it was.
+   - **"Pause for 10 minutes"**: a quieter text button. It starts the
+     breathing pause, exactly as the widget's 10-minute pebble does.
+4. Back SHALL do the same as "Let it go".
+5. WHEN the system has animations turned off THEN the ring SHALL stay
+   still, and the choices SHALL still wait the 10 seconds, with a plain
+   "Take a breath" line instead of in/out.
+6. The screen SHALL count, but it SHALL NOT judge. There SHALL be no
+   red, no "too much", no streak, and no comparison with yesterday.
+
+## User Story 3: Not every time
+
+As the phone's user, I don't want to breathe again every time I come
+back to an app I just decided to open.
+
+### Acceptance Criteria
+
+1. WHEN the person picks "Open" THEN that app SHALL NOT show the breath
+   again for the chosen grace time (default 10 minutes), counted from the
+   tap.
+2. Coming back to the same app without leaving it SHALL NOT count as an
+   opening. This covers the screen turned off and on, the keyboard, the
+   notification shade, a popup, and a call over it. Only a change of the
+   full-screen app SHALL count.
+3. WHEN the person goes from one chosen app to another THEN the second
+   SHALL show its own breath, unless it is in its own grace time.
+4. "Let it go" and "Pause for 10 minutes" SHALL NOT start a grace time.
+5. The grace times and the counts SHALL reset at midnight.
+
+## User Story 4: Pauses come first
+
+### Acceptance Criteria
+
+1. During a pause, the breath screen SHALL NOT appear: the pause's own
+   rules decide (blocked or allowed).
+2. A chosen app that is allowed in the current pause SHALL open with no
+   breath during that pause.
+3. WHEN a pause starts while the breath screen is showing THEN the
+   breath screen SHALL close, and the pause's block SHALL take over if
+   the app is not allowed.
+4. A pause started from "Pause for 10 minutes" SHALL count in History
+   like any other breathing pause. It SHALL NOT be marked as coming from
+   the breath screen (see design.md, "Decisioni aperte" 3).
+
+## Privacy
+
+1. What is saved SHALL be only, for the chosen apps: today's date, how
+   many times the breath was shown today, and the end of the grace time.
+   Nothing SHALL be saved for apps that were not chosen, and nothing
+   about the days before.
+2. The counts SHALL stay on the phone. They SHALL NOT be shown in History,
+   exported, or included in the shared week.
+3. `docs/privacy-policy.md`, the Accessibility disclosure and the Play
+   declaration (`docs/store/declarations.md`) SHALL say that the service
+   also serves this feature.
+
+## Out of scope
+
+- Daily time limits per app (issue #6).
+- Blocking websites inside a browser (issue #8).
+- A wait that grows with each opening. One breath, always the same.
+- Any statistics screen about app use.

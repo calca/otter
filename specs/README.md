@@ -44,6 +44,7 @@ Each feature has:
 - [`relax-sound/`](relax-sound/requirements.md) — a soft generated sound under the pause (rain, waves, noise, drone); **Status: Proposed**.
 - [`floating-bubble/`](floating-bubble/requirements.md) — a small bubble over other apps during a pause and before one starts (issue #4), off by default.
 - [`week-share/`](week-share/requirements.md) — share the week as an image (three cards: rhythm, milestone, phrase) from History and the Sunday note; numbers only, no performance tone.
+- [`breath-before/`](breath-before/requirements.md) — outside a pause, opening an app the person picked shows one breath first, then "Let it go" / "Open" / "Pause for 10 minutes"; off by default, no new permission.
 
 New proposals are written before the code and
 marked **Status: Proposed** at the top of each file, with "Decisioni
