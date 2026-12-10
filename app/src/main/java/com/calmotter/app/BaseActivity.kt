@@ -1,12 +1,10 @@
 package com.calmotter.app
 
-import android.content.res.Configuration
-import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.drawable.toDrawable
-import androidx.core.view.WindowInsetsControllerCompat
 
 /**
  * Activity base da cui ereditano tutte le schermate dell'app.
@@ -24,19 +22,14 @@ abstract class BaseActivity : AppCompatActivity() {
         ThemeManager.applyTheme(this, themeVariant)
         super.onCreate(savedInstanceState)
 
-        // Solo da Android 15 (API 35) l'edge-to-edge imposto da targetSdk 37
-        // rende la status bar trasparente: le sue icone finiscono disegnate
-        // sopra lo sfondo reale della pagina (chiaro in modalità giorno), non
-        // più su una fascia colorata a parte, quindi devono diventare scure
-        // per restare leggibili. Sotto API 35 la status bar resta una fascia
-        // opaca (colorPrimary, impostato altrove) pensata per icone chiare —
-        // comportamento Material classico, invariato — quindi qui non si
-        // applica nulla.
-        if (Build.VERSION.SDK_INT >= 35) {
-            val isNightMode = resources.configuration.uiMode and
-                Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !isNightMode
-        }
+        // A tutto schermo su ogni versione, non solo da Android 15 (dove
+        // targetSdk 37 lo impone): Play segnalava "Edge-to-edge may not
+        // display for all users" e l'uso di API deprecate (statusBarColor).
+        // Ogni schermata ha già safeDrawingPadding() sulla radice (CLAUDE.md),
+        // quindi sotto Android 15 ora si comporta come sopra, dove è provata.
+        // Lo stile "auto" sceglie da solo icone scure in chiaro e chiare in
+        // scuro, quello che prima si faceva a mano solo da API 35.
+        enableEdgeToEdge()
 
         // La ActionBar nativa (Settings/History/ChangePassword/AllowedApps/
         // Onboarding) di base non è a schermo piatto: Theme.Material3.DayNight

@@ -126,9 +126,10 @@ caused one real bug, see `specs/mascot-marks/design.md`.
 
 **Every screen's root layout applies `Modifier.safeDrawingPadding()`.**
 targetSdk 37 means edge-to-edge is enforced (unconditionally, cannot be
-opted out of) on Android 15+ devices — without this, content renders
-under the status bar/notch/nav bar on real hardware, though this is
-invisible on any emulator running Android ≤14. Any new top-level screen
+opted out of) on Android 15+ devices, and `BaseActivity` calls
+`enableEdgeToEdge()` so older versions behave the same (since 1.7; Play
+flagged the old `window.statusBarColor`) — without this modifier, content
+renders under the status bar/notch/nav bar. Any new top-level screen
 composable needs this modifier on its root too.
 
 **What the user typed or picked survives Activity recreation.** Every

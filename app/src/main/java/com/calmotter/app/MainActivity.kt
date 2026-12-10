@@ -26,7 +26,6 @@ import com.calmotter.app.ui.screens.HistoryTab
 import com.calmotter.app.ui.screens.MainScreen
 import com.calmotter.app.ui.screens.rememberOtterFloatOffset
 import com.calmotter.app.ui.theme.CalmOtterTheme
-import com.google.android.material.color.MaterialColors
 import com.calmotter.app.ui.screens.otterCenterY
 import com.calmotter.app.ui.screens.OtterHaloSize
 import com.calmotter.app.ui.screens.PersistentOtter
@@ -371,35 +370,12 @@ class MainActivity : BaseActivity() {
         AppScheduler.reconcile(this)
 
         currentTheme = ThemeManager.getTheme(this)
-        // Il colore di sistema della barra di stato (impostato dal tema XML
-        // una sola volta, quando super.onCreate() crea la finestra) non
-        // segue currentTheme da solo come fa Compose: va riapplicato qui a
-        // mano. setTheme() (dentro applyTheme) va richiamato per prima cosa:
-        // il tema risolto dell'Activity resta quello di onCreate() finché
-        // non viene detto altrimenti, quindi senza questa chiamata
-        // MaterialColors.getColor() sotto continuerebbe a leggere
-        // "colorPrimary" della palette precedente anche dopo un cambio.
+        // Il tema XML della finestra non segue currentTheme da solo come fa
+        // Compose: dopo un cambio di palette va riapplicato qui. (Qui sotto
+        // c'era anche window.statusBarColor = colorPrimary: API deprecata da
+        // Android 15, segnalata da Play; con enableEdgeToEdge() in
+        // BaseActivity la barra di stato è trasparente ovunque.)
         ThemeManager.applyTheme(this, themeVariant)
-        // MaterialColors.getColor legge l'attributo "colorPrimary" già
-        // risolto dal tema (appena riapplicato sopra) — tiene conto da solo
-        // sia della palette sia della modalità chiaro/scuro (l'overlay della
-        // palette punta a colors.xml, che ha il suo gemello values-night/).
-        // Nessun effetto sotto Android
-        // 15+ (edge-to-edge imposto da targetSdk 37 rende la barra di stato
-        // trasparente, vedi CLAUDE.md), ma resta visibile sulle versioni
-        // precedenti.
-        // TODO.md "6.2": com.google.android.material.R.attr.colorPrimary
-        // ha smesso di risolvere con material:material aggiornato a
-        // 1.14.0 — Material non ridichiara più questo attr come proprio
-        // duplicato (esisteva solo come compatibilità pre-Lollipop).
-        // android.R.attr.colorPrimary è l'attributo di piattaforma vero,
-        // presente dall'API 21: con minSdk 26 di questo progetto è sempre
-        // stato quello davvero risolto a runtime comunque.
-        window.statusBarColor = MaterialColors.getColor(
-            this,
-            android.R.attr.colorPrimary,
-            android.graphics.Color.BLACK,
-        )
         selectedDurationMinutes = LastDuration.get(this)
         resumeSignal++
 
