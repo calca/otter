@@ -1,1 +1,1 @@
-New: a breath before. Pick the apps you open without thinking: when you open one, the otter asks for a 10-second breath, then you choose to let it go, open the app or take a 10-minute pause. You can give each app a few free opens or minutes a day. No password, everything stays on your phone. Settings are simpler too: Reminders on their own, permissions only when missing, "About and support" on its own page.
+Improvements: Calm Otter now uses the full screen on Android 14 and earlier too, as on newer versions, and it is lighter and faster.
