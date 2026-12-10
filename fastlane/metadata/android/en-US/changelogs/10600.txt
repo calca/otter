@@ -1,0 +1,1 @@
+Simpler settings. In "A breath before" each choice is a row with its value: tap and pick. On the main page, permissions only show when one is missing, the Sunday note and the daily nudge have a Reminders section, and rating, source code, problem reports and version live in "About and support".

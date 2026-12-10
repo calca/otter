@@ -1,0 +1,1 @@
+Impostazioni più semplici. In "Un respiro prima" ogni scelta è una riga con il suo valore: tocchi e scegli. Nella pagina principale i permessi compaiono solo se ne manca uno, la nota della domenica e la spinta quotidiana hanno una sezione Promemoria, e voto, codice sorgente, segnalazioni e versione stanno in "Info e supporto".
