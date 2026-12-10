@@ -1,0 +1,1 @@
+Miglioramenti: Calm Otter ora usa tutto lo schermo anche su Android 14 e precedenti, come sulle versioni più recenti, ed è più leggera e veloce.

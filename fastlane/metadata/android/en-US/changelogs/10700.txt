@@ -1,0 +1,1 @@
+Improvements: Calm Otter now uses the full screen on Android 14 and earlier too, as on newer versions, and it is lighter and faster.
