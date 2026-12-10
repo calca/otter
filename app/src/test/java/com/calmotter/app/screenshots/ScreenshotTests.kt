@@ -55,6 +55,7 @@ import com.calmotter.app.ui.screens.BreathBeforeScreen
 import com.calmotter.app.ui.screens.BreathBeforeSettingsScreen
 import com.calmotter.app.BreathAllowance
 import com.calmotter.app.BreathBeforeRule
+import com.calmotter.app.ui.screens.InfoScreen
 import com.calmotter.app.ui.screens.SettingsScreen
 import com.calmotter.app.ui.theme.CalmOtterTheme
 import org.junit.Before
@@ -456,9 +457,8 @@ class ScreenScreenshotTest(private val night: Boolean) {
         )
     }
 
-    // In italiano e alla larghezza di un Galaxy S25 (384dp): le tre
-    // pillole del margine devono stare su una riga (segnalato: con
-    // "Qualche apertura" / "Qualche minuto" andavano a capo).
+    // In italiano e alla larghezza di un Galaxy S25 (384dp): le etichette
+    // lunghe ("Chiede di nuovo dopo") e il loro valore su una riga.
     @Test
     @Config(qualifiers = "it-w384dp-h891dp-hdpi")
     fun breathBeforeSettingsItalian() = capture("breath-before-settings-it") {
@@ -486,17 +486,22 @@ class ScreenScreenshotTest(private val night: Boolean) {
             onPickTheme = {},
             onManageAppsVerified = {},
             onChangePassword = {},
-            onOpenSource = {},
         )
     }
 
     /**
-     * Il fondo delle Impostazioni: le voci di Info e il piè di pagina, gli
-     * stessi di Caravella (versione, "Fatta da calca" · "Licenza").
+     * Info e supporto: le voci e il piè di pagina, gli stessi di Caravella
+     * (versione, "Fatta da calca" · "Licenza").
      */
     @Test
-    @Config(qualifiers = "w411dp-h1800dp-hdpi") // la pagina intera, fino al piè di pagina
-    fun settingsAbout() {
+    fun info() = capture("info") {
+        InfoScreen(onOpenSource = {}, versionName = "1.2.0", versionCode = 210)
+    }
+
+    /** Le Impostazioni intere, con un permesso mancante: la sezione compare in cima. */
+    @Test
+    @Config(qualifiers = "w411dp-h1800dp-hdpi") // la pagina intera, fino in fondo
+    fun settingsFull() {
         compose.setContent {
             CalmOtterTheme(appTheme = AppTheme.SAGE) {
                 WindowBackground {
@@ -506,22 +511,19 @@ class ScreenScreenshotTest(private val night: Boolean) {
                         passwordManager = PasswordManager.getInstance(context),
                         phraseManager = PhraseManager.getInstance(context),
                         resumeSignal = 0,
-                        isAccessibilityServiceEnabled = { true },
+                        isAccessibilityServiceEnabled = { false },
                         isDndAccessGranted = { true },
                         onGrantAccessibility = {},
                         onGrantDnd = {},
                         onPickTheme = {},
                         onManageAppsVerified = {},
                         onChangePassword = {},
-                        onOpenSource = {},
-                        versionName = "1.2.0",
-                        versionCode = 210,
                     )
                 }
             }
         }
         compose.mainClock.advanceTimeBy(1_000)
-        Screenshots.assertMatches(compose.onRoot(), "settings-about-sage-$mode")
+        Screenshots.assertMatches(compose.onRoot(), "settings-full-sage-$mode")
     }
 
     private fun testIcon(): Bitmap = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)

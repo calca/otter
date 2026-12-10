@@ -368,7 +368,6 @@ class StoreScreenshotsTest(private val lang: String) {
                 onPickTheme = {},
                 onManageAppsVerified = {},
                 onChangePassword = {},
-                onOpenSource = {},
             )
             Box(
                 modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).padding(horizontal = 24.dp),

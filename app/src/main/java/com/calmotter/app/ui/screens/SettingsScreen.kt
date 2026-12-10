@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.TextButton
@@ -121,18 +122,10 @@ fun SettingsScreen(
     onUsagePause: () -> Unit = {},
     onBreathBefore: () -> Unit = {},
     onChangePassword: () -> Unit,
-    onOpenSource: () -> Unit,
-    onFeedback: () -> Unit = {},
-    onRate: () -> Unit = {},
-    onSupport: () -> Unit = {},
-    onDeveloperSite: () -> Unit = {},
-    onLicense: () -> Unit = {},
-    // Per gli screenshot test: in CI cambia a ogni run.
-    versionName: String = BuildConfig.VERSION_NAME,
-    versionCode: Int = BuildConfig.VERSION_CODE,
+    onInfo: () -> Unit = {},
 ) {
-    var accessibilityOk by remember { mutableStateOf(false) }
-    var dndOk by remember { mutableStateOf(false) }
+    var accessibilityOk by remember { mutableStateOf(isAccessibilityServiceEnabled()) }
+    var dndOk by remember { mutableStateOf(isDndAccessGranted()) }
 
     LaunchedEffect(resumeSignal) {
         accessibilityOk = isAccessibilityServiceEnabled()
@@ -173,7 +166,22 @@ fun SettingsScreen(
         // di sistema — se manca qualcosa di bloccante, l'app lo dice già
         // al tap sull'otter (vedi PermissionExplainerDialog in
         // MainScreen.kt), non serve ripeterlo qui in prima posizione.
-        SectionLabel(stringResource(R.string.settings_theme_label), topPadding = 0.dp)
+        // Permessi solo se ne manca uno, e allora in cima: quando è tutto a
+        // posto la sezione era una card di sola lettura ("Fatto", "Fatto")
+        // in mezzo alla pagina (rivista il 2026-12-10).
+        val permissionsMissing = !accessibilityOk || !dndOk
+        if (permissionsMissing) {
+            SectionLabel(stringResource(R.string.settings_permissions_label), topPadding = 0.dp)
+            // Prima delle impostazioni di sistema, l'informativa sull'accessibilità.
+            val grantAccessibility = rememberAccessibilityDisclosure(onGrantAccessibility)
+            PermissionStatusCard(
+                accessibilityOk = accessibilityOk,
+                dndOk = dndOk,
+                onGrantAccessibility = grantAccessibility,
+                onGrantDnd = onGrantDnd,
+            )
+        }
+        SectionLabel(stringResource(R.string.settings_theme_label), topPadding = if (permissionsMissing) 32.dp else 0.dp)
         ThemeListCard(currentTheme = currentTheme, onPickTheme = onPickTheme)
 
         // Le opzioni della pausa divise per significato (review: erano sette
@@ -315,7 +323,22 @@ fun SettingsScreen(
                         )
                     },
                 )
-                RowDivider()
+            }
+        }
+
+        SectionLabel(stringResource(R.string.settings_password_label))
+        PasswordCard(partnerName = partnerName, onChangePassword = onChangePassword)
+
+        // Promemoria a parte (rivista il 2026-12-10): "In automatico" resta
+        // con quello che avvia una pausa o un respiro; questi due sono solo
+        // messaggi della lontra.
+        SectionLabel(stringResource(R.string.settings_reminders_label))
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 SettingsSwitchRow(
                     icon = { RowIcon(Icons.Default.Notifications) },
                     label = stringResource(R.string.weekly_note_toggle_label),
@@ -339,96 +362,20 @@ fun SettingsScreen(
             }
         }
 
-        SectionLabel(stringResource(R.string.settings_password_label))
-        PasswordCard(partnerName = partnerName, onChangePassword = onChangePassword)
-
-        SectionLabel(stringResource(R.string.settings_permissions_label))
-        // Prima delle impostazioni di sistema, l'informativa sull'accessibilità.
-        val grantAccessibility = rememberAccessibilityDisclosure(onGrantAccessibility)
-        PermissionStatusCard(
-            accessibilityOk = accessibilityOk,
-            dndOk = dndOk,
-            onGrantAccessibility = grantAccessibility,
-            onGrantDnd = onGrantDnd,
-        )
-
-        // Info e piè di pagina come in Caravella, l'altra app di duea.page:
-        // stesse sezioni, stesse voci, stesso piè di pagina, così chi usa
-        // tutte e due ritrova le cose allo stesso posto.
-        SectionLabel(stringResource(R.string.settings_app_section))
-        InfoCard {
-            // La scheda su Play, per chi vuole lasciare un voto. Una riga che
-            // si tocca se si vuole, non il popup di valutazione di Google: è
-            // una libreria chiusa in più, e un'interruzione decisa dall'app.
-            InfoLinkRow(
-                label = stringResource(R.string.settings_info_rate),
-                subtitle = stringResource(R.string.settings_info_rate_subtitle),
-                onClick = onRate,
-            )
-            InfoDivider()
-            // Non un link esterno: apre il menu di condivisione (vedi Share).
-            InfoLinkRow(
-                label = stringResource(R.string.settings_info_recommend),
-                subtitle = stringResource(R.string.settings_info_recommend_subtitle),
-                onClick = { Share.invite(context) },
-                external = false,
-            )
-        }
-
-        SectionLabel(stringResource(R.string.settings_open_source_section))
-        InfoCard {
-            InfoLinkRow(
-                label = stringResource(R.string.settings_info_support),
-                subtitle = stringResource(R.string.settings_info_support_subtitle),
-                onClick = onSupport,
-            )
-            InfoDivider()
-            InfoLinkRow(
-                label = stringResource(R.string.settings_info_source),
-                subtitle = stringResource(R.string.settings_info_source_subtitle),
-                onClick = onOpenSource,
-            )
-            InfoDivider()
-            // Apre una segnalazione su GitHub già compilata (SettingsActivity.feedbackUrl).
-            InfoLinkRow(
-                label = stringResource(R.string.settings_info_feedback),
-                subtitle = stringResource(R.string.settings_info_feedback_subtitle),
-                onClick = onFeedback,
-            )
-        }
-
-        // Piè di pagina. La versione non è decorazione: da quando la CI
-        // timbra versionCode e patch col numero di run (vedi
-        // app/build.gradle.kts), questa riga è l'unico modo, telefono alla
-        // mano, di sapere quale build si sta usando — durante il debug di un
-        // bug su S22 si è persa mezz'ora proprio perché due APK diverse si
-        // dichiaravano identiche. Per questo, a differenza di Caravella,
-        // tiene anche il numero di build.
-        Text(
-            text = stringResource(
-                R.string.settings_version,
-                versionName,
-                versionCode,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.muted(0.6f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 28.dp)
-        )
-        Row(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
+        // Voto, inviti, codice, segnalazioni e versione: una pagina a parte
+        // (InfoActivity), una riga qui (rivista il 2026-12-10).
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+            modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
         ) {
-            FooterLink(stringResource(R.string.settings_footer_made_by), onDeveloperSite)
-            Text(
-                text = "·",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.muted(0.6f),
-                modifier = Modifier.clearAndSetSemantics {},
-            )
-            FooterLink(stringResource(R.string.settings_footer_license), onLicense)
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SettingsActionRow(
+                    label = stringResource(R.string.settings_info_title),
+                    onClick = onInfo,
+                    icon = { RowIcon(Icons.Default.Info) },
+                )
+            }
         }
     }
 
@@ -538,7 +485,7 @@ fun SettingsScreen(
 
 /** Etichetta di sezione uniforme — stesso stile per tutte le card sotto. */
 @Composable
-private fun SectionLabel(text: String, topPadding: Dp = 32.dp) {
+internal fun SectionLabel(text: String, topPadding: Dp = 32.dp) {
     // Maiuscolo spaziato e tenue (redesign): con sei sezioni l'occhio deve
     // poterle saltare, e un'etichetta della stessa forza del contenuto
     // costringe a leggerle tutte per capire dove si è.
@@ -700,7 +647,7 @@ internal fun SettingsActionRow(
 
 /** Card neutra a bassa opacità, come le altre sezioni, con le righe di Info. */
 @Composable
-private fun InfoCard(content: @Composable () -> Unit) {
+internal fun InfoCard(content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
@@ -711,13 +658,13 @@ private fun InfoCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun InfoDivider() {
+internal fun InfoDivider() {
     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
 }
 
 /** Un link del piè di pagina: testo piccolo e pieno, colore primario, 48dp da toccare. */
 @Composable
-private fun FooterLink(text: String, onClick: () -> Unit) {
+internal fun FooterLink(text: String, onClick: () -> Unit) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
@@ -737,7 +684,7 @@ private fun FooterLink(text: String, onClick: () -> Unit) {
  * resta nell'app (il menu di condivisione).
  */
 @Composable
-private fun InfoLinkRow(label: String, subtitle: String, onClick: () -> Unit, external: Boolean = true) {
+internal fun InfoLinkRow(label: String, subtitle: String, onClick: () -> Unit, external: Boolean = true) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

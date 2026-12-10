@@ -157,6 +157,13 @@
         <activity
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity"
+            android:name=".InfoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CalmOtter.WithActionBar" />
+
+        <activity
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity"
             android:name=".BreathBeforeAppsActivity"
             android:exported="false"
             android:theme="@style/Theme.CalmOtter.WithActionBar" />

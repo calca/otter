@@ -357,7 +357,13 @@ changing what color role any other element already reads — `OtterFloatMark`,
 chips, the chart card, and every text color are completely unaffected,
 which is why this was a small, low-risk change instead of a redesign.
 
-## Info section: `InfoCard`/`InfoLinkRow` (`SettingsScreen.kt`)
+## Info section: `InfoCard`/`InfoLinkRow` (`SettingsScreen.kt`, shown by `InfoScreen.kt`)
+
+> **Moved 2026-12-10 (rc-1.6):** the two Info sections and the footer
+> (version, "Made by calca" · "License") are now their own page,
+> `InfoActivity` / `InfoScreen`, reached from a single "About and support"
+> row at the bottom of Settings. The helpers stay in `SettingsScreen.kt`,
+> now `internal`. See "Third pass" under "Redesign pass: Settings".
 
 A sixth pass added an "Info" section at the bottom of Settings — the only
 UI in the whole app that opens something external (a browser). Same visual
@@ -902,6 +908,21 @@ English was enough, but the per-app command is the more targeted tool
 and was cleared again afterwards): row label bounds now agree across
 every card, and both theme-grid rows sit flush in Italian.
 
+
+### Third pass (2026-12-10): a shorter page
+
+Reported as too complex. Three changes, chosen by the user:
+
+- **Permissions only when one is missing**, and then first on the page. With
+  both granted the section was a read-only card ("Done", "Done"). The first
+  frame reads the state directly, so it doesn't flash in and out.
+- **Reminders apart**: "Sunday evening note" and "Daily nudge" leave
+  "Automatic", which keeps only what starts a pause or a breath (Scheduled
+  pauses, After long use, A breath before).
+- **About and support on its own page** (`InfoActivity`): rating, invite,
+  coffee, source, report, version and footer. One row in Settings.
+
+Theme stays as the 2×2 grid (the user kept it).
 
 ## The otter — the app's main button — had no accessibility label
 

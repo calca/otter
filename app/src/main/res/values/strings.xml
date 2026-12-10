@@ -5,6 +5,8 @@
     <string name="settings_theme_label">Tema</string>
     <string name="settings_pause_label">Durante la pausa</string>
     <string name="settings_auto_label">In automatico</string>
+    <string name="settings_reminders_label">Promemoria</string>
+    <string name="settings_info_title">Info e supporto</string>
     <string name="settings_password_label">Password</string>
     <string name="settings_password_set_by">Impostata da %1$s</string>
     <string name="permission_row_accessibility">Accessibilità</string>
@@ -591,9 +593,7 @@
     <string name="breath_before_let_go">Lascia stare</string>
     <string name="breath_before_open">Apri %1$s</string>
     <string name="breath_before_pause">Pausa di 10 minuti</string>
-    <string name="breath_before_grace">Prima di chiedere di nuovo</string>
-    <string name="breath_before_grace_less">Meno tempo</string>
-    <string name="breath_before_grace_more">Più tempo</string>
+    <string name="breath_before_grace">Chiede di nuovo dopo</string>
     <string name="breath_before_apps">App</string>
     <string name="breath_before_none">Nessuna app scelta</string>
     <string name="breath_before_explain">Quando apri una di queste app fuori da una pausa, la lontra ti chiede un respiro. Poi decidi tu.</string>
@@ -604,21 +604,12 @@
         <item quantity="other">%d app</item>
     </plurals>
     <string name="breath_before_picked">Scelte: %1$d</string>
-    <string name="breath_before_allowance">Prima del primo respiro</string>
     <string name="breath_before_allowance_none">Subito</string>
-    <string name="breath_before_allowance_opens">Aperture</string>
-    <string name="breath_before_allowance_minutes">Minuti</string>
-    <string name="breath_before_free_opens">Aperture libere</string>
-    <string name="breath_before_free_minutes">Minuti liberi</string>
-    <string name="breath_before_free_less">Di meno</string>
-    <string name="breath_before_free_more">Di più</string>
-    <string name="breath_before_allowance_none_hint">Il respiro arriva dalla prima apertura del giorno.</string>
-    <plurals name="breath_before_allowance_opens_hint">
-        <item quantity="one">Ogni giorno, la prima apertura di ogni app è libera. Il respiro arriva dalla seconda.</item>
-        <item quantity="other">Ogni giorno, le prime %d aperture di ogni app sono libere. Il respiro arriva dopo.</item>
+    <string name="breath_before_free">Libero ogni giorno</string>
+    <string name="breath_before_free_body">Quanto puoi usare ogni app, ogni giorno, prima del primo respiro. Se i minuti finiscono mentre la usi, il respiro arriva alla prossima apertura.</string>
+    <plurals name="breath_before_free_opens_value">
+        <item quantity="one">%d apertura</item>
+        <item quantity="other">%d aperture</item>
     </plurals>
-    <plurals name="breath_before_allowance_minutes_hint">
-        <item quantity="one">Ogni giorno, il primo minuto in ogni app è libero. Se finisce mentre la usi, il respiro arriva alla prossima apertura.</item>
-        <item quantity="other">Ogni giorno, i primi %d minuti in ogni app sono liberi. Se finiscono mentre la usi, il respiro arriva alla prossima apertura.</item>
-    </plurals>
+    <string name="breath_before_grace_body">Dopo “Apri”, per quanto tempo quell\'app non chiede un altro respiro.</string>
 </resources>
