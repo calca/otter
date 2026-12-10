@@ -50,7 +50,6 @@ class SettingsAlignmentTest {
                 onPickTheme = {},
                 onManageAppsVerified = {},
                 onChangePassword = {},
-                onOpenSource = {},
             )
         }
 

@@ -5,6 +5,8 @@
     <string name="settings_theme_label">主题</string>
     <string name="settings_pause_label">暂停期间</string>
     <string name="settings_auto_label">自动</string>
+    <string name="settings_reminders_label">提醒</string>
+    <string name="settings_info_title">关于与支持</string>
     <string name="settings_password_label">密码</string>
     <string name="settings_password_set_by">由%1$s设置</string>
     <string name="permission_row_accessibility">无障碍</string>
@@ -546,9 +548,7 @@
     <string name="breath_before_let_go">算了</string>
     <string name="breath_before_open">打开 %1$s</string>
     <string name="breath_before_pause">暂停 10 分钟</string>
-    <string name="breath_before_grace">再次询问前</string>
-    <string name="breath_before_grace_less">更短</string>
-    <string name="breath_before_grace_more">更长</string>
+    <string name="breath_before_grace">再次询问间隔</string>
     <string name="breath_before_apps">应用</string>
     <string name="breath_before_none">未选择应用</string>
     <string name="breath_before_explain">在暂停之外打开这些应用时，水獭会请你先深呼吸一次。然后由你决定。</string>
@@ -558,19 +558,11 @@
         <item quantity="other">%d 个应用</item>
     </plurals>
     <string name="breath_before_picked">已选择：%1$d</string>
-    <string name="breath_before_allowance">第一次深呼吸之前</string>
     <string name="breath_before_allowance_none">立即</string>
-    <string name="breath_before_allowance_opens">次数</string>
-    <string name="breath_before_allowance_minutes">分钟</string>
-    <string name="breath_before_free_opens">免费打开次数</string>
-    <string name="breath_before_free_minutes">免费分钟数</string>
-    <string name="breath_before_free_less">更少</string>
-    <string name="breath_before_free_more">更多</string>
-    <string name="breath_before_allowance_none_hint">每天第一次打开就会出现深呼吸。</string>
-    <plurals name="breath_before_allowance_opens_hint">
-        <item quantity="other">每天，每个应用的前 %d 次打开不受限制。之后才会出现深呼吸。</item>
+    <string name="breath_before_free">每天免费</string>
+    <string name="breath_before_free_body">每天在第一次深呼吸之前，每个应用可以使用多少。如果在使用中分钟数用完，下次打开时才会出现深呼吸。</string>
+    <plurals name="breath_before_free_opens_value">
+        <item quantity="other">%d 次</item>
     </plurals>
-    <plurals name="breath_before_allowance_minutes_hint">
-        <item quantity="other">每天，每个应用的前 %d 分钟不受限制。如果在使用中用完，下次打开时才会出现深呼吸。</item>
-    </plurals>
+    <string name="breath_before_grace_body">选择“打开”后，该应用多久之后才会再次请你深呼吸。</string>
 </resources>

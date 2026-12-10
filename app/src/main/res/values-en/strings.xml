@@ -5,6 +5,8 @@
     <string name="settings_theme_label">Theme</string>
     <string name="settings_pause_label">During a pause</string>
     <string name="settings_auto_label">Automatic</string>
+    <string name="settings_reminders_label">Reminders</string>
+    <string name="settings_info_title">About and support</string>
     <string name="settings_password_label">Password</string>
     <string name="settings_password_set_by">Set by %1$s</string>
     <string name="permission_row_accessibility">Accessibility</string>
@@ -587,9 +589,7 @@
     <string name="breath_before_let_go">Let it go</string>
     <string name="breath_before_open">Open %1$s</string>
     <string name="breath_before_pause">Pause for 10 minutes</string>
-    <string name="breath_before_grace">Before it asks again</string>
-    <string name="breath_before_grace_less">Less time</string>
-    <string name="breath_before_grace_more">More time</string>
+    <string name="breath_before_grace">Asks again after</string>
     <string name="breath_before_apps">Apps</string>
     <string name="breath_before_none">No app chosen</string>
     <string name="breath_before_explain">When you open one of these apps outside a pause, the otter asks for one breath. Then it\'s up to you.</string>
@@ -600,21 +600,12 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <string name="breath_before_picked">Chosen: %1$d</string>
-    <string name="breath_before_allowance">Before the first breath</string>
     <string name="breath_before_allowance_none">Right away</string>
-    <string name="breath_before_allowance_opens">Opens</string>
-    <string name="breath_before_allowance_minutes">Minutes</string>
-    <string name="breath_before_free_opens">Free opens</string>
-    <string name="breath_before_free_minutes">Free minutes</string>
-    <string name="breath_before_free_less">Fewer</string>
-    <string name="breath_before_free_more">More</string>
-    <string name="breath_before_allowance_none_hint">The breath shows from the first open of the day.</string>
-    <plurals name="breath_before_allowance_opens_hint">
-        <item quantity="one">Each day, the first open of each app is free. The breath shows from the second.</item>
-        <item quantity="other">Each day, the first %d opens of each app are free. The breath shows after that.</item>
+    <string name="breath_before_free">Free each day</string>
+    <string name="breath_before_free_body">How much you can use each app, each day, before the first breath. If the minutes run out while you\'re using it, the breath shows the next time you open it.</string>
+    <plurals name="breath_before_free_opens_value">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d opens</item>
     </plurals>
-    <plurals name="breath_before_allowance_minutes_hint">
-        <item quantity="one">Each day, the first minute in each app is free. If it runs out while you\'re using it, the breath shows the next time you open it.</item>
-        <item quantity="other">Each day, the first %d minutes in each app are free. If they run out while you\'re using it, the breath shows the next time you open it.</item>
-    </plurals>
+    <string name="breath_before_grace_body">After “Open”, how long that app waits before asking for another breath.</string>
 </resources>

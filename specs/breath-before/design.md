@@ -128,14 +128,20 @@ The zh strings follow the usual i18n flow.
 ## Settings page
 
 `BreathBeforeActivity` is the screen. The settings page is
-`BreathBeforeSettingsActivity` / `BreathBeforeSettingsScreen`, laid out
-like `UsagePauseScreen`:
+`BreathBeforeSettingsActivity` / `BreathBeforeSettingsScreen`. Since
+2026-12-10 (rc-1.6, reported as "too complex") it is rows with the value on
+the right, like the main Settings:
 
-- the switch at the top;
-- an `EditorCard` with "Apps" (opens the picker, subtitle "Instagram,
-  TikTok +1") and "Before it asks again" (`OptionStepper` over 5/10/30);
-- the explanation;
-- the Accessibility warning when the service is off.
+- the explanation, and the Accessibility warning when the service is off;
+- the switch. Off, the page stops here;
+- on, an `EditorCard` with "Apps" (opens the picker, value "Instagram,
+  TikTok +1"), "Free each day" (value "Right away" / "3 opens" / "15 min")
+  and "Asks again after" (value "10 min");
+- the rules line.
+
+"Free each day" and "Asks again after" open a `ChoiceDialog`: a short
+explanation and small `CalmPill`s, one group per row (Right away; 1/3/5
+opens; 5/15/30 min), as in the slow-exit dialog. A pick saves and closes.
 
 It saves on change with no CTA, as the usage-pause page does.
 
@@ -148,11 +154,8 @@ with an `ic_breath` icon (the ring, single stroke).
 
 ### Free allowance (added 2026-12-09)
 
-Under "Apps" sits "Before the first breath": three small `CalmPill`s
-(Right away / A few opens / A few minutes) and, for the last two, an
-`OptionStepper` for the value (1/3/5 opens, shown as a bare number through
-the new `valueLabel` parameter; 5/15/30 minutes), with one line that says
-the rule in full.
+Chosen with the "Free each day" row and its dialog (see "Settings page";
+the first version had pills and a stepper on the page itself).
 
 - `BreathBeforeRule` gains `allowance: BreathAllowance` (`NONE`, `OPENS`,
   `MINUTES`), `freeOpens` and `freeMinutes`; `BreathBeforeState` gains
