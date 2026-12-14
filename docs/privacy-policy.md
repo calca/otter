@@ -1,6 +1,6 @@
 # Calm Otter — Privacy Policy
 
-*Last updated: 9 December 2026*
+*Last updated: 14 December 2026*
 
 **Short version: Calm Otter collects nothing. Everything stays on your phone.**
 
@@ -17,9 +17,11 @@ private storage:
 - **Your settings**: theme, durations, the lists of apps that stay, scheduled
   pauses, and the other switches in Settings.
 - **"A breath before"**, only if you turn it on: the apps you chose and, for
-  those apps only, how many times the breath showed today and until when an
-  app you opened won't ask again; if you give each app a few free opens or
-  minutes a day, also today's opens or time in it. It resets at midnight.
+  those apps only, how many times you opened each today and until when an
+  app you opened won't ask again; if you give each app a few free minutes a
+  day, also today's time in it. It resets at midnight. History also keeps
+  each breath, when it happened and how it ended (let it go, opened, a
+  pause), never which app; "Clear history" deletes it.
 - **The password**, never in plain text: only a salted PBKDF2-HMAC-SHA256
   hash, encrypted with a key held by Android Keystore.
 
@@ -93,7 +95,7 @@ address with a new date. Questions: open an issue at
 
 # Calm Otter — Informativa sulla privacy
 
-*Ultimo aggiornamento: 9 dicembre 2026*
+*Ultimo aggiornamento: 14 dicembre 2026*
 
 **In breve: Calm Otter non raccoglie nulla. Tutto resta sul tuo telefono.**
 
@@ -110,10 +112,12 @@ memoria privata dell'app:
 - **Le impostazioni**: tema, durate, liste delle app che restano, pause
   programmate e gli altri interruttori.
 - **"Un respiro prima"**, solo se lo attivi: le app che hai scelto e, solo
-  per quelle, quante volte oggi è comparso il respiro e fino a quando
-  un'app che hai aperto non chiede di nuovo; se dai a ogni app qualche
-  apertura o qualche minuto liberi al giorno, anche le aperture o il tempo
-  di oggi in quell'app. Si azzera a mezzanotte.
+  per quelle, quante volte oggi le hai aperte e fino a quando un'app che
+  hai aperto non chiede di nuovo; se dai a ogni app qualche minuto libero
+  al giorno, anche il tempo di oggi in quell'app. Si azzera a mezzanotte.
+  La Cronologia tiene anche ogni respiro, quando è stato e com'è finito
+  (lasciato stare, app aperta, una pausa), mai quale app; "Cancella
+  cronologia" lo cancella.
 - **La password**, mai in chiaro: solo un hash PBKDF2-HMAC-SHA256 con sale,
   cifrato con una chiave custodita da Android Keystore.
 

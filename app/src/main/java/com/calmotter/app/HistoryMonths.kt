@@ -4,8 +4,18 @@ import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
 
-/** Le sessioni di un mese, per l'elenco della Cronologia (specs/history-by-month/). */
-data class MonthGroup(val month: YearMonth, val sessions: List<SessionRecord>)
+/**
+ * Le sessioni di un mese, per l'elenco della Cronologia
+ * (specs/history-by-month/), e i respiri di "Un respiro prima" dello stesso
+ * mese (specs/breath-before/), che l'elenco mescola alle pause per ora.
+ */
+data class MonthGroup(
+    val month: YearMonth,
+    val sessions: List<SessionRecord>,
+    val breaths: List<BreathRecord> = emptyList(),
+) {
+    val isEmpty: Boolean get() = sessions.isEmpty() && breaths.isEmpty()
+}
 
 /** I mesi da mostrare e se ce ne sono di più vecchi da caricare. */
 data class HistoryMonthsView(val months: List<MonthGroup>, val hasEarlier: Boolean)
@@ -22,14 +32,20 @@ fun historyMonths(
     now: Long,
     extraMonths: Int,
     zone: ZoneId = ZoneId.systemDefault(),
+    breaths: List<BreathRecord> = emptyList(),
 ): HistoryMonthsView {
+    fun monthOf(ms: Long) = YearMonth.from(Instant.ofEpochMilli(ms).atZone(zone))
     val byMonth = sessions
-        .groupBy { YearMonth.from(Instant.ofEpochMilli(it.startTimeMs).atZone(zone)) }
+        .groupBy { monthOf(it.startTimeMs) }
         .mapValues { (_, list) -> list.sortedByDescending { it.startTimeMs } }
-    val current = YearMonth.from(Instant.ofEpochMilli(now).atZone(zone))
+    val breathsByMonth = breaths
+        .groupBy { monthOf(it.timeMs) }
+        .mapValues { (_, list) -> list.sortedByDescending { it.timeMs } }
+    fun group(month: YearMonth) = MonthGroup(month, byMonth[month].orEmpty(), breathsByMonth[month].orEmpty())
+    val current = monthOf(now)
     val previous = current.minusMonths(1)
-    val recent = listOf(current, previous).map { MonthGroup(it, byMonth[it].orEmpty()) }
-    val older = byMonth.keys.filter { it < previous }.sortedDescending()
-    val shownOlder = older.take(extraMonths).map { MonthGroup(it, byMonth.getValue(it)) }
+    val recent = listOf(current, previous).map { group(it) }
+    val older = (byMonth.keys + breathsByMonth.keys).filter { it < previous }.sortedDescending()
+    val shownOlder = older.take(extraMonths).map { group(it) }
     return HistoryMonthsView(recent + shownOlder, hasEarlier = older.size > extraMonths)
 }

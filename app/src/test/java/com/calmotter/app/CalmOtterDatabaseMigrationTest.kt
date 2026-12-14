@@ -137,6 +137,10 @@ class CalmOtterDatabaseMigrationTest {
             val rows = db.sessionRecordDao().getAll()
             assertEquals(2, rows.size)
             assertTrue(rows.any { it.isGroupSession && it.companions == "Alex\nSam" })
+            // Versione 6: la tabella dei respiri nasce vuota e accetta scritture.
+            assertTrue(db.breathRecordDao().getAll().isEmpty())
+            db.breathRecordDao().insert(BreathRecord(timeMs = 1700003600000L, outcome = BreathOutcome.PAUSED))
+            assertEquals(1, db.breathRecordDao().getAll().size)
         } finally {
             db.close()
         }

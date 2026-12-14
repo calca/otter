@@ -9,6 +9,7 @@ import android.content.Context
 class SessionHistoryManager internal constructor(context: Context) {
 
     private val dao = CalmOtterDatabase.getInstance(context).sessionRecordDao()
+    private val breathDao = CalmOtterDatabase.getInstance(context).breathRecordDao()
 
     fun getAll(): List<SessionRecord> = dao.getAll()
 
@@ -20,7 +21,18 @@ class SessionHistoryManager internal constructor(context: Context) {
     /** Salva la risposta del momento di chiusura (specs/closing-moment/). */
     fun saveReflection(id: Long, mood: Int?, note: String) = dao.updateReflection(id, mood, note)
 
-    fun clear() = dao.clear()
+    /** I respiri di "Un respiro prima", dal più recente (tabella "breaths"). */
+    fun breaths(): List<BreathRecord> = breathDao.getAll()
+
+    fun addBreath(outcome: String, at: Long = System.currentTimeMillis()) {
+        breathDao.insert(BreathRecord(timeMs = at, outcome = outcome))
+    }
+
+    /** "Cancella cronologia": pause e respiri. */
+    fun clear() {
+        dao.clear()
+        breathDao.clear()
+    }
 
 
     companion object {

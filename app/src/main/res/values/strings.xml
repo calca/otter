@@ -586,8 +586,8 @@
     <!-- Un respiro prima (specs/breath-before/) -->
     <string name="breath_before_title">Un respiro prima</string>
     <plurals name="breath_before_count">
-        <item quantity="one">%1$s, la prima volta oggi</item>
-        <item quantity="other">%1$s, %2$d volte oggi</item>
+        <item quantity="one">%1$s, prima apertura di oggi</item>
+        <item quantity="other">%1$s, aperta %2$d volte oggi</item>
     </plurals>
     <string name="breath_before_after">Dopo il respiro puoi aprire %1$s, se vuoi.</string>
     <string name="breath_before_let_go">Lascia stare</string>
@@ -612,4 +612,7 @@
         <item quantity="other">%d aperture</item>
     </plurals>
     <string name="breath_before_grace_body">Dopo “Apri”, per quanto tempo quell\'app non chiede un altro respiro.</string>
+    <string name="history_breath_let_go">Un respiro, poi lasciato stare</string>
+    <string name="history_breath_opened">Un respiro, poi aperta l\'app</string>
+    <string name="history_breath_paused">Un respiro, poi una pausa</string>
 </resources>

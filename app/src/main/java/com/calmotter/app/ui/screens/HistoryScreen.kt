@@ -59,6 +59,8 @@ import com.calmotter.app.EndReason
 import com.calmotter.app.Mood
 import com.calmotter.app.PauseOrigin
 import com.calmotter.app.R
+import com.calmotter.app.BreathOutcome
+import com.calmotter.app.BreathRecord
 import com.calmotter.app.SessionRecord
 import com.calmotter.app.SessionStreak
 import com.calmotter.app.TogetherActivities
@@ -143,6 +145,9 @@ enum class HistoryTab { Overview, Sessions, Together }
 @Composable
 fun HistoryScreen(
     sessions: List<SessionRecord>,
+    // I respiri di "Un respiro prima" (specs/breath-before/): solo nella
+    // scheda delle sessioni, mescolati alle pause. Non contano nel Riepilogo.
+    breaths: List<BreathRecord> = emptyList(),
     goal: WeeklyGoal?,
     onEditGoal: () -> Unit,
     // "Adesso", di default l'ora vera: fissabile negli screenshot test,
@@ -153,7 +158,7 @@ fun HistoryScreen(
     // "Condividi la settimana" sotto la settimana, se c'è stata almeno una pausa.
     onShareWeek: (() -> Unit)? = null,
 ) {
-    if (sessions.isEmpty()) {
+    if (sessions.isEmpty() && breaths.isEmpty()) {
         EmptyHistory()
         return
     }
@@ -207,7 +212,7 @@ fun HistoryScreen(
         HorizontalPager(state = pager, modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
             when (tabs[page]) {
                 HistoryTab.Overview -> OverviewPage(sessions = sessions, goal = goal, onEditGoal = onEditGoal, now = now, onShareWeek = onShareWeek)
-                HistoryTab.Sessions -> PageColumn { MonthList(sessions = sessions, now = now) }
+                HistoryTab.Sessions -> PageColumn { MonthList(sessions = sessions, now = now, breaths = breaths) }
                 HistoryTab.Together -> PageColumn {
                     // Stesso passo di 12dp fra le card del Riepilogo.
                     StatsBar(
@@ -286,9 +291,9 @@ private fun PageColumn(content: @Composable ColumnScope.() -> Unit) {
  * quelle di gruppo.
  */
 @Composable
-private fun MonthList(sessions: List<SessionRecord>, now: Long) {
+private fun MonthList(sessions: List<SessionRecord>, now: Long, breaths: List<BreathRecord> = emptyList()) {
     var extraMonths by rememberSaveable { mutableIntStateOf(0) }
-    val view = remember(sessions, extraMonths) { historyMonths(sessions, now, extraMonths) }
+    val view = remember(sessions, breaths, extraMonths) { historyMonths(sessions, now, extraMonths, breaths = breaths) }
     val locale = LocalConfiguration.current.locales[0]
     val monthFormat = remember(locale) { DateTimeFormatter.ofPattern("LLLL yyyy", locale) }
 
@@ -302,7 +307,7 @@ private fun MonthList(sessions: List<SessionRecord>, now: Long) {
                 .fillMaxWidth()
                 .padding(start = PageMargin, top = 14.dp, end = PageMargin, bottom = 4.dp),
         )
-        if (group.sessions.isEmpty()) {
+        if (group.isEmpty) {
             Text(
                 text = stringResource(R.string.history_month_empty),
                 fontSize = 13.sp,
@@ -310,7 +315,14 @@ private fun MonthList(sessions: List<SessionRecord>, now: Long) {
                 modifier = Modifier.padding(horizontal = PageMargin, vertical = 4.dp),
             )
         }
-        group.sessions.forEach { session -> SessionRow(session) }
+        // Pause e respiri insieme, dal più recente.
+        val rows = group.sessions.map { it.startTimeMs to it } + group.breaths.map { it.timeMs to it }
+        rows.sortedByDescending { it.first }.forEach { (_, row) ->
+            when (row) {
+                is SessionRecord -> SessionRow(row)
+                is BreathRecord -> BreathRow(row)
+            }
+        }
     }
     if (view.hasEarlier) {
         TextButton(
@@ -517,6 +529,65 @@ private fun SessionRow(session: SessionRecord) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
+        }
+    }
+}
+
+/**
+ * Un respiro di "Un respiro prima": quando e com'è andata, mai quale app
+ * (specs/breath-before/). Stessa card delle pause ma più quieta: l'anello
+ * del respiro al posto della lontra e nessuna durata a destra.
+ */
+@Composable
+private fun BreathRow(breath: BreathRecord) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = PageMargin, vertical = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.04f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val tint = MaterialTheme.colorScheme.primary
+            Surface(shape = CircleShape, color = tint.copy(alpha = 0.10f), modifier = Modifier.size(38.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_breath),
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
+                val rawDate = rememberHistoryDateFormat().format(Date(breath.timeMs))
+                Text(
+                    text = rawDate.replaceFirstChar { it.uppercase() },
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = stringResource(
+                        when (breath.outcome) {
+                            BreathOutcome.OPENED -> R.string.history_breath_opened
+                            BreathOutcome.PAUSED -> R.string.history_breath_paused
+                            else -> R.string.history_breath_let_go
+                        }
+                    ),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
     }
 }

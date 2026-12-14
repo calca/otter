@@ -52,9 +52,10 @@ so I notice what I'm doing before I'm already doing it.
 2. The screen SHALL show the otter and the breathing ring of the
    10-minute pause, running for **one breath** (4 s in, 6 s out). It
    SHALL show the words "Breathe in" / "Breathe out" as the ring moves,
-   and one line: "Instagram, the 4th time today." The count is the
-   number of times the breath screen was shown for that app today,
-   this one included.
+   and one line: "Instagram, opened 4 times today." The count is the
+   number of times that app was opened today, this one included, whatever
+   the rule (changed 2026-12-14: it used to count the breaths shown, and
+   with free opens it said "the first time" after several opens).
 3. "Let it go" SHALL be visible from the first second (changed after the
    first test on a phone: with nothing on screen for 10 seconds, the screen
    felt like a trap). The other two choices SHALL appear only when the
@@ -135,15 +136,20 @@ when I'm past what I consider fine.
 
 ## Privacy
 
-1. What is saved SHALL be only, for the chosen apps: today's date, how
-   many times the breath was shown today, and the end of the grace time;
-   with "A few opens", today's openings; with "A few minutes", today's
-   time in the app. Nothing of the allowance SHALL be saved under the
-   other rules.
-   Nothing SHALL be saved for apps that were not chosen, and nothing
-   about the days before.
-2. The counts SHALL stay on the phone. They SHALL NOT be shown in History,
-   exported, or included in the shared week.
+1. What is saved per app SHALL be only, for the chosen apps: today's
+   date, today's openings, and the end of the grace time; with "A few
+   minutes", today's time in the app (nothing of it under the other
+   rules). Nothing SHALL be saved for apps that were not chosen, and no
+   per-app data about the days before.
+2. The per-app counts SHALL stay on the phone and SHALL NOT be shown in
+   History, exported, or included in the shared week.
+2b. Each breath SHALL be recorded for History (added 2026-12-14, asked by
+   the user): when it happened and how it ended ("let it go", "opened the
+   app", "a pause"), **never which app**. Leaving the breath screen
+   without a choice (Home, another app) counts as "let it go". The rows
+   SHALL appear in History's list of pauses, by time; they SHALL NOT count
+   in the Overview, streaks, goals or the shared week, and SHALL NOT be
+   exported. "Clear history" SHALL clear them too.
 3. `docs/privacy-policy.md`, the Accessibility disclosure and the Play
    declaration (`docs/store/declarations.md`) SHALL say that the service
    also serves this feature.

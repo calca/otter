@@ -582,8 +582,8 @@
     <!-- Un respiro prima (specs/breath-before/) -->
     <string name="breath_before_title">A breath before</string>
     <plurals name="breath_before_count">
-        <item quantity="one">%1$s, the first time today</item>
-        <item quantity="other">%1$s, %2$d times today</item>
+        <item quantity="one">%1$s, first open today</item>
+        <item quantity="other">%1$s, opened %2$d times today</item>
     </plurals>
     <string name="breath_before_after">After the breath you can open %1$s, if you want.</string>
     <string name="breath_before_let_go">Let it go</string>
@@ -608,4 +608,7 @@
         <item quantity="other">%d opens</item>
     </plurals>
     <string name="breath_before_grace_body">After “Open”, how long that app waits before asking for another breath.</string>
+    <string name="history_breath_let_go">A breath, then let it go</string>
+    <string name="history_breath_opened">A breath, then opened the app</string>
+    <string name="history_breath_paused">A breath, then a pause</string>
 </resources>
