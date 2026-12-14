@@ -1,0 +1,1 @@
+A breath before, improved: the line under the otter now says how many times you opened the app today, and each breath shows in History among your pauses, with how it went (let it go, opened the app, a pause), never which app.

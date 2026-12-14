@@ -1,0 +1,1 @@
+Un respiro prima, migliorato: la riga sotto la lontra ora dice quante volte hai aperto l'app oggi, e ogni respiro compare in Cronologia tra le pause, con com'è andata (lasciato stare, app aperta, una pausa), senza mai dire quale app.
