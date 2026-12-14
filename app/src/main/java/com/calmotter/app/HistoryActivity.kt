@@ -52,6 +52,7 @@ class HistoryActivity : BaseActivity() {
     private lateinit var weeklyGoalManager: WeeklyGoalManager
 
     private var sessions by mutableStateOf<List<SessionRecord>>(emptyList())
+    private var breaths by mutableStateOf<List<BreathRecord>>(emptyList())
     private var goal by mutableStateOf<WeeklyGoal?>(null)
     private var showGoalDialog by mutableStateOf(false)
     private var showClearConfirmDialog by mutableStateOf(false)
@@ -81,6 +82,7 @@ class HistoryActivity : BaseActivity() {
         weeklyGoalManager = WeeklyGoalManager.getInstance(applicationContext)
 
         sessions = historyManager.getAll()
+        breaths = historyManager.breaths()
         goal = weeklyGoalManager.getGoal()
         savedInstanceState?.let {
             showGoalDialog = it.getBoolean(STATE_GOAL_DIALOG)
@@ -102,6 +104,7 @@ class HistoryActivity : BaseActivity() {
             CalmOtterTheme(appTheme = ThemeManager.getTheme(this)) {
                 HistoryScreen(
                     sessions = sessions,
+                    breaths = breaths,
                     goal = goal,
                     onEditGoal = { showGoalDialog = true },
                     initialTab = initialTab,
@@ -139,6 +142,7 @@ class HistoryActivity : BaseActivity() {
                         onConfirm = {
                             historyManager.clear()
                             sessions = historyManager.getAll()
+                            breaths = historyManager.breaths()
                             showClearConfirmDialog = false
                         },
                     )

@@ -174,6 +174,22 @@ the first version had pills and a stepper on the page itself).
   with `addUsage`. A process death loses at most the stretch in progress.
 - The check is at opening only, so no timer runs while the app is open.
 
+### History (added 2026-12-14)
+
+- `BreathRecord` (`id`, `timeMs`, `outcome`: `BreathOutcome.LET_GO /
+  OPENED / PAUSED`) in a new table `breaths`, database version 6
+  (`MIGRATION_5_6` creates it empty). `SessionHistoryManager.addBreath()`
+  and `breaths()`; `clear()` empties both tables.
+- `BreathBeforeActivity` records once per breath: "Open", "Pause", "Let it
+  go"/back, or, in `onDestroy` without a choice and not while recreating,
+  `LET_GO`.
+- `historyMonths()` takes the breaths too (`MonthGroup.breaths`); the
+  Sessions tab interleaves `SessionRow` and `BreathRow` (the breath ring in
+  the chip, the outcome line, no duration) by time. Overview, Together,
+  streaks, goals, the week card and the CSV export read sessions only.
+- The count line now reads `opens` (counted under every rule); the old
+  per-app "breaths shown" map is gone (its prefs key is removed on save).
+
 ## Interplay
 
 - **Usage pause:** independent. The breath screen is Calm Otter's own

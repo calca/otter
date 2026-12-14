@@ -19,9 +19,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 // snapshot — non sono mai state esportate quando questa opzione era ancora
 // `false`, e non sono ricostruibili a ritroso da qui: quello che si può
 // verificare ora in avanti a ogni nuova versione parte da questa.
-@Database(entities = [SessionRecord::class], version = 5, exportSchema = true)
+@Database(entities = [SessionRecord::class, BreathRecord::class], version = 6, exportSchema = true)
 abstract class CalmOtterDatabase : RoomDatabase() {
     abstract fun sessionRecordDao(): SessionRecordDao
+    abstract fun breathRecordDao(): BreathRecordDao
 
     companion object {
         // v1 → v2: aggiunge SessionRecord.isGroupSession (specs/group-pause/).
@@ -85,8 +86,20 @@ abstract class CalmOtterDatabase : RoomDatabase() {
             }
         }
 
+        // Versione 6 (specs/breath-before/): i respiri in Cronologia, una
+        // tabella nuova e vuota. Nessun respiro precedente era registrato.
         @VisibleForTesting
-        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        internal val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `breaths` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`timeMs` INTEGER NOT NULL, `outcome` TEXT NOT NULL)"
+                )
+            }
+        }
+
+        @VisibleForTesting
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 
         /** L'istanza dell'app: vive in [AppGraph], una per Application (vedi CalmOtterApplication). */
         fun getInstance(context: Context): CalmOtterDatabase = context.appGraph.database

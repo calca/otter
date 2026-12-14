@@ -542,7 +542,7 @@
     <!-- Un respiro prima (specs/breath-before/) -->
     <string name="breath_before_title">先深呼吸</string>
     <plurals name="breath_before_count">
-        <item quantity="other">%1$s，今天第 %2$d 次</item>
+        <item quantity="other">%1$s，今天第 %2$d 次打开</item>
     </plurals>
     <string name="breath_before_after">深呼吸之后，如果你愿意，可以打开 %1$s。</string>
     <string name="breath_before_let_go">算了</string>
@@ -565,4 +565,7 @@
         <item quantity="other">%d 次</item>
     </plurals>
     <string name="breath_before_grace_body">选择“打开”后，该应用多久之后才会再次请你深呼吸。</string>
+    <string name="history_breath_let_go">深呼吸，然后算了</string>
+    <string name="history_breath_opened">深呼吸，然后打开了应用</string>
+    <string name="history_breath_paused">深呼吸，然后暂停</string>
 </resources>

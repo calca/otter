@@ -54,6 +54,8 @@ import com.calmotter.app.ui.screens.UsagePauseScreen
 import com.calmotter.app.ui.screens.BreathBeforeScreen
 import com.calmotter.app.ui.screens.BreathBeforeSettingsScreen
 import com.calmotter.app.BreathAllowance
+import com.calmotter.app.BreathOutcome
+import com.calmotter.app.BreathRecord
 import com.calmotter.app.BreathBeforeRule
 import com.calmotter.app.ui.screens.InfoScreen
 import com.calmotter.app.ui.screens.SettingsScreen
@@ -364,7 +366,12 @@ class ScreenScreenshotTest(private val night: Boolean) {
 
     @Test
     fun historySessions() = capture("history-sessions") {
-        HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = NOW, initialTab = HistoryTab.Sessions)
+        // Due respiri fra le pause (specs/breath-before/): senza nome dell'app.
+        val breaths = listOf(
+            BreathRecord(id = 1, timeMs = NOW - 2 * 3_600_000L, outcome = BreathOutcome.LET_GO),
+            BreathRecord(id = 2, timeMs = NOW - 26 * 3_600_000L, outcome = BreathOutcome.OPENED),
+        )
+        HistoryScreen(sessions = history, breaths = breaths, goal = null, onEditGoal = {}, now = NOW, initialTab = HistoryTab.Sessions)
     }
 
     @Test

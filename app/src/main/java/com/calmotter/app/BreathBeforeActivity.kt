@@ -20,6 +20,8 @@ import java.lang.ref.WeakReference
 class BreathBeforeActivity : BaseActivity() {
 
     private lateinit var targetPackage: String
+    /** L'esito di questo respiro è già in Cronologia (vedi [record]). */
+    private var recorded = false
 
     override fun onResume() {
         super.onResume()
@@ -46,6 +48,7 @@ class BreathBeforeActivity : BaseActivity() {
                     onLetGo = ::letGo,
                     onOpen = {
                         BreathBeforeManager.getInstance(applicationContext).recordOpen(targetPackage)
+                        record(BreathOutcome.OPENED)
                         finish()
                     },
                     onPause = ::startPause,
@@ -64,10 +67,22 @@ class BreathBeforeActivity : BaseActivity() {
 
     override fun onDestroy() {
         if (current?.get() === this) current = null
+        // Chiusa senza una scelta (Home, un'altra app, una pausa partita da
+        // sé): l'app non si è aperta, quindi è un "lasciato stare". Non
+        // quando la schermata si ricrea (un'altra app scelta, onNewIntent).
+        if (!isChangingConfigurations && ::targetPackage.isInitialized) record(BreathOutcome.LET_GO)
         super.onDestroy()
     }
 
+    /** Il respiro in Cronologia, una volta sola e senza l'app. */
+    private fun record(outcome: String) {
+        if (recorded) return
+        recorded = true
+        SessionHistoryManager.getInstance(applicationContext).addBreath(outcome)
+    }
+
     private fun letGo() {
+        record(BreathOutcome.LET_GO)
         startActivity(
             Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME)
@@ -90,6 +105,7 @@ class BreathBeforeActivity : BaseActivity() {
             finish()
             return
         }
+        record(BreathOutcome.PAUSED)
         if (!sessionManager.isSessionActive()) {
             sessionManager.startSession(
                 BREATH_PAUSE_MINUTES,

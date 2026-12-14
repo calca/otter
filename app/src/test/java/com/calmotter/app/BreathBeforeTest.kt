@@ -35,14 +35,17 @@ class BreathBeforeGateTest {
     }
 
     @Test
-    fun countsAreForTodayOnly() {
+    fun opensAreForTodayOnlyWhateverTheRule() {
+        // Contate con ogni regola: la riga "aperta 4 volte oggi" le mostra.
         var state = BreathBeforeState()
-        repeat(3) { state = BreathBeforeGate.onShown(INSTA, rule, state, today) }
-        assertEquals(3, BreathBeforeGate.countToday(INSTA, state, today))
-        assertEquals(0, BreathBeforeGate.countToday(INSTA, state, today + 1))
+        repeat(3) { state = BreathBeforeGate.onOpened(INSTA, rule, state, today) }
+        assertEquals(3, BreathBeforeGate.opensToday(INSTA, state, today))
+        assertEquals(0, BreathBeforeGate.opensToday(INSTA, state, today + 1))
         // Dopo mezzanotte si riparte da uno.
-        state = BreathBeforeGate.onShown(INSTA, rule, state, today + 1)
-        assertEquals(1, BreathBeforeGate.countToday(INSTA, state, today + 1))
+        state = BreathBeforeGate.onOpened(INSTA, rule, state, today + 1)
+        assertEquals(1, BreathBeforeGate.opensToday(INSTA, state, today + 1))
+        // Un'app non scelta non lascia traccia.
+        assertEquals(setOf(INSTA), BreathBeforeGate.onOpened("com.other", rule, state, today + 1).opens.keys)
     }
 
     @Test
@@ -53,9 +56,9 @@ class BreathBeforeGateTest {
 
     @Test
     fun appsNoLongerChosenLeaveNoTrace() {
-        var state = BreathBeforeGate.onShown(INSTA, rule, BreathBeforeState(), today)
-        state = BreathBeforeGate.onShown(TIKTOK, rule.copy(packages = setOf(TIKTOK)), state, today)
-        assertEquals(setOf(TIKTOK), state.counts.keys)
+        var state = BreathBeforeGate.onOpened(INSTA, rule, BreathBeforeState(), today)
+        state = BreathBeforeGate.onOpened(TIKTOK, rule.copy(packages = setOf(TIKTOK)), state, today)
+        assertEquals(setOf(TIKTOK), state.opens.keys)
     }
 
     @Test
@@ -99,8 +102,7 @@ class BreathBeforeGateTest {
 
     @Test
     fun nothingIsCountedForTheOtherRules() {
-        // Si ricorda solo quello che serve alla regola scelta.
-        assertEquals(emptyMap<String, Int>(), BreathBeforeGate.onOpened(INSTA, rule, BreathBeforeState(), today).opens)
+        // Il tempo si ricorda solo con il margine a minuti.
         assertEquals(emptyMap<String, Long>(), BreathBeforeGate.onUsed(INSTA, MINUTE, rule, BreathBeforeState(), today).usedMillis)
         assertEquals(
             emptyMap<String, Long>(),
@@ -142,16 +144,16 @@ class BreathBeforeManagerTest {
         val manager = BreathBeforeManager.getInstance(context)
         manager.saveRule(BreathBeforeRule(enabled = true, packages = setOf("a", "b")))
         val day = LocalDate.of(2026, 12, 9)
-        assertEquals(1, manager.recordShown("a", day))
-        assertEquals(2, manager.recordShown("a", day))
+        assertEquals(1, manager.onAppOpened("a", now = 1_000L, today = day))
+        assertEquals(2, manager.onAppOpened("a", now = 2_000L, today = day))
         manager.recordOpen("b", now = 5_000L, today = day)
 
         val restarted = BreathBeforeManager(context)
-        assertEquals(3, restarted.recordShown("a", day))
+        assertEquals(3, restarted.onAppOpened("a", now = 3_000L, today = day))
         assertFalse(restarted.shouldShow("b", now = 6_000L, today = day))
 
         restarted.saveRule(restarted.rule().copy(packages = setOf("b")))
-        assertTrue(restarted.state().counts.isEmpty())
+        assertTrue(restarted.state().opens.isEmpty())
     }
 
     @Test
@@ -160,18 +162,29 @@ class BreathBeforeManagerTest {
         val day = LocalDate.of(2026, 12, 9)
         manager.saveRule(BreathBeforeRule(enabled = true, packages = setOf("a"), allowance = BreathAllowance.OPENS, freeOpens = 1))
         assertEquals(null, manager.onAppOpened("a", now = 1_000L, today = day))
-        assertEquals(1, manager.onAppOpened("a", now = 2_000L, today = day))
+        // Il respiro arriva alla seconda apertura, e la riga dice "aperta 2 volte".
+        assertEquals(2, manager.onAppOpened("a", now = 2_000L, today = day))
 
         val restarted = BreathBeforeManager(context)
         assertEquals(BreathAllowance.OPENS, restarted.rule().allowance)
-        assertEquals(2, restarted.onAppOpened("a", now = 3_000L, today = day))
+        assertEquals(3, restarted.onAppOpened("a", now = 3_000L, today = day))
 
         restarted.saveRule(restarted.rule().copy(allowance = BreathAllowance.MINUTES, freeMinutes = 5))
         val minutesDay = day.plusDays(1)
         restarted.addUsage("a", 4 * 60_000L, minutesDay)
         assertEquals(null, restarted.onAppOpened("a", now = 4_000L, today = minutesDay))
         restarted.addUsage("a", 60_000L, minutesDay)
-        assertEquals(1, BreathBeforeManager(context).onAppOpened("a", now = 5_000L, today = minutesDay))
+        assertEquals(2, BreathBeforeManager(context).onAppOpened("a", now = 5_000L, today = minutesDay))
+    }
+
+    @Test
+    fun breathsGoToHistoryAndClearWithIt() {
+        val history = SessionHistoryManager.getInstance(context)
+        history.addBreath(BreathOutcome.LET_GO, at = 1_000L)
+        history.addBreath(BreathOutcome.OPENED, at = 2_000L)
+        assertEquals(listOf(BreathOutcome.OPENED, BreathOutcome.LET_GO), history.breaths().map { it.outcome })
+        history.clear()
+        assertTrue(history.breaths().isEmpty())
     }
 
     @Test

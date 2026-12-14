@@ -40,15 +40,17 @@ data class BreathBeforeRule(
 )
 
 /**
- * Cosa si ricorda, e solo per le app scelte: quante volte oggi il respiro è
- * comparso ([counts]), fino a quando un'app è "aperta per scelta"
- * ([graceUntil]) e, per il margine libero, quante volte è stata aperta
- * ([opens]) e quanto tempo ci si è passato ([usedMillis]). Un [day] diverso
- * da oggi vale come stato vuoto: a mezzanotte si riparte.
+ * Cosa si ricorda, e solo per le app scelte: quante volte oggi è stata aperta
+ * ([opens], per la riga "Instagram, aperta 4 volte oggi" e per il margine ad
+ * aperture), fino a quando è "aperta per scelta" ([graceUntil]) e, per il
+ * margine a minuti, quanto tempo ci si è passato ([usedMillis]). Un [day]
+ * diverso da oggi vale come stato vuoto: a mezzanotte si riparte.
+ * (Fino alla 1.7 c'era anche quante volte era comparso il respiro: la riga
+ * lo mostrava, ma con il margine libero diceva "la prima volta" dopo varie
+ * aperture. Segnalato il 2026-12-14.)
  */
 data class BreathBeforeState(
     val day: Long = 0L,
-    val counts: Map<String, Int> = emptyMap(),
     val graceUntil: Map<String, Long> = emptyMap(),
     val opens: Map<String, Int> = emptyMap(),
     val usedMillis: Map<String, Long> = emptyMap(),
@@ -59,7 +61,6 @@ data class BreathBeforeState(
 
     /** Solo le app ancora scelte: un'app tolta dalla lista non lascia traccia. */
     fun keepOnly(packages: Set<String>): BreathBeforeState = copy(
-        counts = counts.filterKeys { it in packages },
         graceUntil = graceUntil.filterKeys { it in packages },
         opens = opens.filterKeys { it in packages },
         usedMillis = usedMillis.filterKeys { it in packages },
@@ -93,9 +94,9 @@ internal object BreathBeforeGate {
             BreathAllowance.MINUTES -> (current.usedMillis[pkg] ?: 0L) < rule.freeMinutes * 60_000L
         }
 
-    /** [pkg] è appena stata aperta: un'apertura in più oggi, solo se è scelta e conta. */
+    /** [pkg] è appena stata aperta: un'apertura in più oggi, solo se è scelta. */
     fun onOpened(pkg: String, rule: BreathBeforeRule, state: BreathBeforeState, today: Long): BreathBeforeState {
-        if (!rule.enabled || pkg !in rule.packages || rule.allowance != BreathAllowance.OPENS) return state
+        if (!rule.enabled || pkg !in rule.packages) return state
         val current = state.forDay(today).keepOnly(rule.packages)
         return current.copy(opens = current.opens + (pkg to (current.opens[pkg] ?: 0) + 1))
     }
@@ -107,21 +108,15 @@ internal object BreathBeforeGate {
         return current.copy(usedMillis = current.usedMillis + (pkg to (current.usedMillis[pkg] ?: 0L) + millis))
     }
 
-    /** Il respiro è comparso: una volta in più oggi. */
-    fun onShown(pkg: String, rule: BreathBeforeRule, state: BreathBeforeState, today: Long): BreathBeforeState {
-        val current = state.forDay(today).keepOnly(rule.packages)
-        return current.copy(counts = current.counts + (pkg to (current.counts[pkg] ?: 0) + 1))
-    }
-
     /** "Apri": per [BreathBeforeRule.graceMinutes] quell'app non chiede di nuovo. */
     fun onOpen(pkg: String, rule: BreathBeforeRule, state: BreathBeforeState, now: Long, today: Long): BreathBeforeState {
         val current = state.forDay(today).keepOnly(rule.packages)
         return current.copy(graceUntil = current.graceUntil + (pkg to now + rule.graceMinutes * 60_000L))
     }
 
-    /** Quante volte oggi, per la riga "Instagram, 4 volte oggi". */
-    fun countToday(pkg: String, state: BreathBeforeState, today: Long): Int =
-        state.forDay(today).counts[pkg] ?: 0
+    /** Quante aperture oggi, per la riga "Instagram, aperta 4 volte oggi". */
+    fun opensToday(pkg: String, state: BreathBeforeState, today: Long): Int =
+        state.forDay(today).opens[pkg] ?: 0
 }
 
 /**
@@ -192,7 +187,6 @@ class BreathBeforeManager internal constructor(context: Context) {
 
     fun state(): BreathBeforeState = BreathBeforeState(
         day = prefs.getLong(KEY_DAY, 0L),
-        counts = decode(prefs.getString(KEY_COUNTS, null)).mapValues { it.value.toInt() },
         graceUntil = decode(prefs.getString(KEY_GRACE_UNTIL, null)),
         opens = decode(prefs.getString(KEY_OPENS, null)).mapValues { it.value.toInt() },
         usedMillis = decode(prefs.getString(KEY_USED, null)),
@@ -200,7 +194,7 @@ class BreathBeforeManager internal constructor(context: Context) {
 
     private fun saveState(state: BreathBeforeState) = prefs.edit {
         putLong(KEY_DAY, state.day)
-        putString(KEY_COUNTS, encode(state.counts.mapValues { it.value.toLong() }))
+        remove(KEY_COUNTS) // della 1.5–1.7, non più usato
         putString(KEY_GRACE_UNTIL, encode(state.graceUntil))
         putString(KEY_OPENS, encode(state.opens.mapValues { it.value.toLong() }))
         putString(KEY_USED, encode(state.usedMillis))
@@ -210,16 +204,16 @@ class BreathBeforeManager internal constructor(context: Context) {
         BreathBeforeGate.shouldShow(pkg, rule(), state(), now, today.toEpochDay())
 
     /**
-     * [pkg] è appena stata aperta: conta l'apertura e, se tocca al respiro,
-     * lo segna come mostrato. Ritorna quante volte oggi (questa compresa), o
-     * `null` se il respiro non va mostrato.
+     * [pkg] è appena stata aperta: conta l'apertura e dice se tocca al
+     * respiro. Ritorna quante aperture oggi (questa compresa), o `null` se il
+     * respiro non va mostrato.
      */
     fun onAppOpened(pkg: String, now: Long = System.currentTimeMillis(), today: LocalDate = LocalDate.now()): Int? {
         val rule = rule()
         val opened = BreathBeforeGate.onOpened(pkg, rule, state(), today.toEpochDay())
         saveState(opened)
         if (!BreathBeforeGate.shouldShow(pkg, rule, opened, now, today.toEpochDay())) return null
-        return recordShown(pkg, today)
+        return BreathBeforeGate.opensToday(pkg, opened, today.toEpochDay())
     }
 
     /** Tempo passato in [pkg], per il margine a minuti. */
@@ -227,13 +221,6 @@ class BreathBeforeManager internal constructor(context: Context) {
         val rule = rule()
         if (rule.allowance != BreathAllowance.MINUTES || pkg !in rule.packages) return
         saveState(BreathBeforeGate.onUsed(pkg, millis, rule, state(), today.toEpochDay()))
-    }
-
-    /** Segna il respiro come mostrato e ritorna quante volte oggi, questa compresa. */
-    fun recordShown(pkg: String, today: LocalDate = LocalDate.now()): Int {
-        val updated = BreathBeforeGate.onShown(pkg, rule(), state(), today.toEpochDay())
-        saveState(updated)
-        return BreathBeforeGate.countToday(pkg, updated, today.toEpochDay())
     }
 
     fun recordOpen(pkg: String, now: Long = System.currentTimeMillis(), today: LocalDate = LocalDate.now()) {
