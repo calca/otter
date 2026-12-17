@@ -6,7 +6,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.ColumnScope
-import com.calmotter.app.ui.screens.PasswordVerifyCard
+import com.calmotter.app.ui.screens.OnboardingScreen
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.calmotter.app.ui.screens.SoundPicker
 import com.calmotter.app.sound.RelaxSound
 import com.calmotter.app.FloatingBubbleContent
@@ -111,6 +113,13 @@ class StoreScreenshotsTest(private val lang: String) {
         /** Il telefono degli screenshot test, rimpicciolito nella cornice. */
         private val PHONE_H = 891.dp
         private val PHONE_W = 411.dp
+
+        /**
+         * Quanto è rimpicciolito il telefono: 0,8 lo fa largo quasi quanto
+         * l'immagine. Play mostra gli screenshot piccoli, e a 0,72 il testo
+         * dentro l'app non si leggeva.
+         */
+        private const val PHONE_SCALE = 0.8f
     }
 
     @get:Rule val compose = createComposeRule()
@@ -167,7 +176,11 @@ class StoreScreenshotsTest(private val lang: String) {
      * schermata ha una delle quattro palette dell'app, così la fila non è
      * sei volte lo stesso verde.
      */
-    private fun storeShot(name: String, caption: String, theme: AppTheme, screen: @Composable () -> Unit) {
+    private fun storeShot(
+        name: String, caption: String, theme: AppTheme,
+        prepare: () -> Unit = {},
+        screen: @Composable () -> Unit,
+    ) {
         RuntimeEnvironment.setQualifiers("$uiLocale-w360dp-h640dp-xxhdpi")
         compose.setContent {
             CalmOtterTheme(appTheme = theme) {
@@ -207,11 +220,12 @@ class StoreScreenshotsTest(private val lang: String) {
                             modifier = Modifier.fillMaxWidth().weight(1f)
                                 .wrapContentHeight(Alignment.Top, unbounded = true),
                             contentAlignment = Alignment.TopCenter,
-                        ) { Phone(scale = 0.72f, screenHeight = PHONE_H, screen = screen) }
+                        ) { Phone(scale = PHONE_SCALE, screenHeight = PHONE_H, screen = screen) }
                     }
                 }
             }
         }
+        prepare()
         save(name, File("../docs/store/screenshots/$lang"))
     }
 
@@ -325,43 +339,48 @@ class StoreScreenshotsTest(private val lang: String) {
         }
     }
 
-    /** La scelta del suono, come nel dialogo delle Impostazioni, con la pioggia scelta. */
+    /**
+     * La scelta del suono, con la pioggia scelta. Da sola, sul fondo
+     * dell'app: sopra le Impostazioni (com'è davvero) la schermata era
+     * troppo piena per l'immagine piccola di Play.
+     */
     @Test
-    fun s3Sound() = storeShot("03-sound.png", t("Pioggia, onde\no silenzio", "Rain, waves\nor silence", "Lluvia, olas\no silencio", "Pluie, vagues\nou silence",
+    fun s3Sound() = storeShot("04-sound.png", t("Pioggia, onde\no silenzio", "Rain, waves\nor silence", "Lluvia, olas\no silencio", "Pluie, vagues\nou silence",
         "Regen, Wellen\noder Stille", "Chuva, ondas\nou silêncio", "雨、波、\nそれとも静寂", "雨声、海浪，\n或是安静"), AppTheme.DUSK_SAND) {
-        DialogOver {
-            Text(stringResource(R.string.relax_sound_label), style = MaterialTheme.typography.headlineSmall)
+        Column(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+                .padding(start = 28.dp, end = 28.dp, top = 110.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            OtterZenMark(markSize = 120.dp)
+            Text(
+                stringResource(R.string.relax_sound_label),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 28.dp),
+            )
             Text(
                 stringResource(R.string.relax_sound_dialog_body),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 16.dp, bottom = 12.dp),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 12.dp, bottom = 24.dp),
             )
             SoundPicker(selected = RelaxSound.RAIN, allowDefault = false, onChange = {}, showLabel = false, onPreview = {})
         }
     }
 
     /**
-     * La bolla sopra un'app consentita durante una pausa. L'app sotto è
-     * uno schizzo neutro (blocchi grigi), non un'app vera: conta la bolla.
+     * La bolla sopra un'app consentita durante una pausa: una mappa
+     * disegnata (Mappe è l'esempio di app consentita della scheda), non
+     * un'app vera. Con i soli blocchi grigi di prima sembrava una pagina
+     * rotta.
      */
     @Test
-    fun s6Bubble() = storeShot("06-bubble.png", t("Il tempo che resta,\nsopra le altre app", "Time left,\nover other apps", "El tiempo que queda,\nsobre otras apps",
+    fun s6Bubble() = storeShot("07-bubble.png", t("Il tempo che resta,\nsopra le altre app", "Time left,\nover other apps", "El tiempo que queda,\nsobre otras apps",
         "Le temps restant,\nau-dessus des applis", "Die Restzeit,\nüber anderen Apps", "O tempo que resta,\nsobre outros apps",
         "残り時間を\n他のアプリの上に", "剩余时间，\n悬浮在应用之上"), AppTheme.STILL_WATER) {
-        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF3F4F6))) {
-            Column(modifier = Modifier.fillMaxSize().padding(top = 48.dp, start = 20.dp, end = 20.dp)) {
-                Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFFE2E5EA)))
-                Box(Modifier.padding(top = 20.dp).fillMaxWidth().height(260.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFDCE6DF)))
-                repeat(4) {
-                    Row(modifier = Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFE2E5EA)))
-                        Column(Modifier.padding(start = 14.dp)) {
-                            Box(Modifier.width(170.dp).height(14.dp).clip(RoundedCornerShape(7.dp)).background(Color(0xFFD5D9DF)))
-                            Box(Modifier.padding(top = 8.dp).width(110.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFE2E5EA)))
-                        }
-                    }
-                }
-            }
+        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFEDEFE8))) {
+            MapSketch()
             // Un po' più grande del vero (1,3x): Play mostra gli screenshot piccoli.
             Box(modifier = Modifier.align(Alignment.TopEnd).padding(top = 230.dp, end = 18.dp).graphicsLayer(scaleX = 1.3f, scaleY = 1.3f)) {
                 FloatingBubbleContent("45 min")
@@ -369,90 +388,75 @@ class StoreScreenshotsTest(private val lang: String) {
         }
     }
 
-    /** "Sblocca" con le altre vie d'uscita: l'attesa di 10 minuti e l'emergenza. */
+    /**
+     * Da soli o con qualcuno (1.10): il passo dell'onboarding "Chi tiene la
+     * chiave?", con le due strade alla pari (nessuna scelta). Prima qui c'era il dialogo con la
+     * password, che faceva sembrare la password obbligatoria.
+     */
     @Test
-    fun s7WayOut() {
-        SessionManager.getInstance(context).startSession(60)
-        storeShot("07-way-out.png", t("Un'uscita\nc'è sempre", "There's always\na way out", "Siempre hay\nuna salida", "Il y a toujours\nune sortie",
-            "Es gibt immer\neinen Ausweg", "Sempre há\numa saída", "出口は\nいつでもある", "总有\n出路"), AppTheme.SAGE) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                BlockScreen(
-                    sessionManager = SessionManager.getInstance(context),
-                    passwordManager = PasswordManager.getInstance(context),
-                    phraseText = null,
-                    onExpiredImmediately = {},
-                    onExpiredNaturally = {},
-                    onUnlocked = {},
-                )
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).padding(horizontal = 24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    PasswordVerifyCard(
-                        passwordManager = PasswordManager.getInstance(context),
-                        title = stringResource(R.string.unlock),
-                        confirmLabel = stringResource(R.string.unlock),
-                        onDismiss = {},
-                        onVerified = {},
-                        message = null,
-                        onSlowExit = {},
-                        slowExitMinutes = 10,
-                        onEmergency = {},
-                    )
-                }
-            }
-        }
+    fun s3AloneOrTogether() = storeShot(
+        "03-alone-or-together.png",
+        t("Da solo\no con qualcuno", "On your own\nor with someone", "Solo\no en compañía", "Seul\nou à deux",
+            "Allein\noder zu zweit", "Sozinho\nou com alguém", "ひとりでも、\n誰かとでも", "一个人，\n或和别人一起"),
+        AppTheme.STILL_WATER,
+        prepare = {
+            compose.mainClock.autoAdvance = true
+            compose.onNodeWithText(context.getString(R.string.onb_next)).performClick()
+            compose.mainClock.autoAdvance = false
+        },
+    ) {
+        OnboardingScreen(PasswordManager.getInstance(context), onFinished = {})
     }
 
-    /** Un dialogo come quelli dell'app, sopra la pagina velata. */
+    /** Una mappa schizzata: isolati, un parco, un fiume, un percorso e la ricerca in alto. */
     @Composable
-    private fun DialogOver(content: @Composable ColumnScope.() -> Unit) {
-        Box(
-            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        ) {
-            // Sotto, la pagina da cui si apre: le Impostazioni.
-            SettingsScreen(
-                currentTheme = AppTheme.DUSK_SAND,
-                partnerName = null,
-                passwordManager = PasswordManager.getInstance(context),
-                phraseManager = PhraseManager.getInstance(context),
-                resumeSignal = 0,
-                isAccessibilityServiceEnabled = { true },
-                isDndAccessGranted = { true },
-                onGrantAccessibility = {},
-                onGrantDnd = {},
-                onPickTheme = {},
-                onManageAppsVerified = {},
-                onChangePassword = {},
-            )
-            Box(
-                modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).padding(horizontal = 24.dp),
-                contentAlignment = Alignment.Center,
+    private fun MapSketch() {
+        val route = MaterialTheme.colorScheme.primary
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width; val h = size.height
+            // Parco e fiume.
+            drawRoundRect(Color(0xFFCFE3C8), topLeft = Offset(w * 0.08f, h * 0.52f), size = androidx.compose.ui.geometry.Size(w * 0.42f, h * 0.2f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()))
+            val river = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * 0.7f, 0f); cubicTo(w * 0.55f, h * 0.3f, w * 1.0f, h * 0.55f, w * 0.78f, h)
+            }
+            drawPath(river, Color(0xFFBFD8EA), style = Stroke(34.dp.toPx()))
+            // Strade.
+            val road = Color.White
+            listOf(0.18f, 0.36f, 0.78f, 0.9f).forEach { y -> drawLine(road, Offset(0f, h * y), Offset(w, h * y + h * 0.04f), 9.dp.toPx()) }
+            listOf(0.24f, 0.58f).forEach { x -> drawLine(road, Offset(w * x, 0f), Offset(w * x - w * 0.06f, h), 9.dp.toPx()) }
+            drawLine(road, Offset(0f, h * 0.62f), Offset(w, h * 0.46f), 14.dp.toPx())
+            // Il percorso, con partenza e arrivo.
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * 0.2f, h * 0.86f); lineTo(w * 0.205f, h * 0.62f); lineTo(w * 0.55f, h * 0.555f); lineTo(w * 0.56f, h * 0.375f); lineTo(w * 0.85f, h * 0.39f)
+            }
+            drawPath(path, route, style = Stroke(7.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            drawCircle(Color.White, 9.dp.toPx(), Offset(w * 0.2f, h * 0.86f)); drawCircle(route, 6.dp.toPx(), Offset(w * 0.2f, h * 0.86f))
+            drawCircle(route, 12.dp.toPx(), Offset(w * 0.85f, h * 0.39f)); drawCircle(Color.White, 5.dp.toPx(), Offset(w * 0.85f, h * 0.39f))
+        }
+        // La barra di ricerca e la scheda del percorso, come in un'app di mappe.
+        Box(Modifier.padding(top = 48.dp, start = 20.dp, end = 20.dp).fillMaxWidth().height(52.dp)
+            .clip(RoundedCornerShape(26.dp)).background(Color.White))
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color.White)
+                    .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 80.dp),
             ) {
-                Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
-                        content()
-                        Text(
-                            stringResource(R.string.close),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.align(Alignment.End).padding(top = 20.dp),
-                        )
-                    }
-                }
+                Box(Modifier.width(150.dp).height(18.dp).clip(RoundedCornerShape(9.dp)).background(route.copy(alpha = 0.7f)))
+                Box(Modifier.padding(top = 12.dp).width(220.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFDDE1DC)))
             }
         }
     }
 
     @Test
-    fun s4Together() = storeShot("04-together.png", t("Una pausa insieme,\ncon un tocco", "Pause together,\nwith one tap", "Una pausa juntos,\ncon un toque",
+    fun s4Together() = storeShot("05-together.png", t("Una pausa insieme,\ncon un tocco", "Pause together,\nwith one tap", "Una pausa juntos,\ncon un toque",
         "Une pause ensemble,\nd'un geste", "Gemeinsam pausieren,\nmit einem Tipp", "Uma pausa juntos,\ncom um toque",
         "みんなで休憩、\nワンタップで", "一起暂停，\n一碰即可"), AppTheme.DAWN_CLAY) {
         QuickTogetherReaderScreen(durationMinutes = 60, activityId = 16, message = null, onAnotherActivity = {}, onOtherWays = {}, onBack = {})
     }
 
     @Test
-    fun s5Schedules() = storeShot("05-schedules.png", t("Pause che partono\nda sole", "Pauses that start\non their own", "Pausas que empiezan\nsolas",
+    fun s5Schedules() = storeShot("06-schedules.png", t("Pause che partono\nda sole", "Pauses that start\non their own", "Pausas que empiezan\nsolas",
         "Des pauses qui\ndémarrent seules", "Pausen, die von\nselbst starten", "Pausas que começam\nsozinhas", "自動で始まる\n休憩", "自动开始的\n暂停"), AppTheme.SAGE) {
         ScheduledPausesScreen(
             schedules = listOf(
