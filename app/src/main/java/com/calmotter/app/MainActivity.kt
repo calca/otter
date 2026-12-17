@@ -353,11 +353,11 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        // Se la password non è ancora impostata, l'onboarding non è stato
-        // completato: reindirizza. Non dovrebbe mai succedere in uso normale
+        // Se non c'è né una password né la scelta "Da solo", l'onboarding non
+        // è stato completato: reindirizza. Non dovrebbe mai succedere in uso normale
         // (OnboardingActivity fa il redirect qui solo dopo il completamento),
         // ma copre il caso in cui l'utente torni indietro o reinstalli.
-        if (!passwordManager.isPasswordSet()) {
+        if (!passwordManager.isSetUp()) {
             startActivity(Intent(this, OnboardingActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             })

@@ -118,9 +118,11 @@ class BlockSessionControllerTest {
 
     @Test
     fun theEmergencyExitEndsAtOnceEvenWithTheSlowExitOff() {
-        SlowExitManager.getInstance(context).update(enabled = false)
+        // Spegnerla si può solo con una password (senza, è l'unica uscita).
+        val slowExit = SlowExitManager(context, hasPassword = { true })
+        slowExit.update(enabled = false)
         session.startSession(60)
-        val c = controller()
+        val c = BlockSessionController(session, slowExit, nfcAvailable = true)
         assertFalse(c.slowExitAvailable)
 
         assertFalse(c.emergencyExit()) // pausa da soli: nessuno da rilasciare

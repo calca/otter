@@ -221,6 +221,9 @@ class AccessibilityAuditTest(private val night: Boolean) {
     }
 
     @Test fun info() = audit("info") { InfoScreen(onOpenSource = {}) }
+    @Test fun onboarding() = audit("onboarding") {
+        com.calmotter.app.ui.screens.OnboardingScreen(PasswordManager.getInstance(context), onFinished = {})
+    }
 
     @Test fun breathBeforeSettings() = audit("breath-before-settings") {
         BreathBeforeSettingsScreen(

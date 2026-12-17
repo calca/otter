@@ -2,6 +2,19 @@ package com.calmotter.app.ui.screens
 
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import com.calmotter.app.SlowExitManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -49,12 +63,23 @@ import com.calmotter.app.PasswordManager
 import com.calmotter.app.R
 import com.calmotter.app.ui.mascot.OtterZenMark
 
-private const val STEP_COUNT = 3
-private const val STEP_PASSWORD = 1
+/**
+ * I passi: la password ha una schermata sua solo con la persona di
+ * fiducia (con "Solo io" si salta), così la scelta resta una pagina pulita
+ * di due card e i campi arrivano quando servono.
+ */
+private enum class Step { INTRO, KEY, PASSWORD, DONE }
+
+private fun steps(keyHolder: KeyHolder?): List<Step> =
+    if (keyHolder == KeyHolder.PARTNER) Step.entries else listOf(Step.INTRO, Step.KEY, Step.DONE)
+
+/** Chi può chiudere una pausa prima: la scelta del secondo passo. */
+private enum class KeyHolder { PARTNER, SOLO }
 
 /**
  * Wizard di onboarding a 3 step: benvenuto+funzionamento (uniti in un solo
- * step), password, fatto. Ridotto da 5 step — lo step dei permessi è stato
+ * step), chi tiene la chiave (password di una persona di fiducia, oppure
+ * "Solo io" senza password), fatto. Ridotto da 5 step — lo step dei permessi è stato
  * rimosso perché ormai ridondante: i permessi si chiedono, con spiegazione,
  * al primo tap sull'otter in Home se ancora mancanti (vedi
  * PermissionExplainerDialog in MainScreen.kt e
@@ -68,7 +93,14 @@ fun OnboardingScreen(
     passwordManager: PasswordManager,
     onFinished: () -> Unit,
 ) {
-    var currentStep by rememberSaveable { mutableIntStateOf(0) }
+    var currentIndex by rememberSaveable { mutableIntStateOf(0) }
+    // Nessuna scelta all'inizio: "Avanti" si accende quando se ne fa una.
+    // Prima la persona di fiducia era l'unica strada, e chi installa da solo
+    // leggeva "Passa il telefono a una persona di fiducia" e si fermava.
+    var keyHolder by rememberSaveable { mutableStateOf<KeyHolder?>(null) }
+    val slowExitMinutes = remember { SlowExitManager.DEFAULT_WAIT_MINUTES }
+    val steps = steps(keyHolder)
+    val currentStep = steps[currentIndex.coerceAtMost(steps.lastIndex)]
 
     var passwordError by remember { mutableStateOf<String?>(null) }
     var partnerName by rememberSaveable { mutableStateOf("") }
@@ -114,8 +146,8 @@ fun OnboardingScreen(
     // mano per proseguire — il "si perde il focus" segnalato.
     Column(modifier = Modifier.fillMaxSize().calmBackground().safeDrawingPadding().imePadding()) {
         StepIndicator(
-            stepCount = STEP_COUNT,
-            activeIndex = currentStep,
+            stepCount = steps.size,
+            activeIndex = currentIndex,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 24.dp, bottom = 8.dp)
@@ -130,7 +162,7 @@ fun OnboardingScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             when (currentStep) {
-                0 -> {
+                Step.INTRO -> {
                     StepBody(
                         // Stessa mascotte della Home ("Living Pond", vedi
                         // MainScreen.kt) invece di un'illustrazione dedicata:
@@ -138,26 +170,63 @@ fun OnboardingScreen(
                         // già l'otter che ritroverà a ogni apertura dell'app.
                         illustration = { OtterZenMark(markSize = 120.dp) },
                         titleRes = R.string.onb1_title,
-                        bodyRes = R.string.onb1_body,
-                        bodyBottomPadding = 16.dp
+                        bodyRes = null,
                     )
+                    // Tre righe invece di una frase sola sopra mezza pagina
+                    // vuota: cosa succede in pausa, e che si può sempre uscire.
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 8.dp)) {
+                        IntroRow(
+                            icon = { Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                            title = R.string.onb1_row1_title,
+                            body = R.string.onb1_row1_body,
+                        )
+                        IntroRow(
+                            icon = { Icon(Icons.Default.Notifications, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                            title = R.string.onb1_row2_title,
+                            body = R.string.onb1_row2_body,
+                        )
+                        IntroRow(
+                            icon = { Icon(painterResource(R.drawable.ic_hourglass), contentDescription = null, modifier = Modifier.size(20.dp)) },
+                            title = R.string.onb1_row3_title,
+                            body = R.string.onb1_row3_body,
+                        )
+                    }
                 }
-                STEP_PASSWORD -> {
+                Step.KEY -> {
                     StepBody(
-                        // L'otter anche qui, non più le zampe del patto:
-                        // quelle sono scese nella nota sotto, e la mascotte
-                        // dà ai tre passi la stessa faccia invece di tre
-                        // illustrazioni diverse.
-                        illustration = { OtterZenMark(markSize = 120.dp) },
-                        titleRes = R.string.onb4_title,
-                        bodyRes = R.string.onb4_body,
-                        bodyBottomPadding = 16.dp
+                        // L'otter anche qui: la mascotte dà ai tre passi la
+                        // stessa faccia invece di tre illustrazioni diverse.
+                        illustration = { OtterZenMark(markSize = 96.dp) },
+                        titleRes = R.string.onb_key_title,
+                        bodyRes = null,
                     )
-                    // Due righe piccole invece della card con icona: il patto
-                    // e l'uscita lenta (accesa di default, specs/slow-exit/ —
-                    // chi tiene la password deve saperlo qui). Testi
-                    // accorciati nella review dell'onboarding ("troppe frasi").
-                    OnboardingNote(R.string.onb4_note)
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 16.dp)) {
+                        ChoiceCard(
+                            title = stringResource(R.string.onb_key_partner),
+                            body = stringResource(R.string.onb_key_partner_body),
+                            selected = keyHolder == KeyHolder.PARTNER,
+                            onClick = { keyHolder = KeyHolder.PARTNER; passwordError = null },
+                        )
+                        ChoiceCard(
+                            title = stringResource(R.string.onb_key_solo),
+                            body = pluralStringResource(R.plurals.onb_key_solo_body, slowExitMinutes, slowExitMinutes),
+                            selected = keyHolder == KeyHolder.SOLO,
+                            onClick = { keyHolder = KeyHolder.SOLO; passwordError = null },
+                        )
+                    }
+                    // Sempre visibile: chi non ha una persona di fiducia deve
+                    // sapere subito che l'app funziona lo stesso.
+                    OnboardingNote(R.string.onb_solo_note)
+                }
+                Step.PASSWORD -> {
+                    StepBody(
+                        illustration = { OtterZenMark(markSize = 96.dp) },
+                        titleRes = R.string.onb_password_title,
+                        bodyRes = R.string.onb4_body,
+                        bodyBottomPadding = 8.dp,
+                    )
+                    // L'uscita lenta (accesa di default, specs/slow-exit/):
+                    // chi tiene la password deve saperlo qui.
                     OnboardingNote(R.string.onboarding_slow_exit_note, bottom = 16.dp)
 
                     CalmTextField(
@@ -216,7 +285,7 @@ fun OnboardingScreen(
                         )
                     }
                 }
-                else -> {
+                Step.DONE -> {
                     StepBody(
                         illustration = { OtterZenMark(markSize = 120.dp) },
                         titleRes = R.string.onb5_title,
@@ -254,10 +323,10 @@ fun OnboardingScreen(
             val passwordTooShortText = stringResource(R.string.password_too_short)
             val passwordsDontMatchText = stringResource(R.string.passwords_dont_match)
 
-            if (currentStep > 0) {
+            if (currentIndex > 0) {
                 OutlinedButton(
                     contentPadding = CtaPadding,
-                    onClick = { currentStep -= 1 },
+                    onClick = { currentIndex -= 1 },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -271,7 +340,9 @@ fun OnboardingScreen(
                 onClick = {
                     // Step password: validazione obbligatoria solo all'uscita
                     // dallo step, non a ogni carattere digitato.
-                    if (currentStep == STEP_PASSWORD) {
+                    if (currentStep == Step.KEY && keyHolder == KeyHolder.SOLO) {
+                        passwordManager.chooseSolo()
+                    } else if (currentStep == Step.PASSWORD) {
                         val error = when {
                             password.length < 4 -> passwordTooShortText
                             password != passwordConfirm -> passwordsDontMatchText
@@ -285,19 +356,21 @@ fun OnboardingScreen(
                         passwordError = null
                     }
 
-                    if (currentStep < STEP_COUNT - 1) {
-                        currentStep += 1
+                    if (currentIndex < steps.lastIndex) {
+                        currentIndex += 1
                     } else {
                         onFinished()
                     }
                 },
+                // Sul passo della chiave, "Avanti" solo dopo una scelta.
+                enabled = currentStep != Step.KEY || keyHolder != null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
             ) {
                 Text(
                     stringResource(
-                        if (currentStep == STEP_COUNT - 1) R.string.onb_finish else R.string.onb_next
+                        if (currentStep == Step.DONE) R.string.onb_finish else R.string.onb_next
                     )
                 )
             }
@@ -330,14 +403,18 @@ private fun StepIndicator(
                 // @color/pause_on_background_secondary usati dai drawable XML
                 // originali — così l'indicatore segue il tema (Sage/Lavender/
                 // Terracotta) scelto dall'utente invece di restare sempre verde.
-                val color = if (index == activeIndex) {
+                // Gli inattivi tenui: pieni in onSurface erano neri e quasi
+                // indistinguibili dall'attivo (verde scuro). L'attivo è anche
+                // più largo, così non dipende solo dal colore.
+                val active = index == activeIndex
+                val color = if (active) {
                     MaterialTheme.colorScheme.primary
                 } else {
-                    MaterialTheme.colorScheme.onSurface
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
                 }
                 Column(
                     modifier = Modifier
-                        .size(8.dp)
+                        .size(width = if (active) 20.dp else 8.dp, height = 8.dp)
                         .clip(CircleShape)
                         .background(color)
                 ) {}
@@ -361,7 +438,7 @@ private fun OnboardingNote(textRes: Int, bottom: Dp = 6.dp) {
 @Composable
 private fun StepBody(
     titleRes: Int,
-    bodyRes: Int,
+    bodyRes: Int?,
     illustration: @Composable () -> Unit,
     bodyBottomPadding: Dp = 0.dp,
 ) {
@@ -370,12 +447,13 @@ private fun StepBody(
     Text(
         text = stringResource(titleRes),
         fontSize = 26.sp,
+        lineHeight = 32.sp,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(bottom = 16.dp)
     )
-    Text(
+    if (bodyRes != null) Text(
         text = boldAnnotatedString(stringResource(bodyRes)),
         color = MaterialTheme.colorScheme.onBackground,
         textAlign = TextAlign.Center,
@@ -384,6 +462,69 @@ private fun StepBody(
             .fillMaxWidth()
             .padding(bottom = bodyBottomPadding)
     )
+}
+
+/** Una riga del primo passo: icona in un cerchio, titolo e una riga di spiegazione. */
+@Composable
+private fun IntroRow(icon: @Composable () -> Unit, title: Int, body: Int) {
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { icon() }
+        }
+        Column(modifier = Modifier.padding(start = 14.dp).weight(1f)) {
+            Text(
+                text = stringResource(title),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = stringResource(body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.muted(0.75f),
+            )
+        }
+    }
+}
+
+/**
+ * Una delle due scelte del passo della chiave: una card selezionabile, con
+ * il bordo pieno quando è scelta. Per TalkBack è un radio button.
+ */
+@Composable
+private fun ChoiceCard(title: String, body: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) colors.primary.copy(alpha = 0.10f) else colors.onSurface.copy(alpha = 0.04f))
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) colors.primary else colors.onSurface.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(16.dp),
+            )
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) colors.primary else colors.onBackground,
+        )
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.muted(0.75f),
+        )
+    }
 }
 
 /**

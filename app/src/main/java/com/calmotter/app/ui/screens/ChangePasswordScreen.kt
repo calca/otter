@@ -11,7 +11,12 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.calmotter.app.SlowExitManager
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,7 +52,11 @@ fun ChangePasswordScreen(
 ) {
     val context = LocalContext.current
 
+    // Senza password (onboarding "Da solo") la pagina la aggiunge: niente
+    // campo "password attuale" da verificare.
+    val hasPassword = remember { passwordManager.isPasswordSet() }
     var current by remember { mutableStateOf("") }
+    var showRemoveConfirm by rememberSaveable { mutableStateOf(false) }
     var new1 by remember { mutableStateOf("") }
     var new2 by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
@@ -103,12 +112,12 @@ fun ChangePasswordScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = stringResource(R.string.change_password_info),
+                text = stringResource(if (hasPassword) R.string.change_password_info else R.string.add_password_info),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
 
-            PasswordOutlinedTextField(
+            if (hasPassword) PasswordOutlinedTextField(
                 value = current,
                 onValueChange = { current = it },
                 label = stringResource(R.string.hint_current_password),
@@ -149,6 +158,66 @@ fun ChangePasswordScreen(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
             }
+
+            // Tornare a "Solo io" (specs/onboarding-and-password/): un'azione
+            // distruttiva, quindi un bottone di testo sotto i campi e non il
+            // posto del bottone principale. Serve la password attuale, come
+            // per cambiarla, e una conferma.
+            if (hasPassword) {
+                val needsCurrentText = stringResource(R.string.remove_password_needs_current)
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        if (current.isEmpty()) errorMessage = needsCurrentText else showRemoveConfirm = true
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.remove_password))
+                }
+            }
+        }
+
+        if (showRemoveConfirm) {
+            val wrongCurrentText = stringResource(R.string.wrong_current_password)
+            val removedText = stringResource(R.string.password_removed)
+            val minutes = remember { SlowExitManager.getInstance(context).waitMinutes() }
+            AlertDialog(
+                onDismissRequest = { showRemoveConfirm = false },
+                title = { Text(stringResource(R.string.remove_password_title)) },
+                text = { Text(pluralStringResource(R.plurals.remove_password_body, minutes, minutes)) },
+                confirmButton = {
+                    TextButton(
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        onClick = {
+                            showRemoveConfirm = false
+                            if (passwordManager.isLockedOut()) {
+                                isLockedOut = true
+                                return@TextButton
+                            }
+                            scope.launch {
+                                isChanging = true
+                                val valid = withContext(Dispatchers.Default) { passwordManager.verify(current) }
+                                isChanging = false
+                                if (valid) {
+                                    passwordManager.chooseSolo()
+                                    withContext(Dispatchers.Main) {
+                                        Toast.makeText(context, removedText, Toast.LENGTH_SHORT).show()
+                                        onDone()
+                                    }
+                                } else {
+                                    current = ""
+                                    errorMessage = wrongCurrentText
+                                    if (passwordManager.isLockedOut()) isLockedOut = true
+                                }
+                            }
+                        },
+                    ) { Text(stringResource(R.string.remove_password_confirm)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showRemoveConfirm = false }) { Text(stringResource(android.R.string.cancel)) }
+                },
+            )
         }
 
         val wrongCurrentPasswordText = stringResource(R.string.wrong_current_password)
@@ -172,7 +241,7 @@ fun ChangePasswordScreen(
                     // (verify + l'eventuale setPassword) girano fuori dal
                     // thread principale — vedi il commento su isChanging
                     // qui sopra.
-                    val currentValid = withContext(Dispatchers.Default) {
+                    val currentValid = !hasPassword || withContext(Dispatchers.Default) {
                         passwordManager.verify(current)
                     }
 
@@ -213,7 +282,7 @@ fun ChangePasswordScreen(
             if (isChanging) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp))
             } else {
-                Text(stringResource(R.string.change_password_confirm))
+                Text(stringResource(if (hasPassword) R.string.change_password_confirm else R.string.add_password))
             }
         }
     }

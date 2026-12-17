@@ -11,12 +11,14 @@ class ChangePasswordActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val passwordManager = PasswordManager.getInstance(applicationContext)
+
         supportActionBar?.apply {
-            title = getString(R.string.change_password_title)
+            title = getString(
+                if (passwordManager.isPasswordSet()) R.string.change_password_title else R.string.add_password,
+            )
             setDisplayHomeAsUpEnabled(true)
         }
-
-        val passwordManager = PasswordManager.getInstance(applicationContext)
 
         setContent {
             CalmOtterTheme(appTheme = ThemeManager.getTheme(this)) {

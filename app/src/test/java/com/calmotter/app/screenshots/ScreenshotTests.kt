@@ -22,6 +22,9 @@ import androidx.compose.ui.test.isDialog
 import com.calmotter.app.ui.screens.EmergencyExitDialog
 import com.calmotter.app.ui.screens.PasswordVerifyCard
 import androidx.test.core.app.ApplicationProvider
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
+import com.calmotter.app.ui.screens.OnboardingScreen
 import com.calmotter.app.AllowedAppsManager
 import com.calmotter.app.AllowedAppsMode
 import com.calmotter.app.AppTheme
@@ -119,6 +122,9 @@ class PaletteScreenshotTest(private val theme: AppTheme, private val night: Bool
     @Before
     fun setUp() {
         installFakeAndroidKeyStore()
+        // Con una password, come quasi sempre: senza (onboarding "Solo io")
+        // sblocco e Impostazioni cambiano aspetto.
+        PasswordManager.getInstance(ApplicationProvider.getApplicationContext()).setPassword("1234")
         if (night) RuntimeEnvironment.setQualifiers("+night")
         CalmCountdown.random = Random(1)
         // Fermo: le animazioni infinite (stagno, otter che galleggia) non
@@ -188,6 +194,9 @@ class ScreenScreenshotTest(private val night: Boolean) {
     @Before
     fun setUp() {
         installFakeAndroidKeyStore()
+        // Con una password, come quasi sempre: senza (onboarding "Solo io")
+        // sblocco e Impostazioni cambiano aspetto.
+        PasswordManager.getInstance(ApplicationProvider.getApplicationContext()).setPassword("1234")
         if (night) RuntimeEnvironment.setQualifiers("+night")
         // La frase del tempo rimasto è a caso: fissata, come sopra.
         CalmCountdown.random = Random(1)
@@ -233,6 +242,40 @@ class ScreenScreenshotTest(private val night: Boolean) {
                 onEmergency = {},
             )
         }
+    }
+
+    /** Lo stesso dialogo senza password (onboarding "Solo io"): solo le strade per uscire. */
+    @Test
+    fun unlockDialogSolo() {
+        PasswordManager.getInstance(context).chooseSolo()
+        capture("unlock-dialog-solo") {
+            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                PasswordVerifyCard(
+                    passwordManager = PasswordManager.getInstance(context),
+                    title = "Leave early",
+                    confirmLabel = "Unlock",
+                    onDismiss = {},
+                    onVerified = {},
+                    message = null,
+                    onSlowExit = {},
+                    slowExitMinutes = 10,
+                    onEmergency = {},
+                )
+            }
+        }
+    }
+
+    /** L'onboarding: il primo passo e quello della chiave ("Chi tiene la chiave?"). */
+    @Test
+    fun onboarding() {
+        val passwords = PasswordManager.getInstance(context)
+        compose.setContent { CalmOtterTheme(appTheme = AppTheme.SAGE) { WindowBackground { OnboardingScreen(passwords, onFinished = {}) } } }
+        compose.mainClock.advanceTimeBy(1_000)
+        Screenshots.assertMatches(compose.onRoot(), "onboarding-intro-sage-$mode")
+        compose.onNodeWithText(context.getString(R.string.onb_next)).performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        // Le due scelte ancora da fare; la scelta stessa è in SoloModeTest.
+        Screenshots.assertMatches(compose.onRoot(), "onboarding-key-sage-$mode")
     }
 
     /** La conferma dell'uscita d'emergenza (una finestra di dialogo: niente campi animati). */

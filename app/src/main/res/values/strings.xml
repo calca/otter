@@ -34,7 +34,7 @@
     <string name="settings_version">Calm Otter %1$s (build %2$d)</string>
 
     <string name="hint_partner_name">Il tuo nome (opzionale)</string>
-    <string name="hint_new_password">Nuova password</string>
+    <string name="hint_new_password">Nuova password (almeno 4 caratteri)</string>
     <string name="hint_confirm_password">Conferma password</string>
     <string name="show_password">Mostra password</string>
     <string name="hide_password">Nascondi password</string>
@@ -228,10 +228,7 @@
 
     <!-- Onboarding -->
     <string name="onb1_title">Una pausa vera dal telefono</string>
-    <string name="onb1_body">Scegli quanto dura: si ferma tutto, tranne &lt;b&gt;il telefono e poche app che scegli tu&lt;/b&gt;.</string>
-    <string name="onb4_title">Scegli la password insieme</string>
     <string name="onb4_body">Passa il telefono a una persona di fiducia: &lt;b&gt;solo lei potrà chiudere una pausa prima del tempo&lt;/b&gt;.</string>
-    <string name="onb4_note">Non serve che tu la conosca: è questo il patto.</string>
     <string name="onb5_title">Tutto pronto</string>
     <string name="onb5_body">Quando ti serve una pausa, apri l\'app e &lt;b&gt;tocca l\'otter&lt;/b&gt;.</string>
     <string name="onb5_note">Il resto può aspettare.</string>
@@ -619,4 +616,37 @@
     <string name="review_invite_body">Sono le tue prime pause con Calm Otter. Se ti sono servite, una recensione su Google Play aiuta altre persone a trovarlo. Te lo chiediamo una volta sola.</string>
     <string name="review_invite_yes">Lascia una recensione</string>
     <string name="review_invite_later">Non ora</string>
+    <string name="onb1_row1_title">Le app si fermano</string>
+    <string name="onb1_row1_body">Tutte, tranne il telefono e quelle che scegli tu.</string>
+    <string name="onb1_row2_title">Le notifiche tacciono</string>
+    <string name="onb1_row2_body">Non disturbare si attiva da solo. Chiamate e sveglie passano sempre.</string>
+    <string name="onb1_row3_title">Un patto, non una gabbia</string>
+    <string name="onb1_row3_body">Per uscire prima serve una password, o un po\' di pazienza. In emergenza, sempre subito.</string>
+    <string name="onb_key_title">Chi tiene la chiave?</string>
+    <string name="onb_key_partner">Una persona di fiducia</string>
+    <string name="onb_key_partner_body">La password la sa solo lei. Per uscire prima, chiedi a lei.</string>
+    <string name="onb_key_solo">Solo io</string>
+    <string name="onb_solo_note">Nessuno a cui chiedere? Va benissimo: Calm Otter funziona anche da solo, e la password potrai aggiungerla quando vuoi.</string>
+    <string name="unlock_solo_body">Non c\'è una password: per chiudere la pausa prima puoi aspettare, o in emergenza chiuderla subito.</string>
+    <string name="exit_early">Esci prima</string>
+    <string name="add_password">Aggiungi una password</string>
+    <string name="add_password_info">Scegli una password, o falla scegliere a una persona di fiducia: da ora servirà per chiudere una pausa prima del tempo e per cambiare le impostazioni protette.</string>
+    <string name="settings_password_none">Nessuna</string>
+    <string name="slow_exit_row_subtitle_solo">Il tempo di pensarci. Resta in Cronologia.</string>
+    <string name="onb_password_title">Passa il telefono</string>
+    <plurals name="onb_key_solo_body">
+        <item quantity="one">Nessuna password. Per uscire prima, aspetti %1$d minuto.</item>
+        <item quantity="other">Nessuna password. Per uscire prima, aspetti %1$d minuti.</item>
+    </plurals>
+    <string name="remove_password">Rimuovi password</string>
+    <string name="remove_password_title">Rimuovere la password?</string>
+    <string name="remove_password_confirm">Rimuovi</string>
+    <string name="password_removed">Password rimossa</string>
+    <string name="remove_password_needs_current">Scrivi prima la password attuale.</string>
+    <plurals name="remove_password_body">
+        <item quantity="one">Senza password, una pausa si chiude prima solo aspettando %1$d minuto, o subito in emergenza. Potrai aggiungerne una quando vuoi.</item>
+        <item quantity="other">Senza password, una pausa si chiude prima solo aspettando %1$d minuti, o subito in emergenza. Potrai aggiungerne una quando vuoi.</item>
+    </plurals>
+    <string name="settings_slow_exit_label_solo">Attesa per uscire prima</string>
+    <string name="settings_slow_exit_dialog_body_solo">Senza password, una pausa si chiude prima del tempo dopo questa attesa (in emergenza, subito). Più è lunga, più la pausa tiene.</string>
 </resources>

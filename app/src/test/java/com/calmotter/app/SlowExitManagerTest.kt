@@ -30,7 +30,7 @@ class SlowExitManagerTest {
 
     @Test
     fun thePasswordHolderCanSwitchItOffOrChangeTheWait() {
-        val manager = SlowExitManager.getInstance(context)
+        val manager = SlowExitManager(context, hasPassword = { true })
         manager.update(enabled = true, waitMinutes = 15)
         assertEquals(15, manager.waitMinutes())
         manager.update(enabled = false)

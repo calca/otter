@@ -96,6 +96,44 @@ to get to the fields.
    trusted person picks and keeps the password, you don't need to know it),
    less vertical space.
 
+## Solo, without a password (1.10)
+
+Most people who install from Play are on their own: the password step said
+"Hand the phone to someone you trust", and there was no other way through.
+Step 2 now asks "Who holds the key?" with two cards and nothing selected,
+and a note always under them saying the app works just as well alone; Next
+stays disabled until one is chosen.
+
+1. WHEN "Someone you trust" is chosen and Next is tapped THEN a separate
+   step, "Hand over the phone", SHALL show the pact, the slow-exit note, the
+   optional name and the two password fields, validated as in User Story 1.
+   The wizard then has four steps (dots included); with "Just me" it keeps
+   three.
+2. WHEN "Just me" is chosen and Next is tapped THEN the system SHALL store
+   that choice (`PasswordManager.chooseSolo`), with no password, and remove
+   a password set earlier in the same wizard.
+3. WHILE there is no password THEN:
+   - the app SHALL count as set up (`isSetUp`) and not return to onboarding;
+   - the slow exit SHALL always be on and its "Off" choice SHALL be hidden in
+     Settings (`SlowExitManager.isEnabled` / `canBeTurnedOff`); its row there
+     SHALL read "Wait to leave early" instead of "Leave without password",
+     with a dialog text that doesn't mention a password holder;
+   - the block screen's button SHALL read "Leave early" and its dialog SHALL
+     show only the slow exit, the emergency exit and "Stay in the pause";
+   - password-protected pages (Settings choices, scheduled pauses, after long
+     use) SHALL open without asking;
+   - the Settings row SHALL read "Add a password", opening the password page
+     without the "current password" field.
+4. WHEN a password is set THEN the password page SHALL offer "Remove
+   password" (a quiet text button, not the main CTA): it needs the current
+   password, asks for confirmation (saying the pause will then end early only
+   by waiting or in an emergency), and on success goes back to "Just me".
+   A wrong password counts as a failed attempt, as when changing it.
+5. The first step SHALL show three rows with an icon (apps stop,
+   notifications go quiet, a pact not a cage) instead of one sentence.
+6. The step dots SHALL tell the active step by width as well as colour, and
+   the new-password field SHALL state the 4-character minimum.
+
 ## User Story 2: Password storage and verification
 
 As the accountability partner, I want my password never stored in a way

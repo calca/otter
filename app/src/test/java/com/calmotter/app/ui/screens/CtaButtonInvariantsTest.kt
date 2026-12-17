@@ -70,6 +70,9 @@ class CtaButtonInvariantsTest {
     @Before
     fun setUp() {
         installFakeAndroidKeyStore()
+        // Con una password: senza, la pagina è "Aggiungi una password".
+        com.calmotter.app.PasswordManager.getInstance(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+            .setPassword("1234")
     }
 
     @Test
