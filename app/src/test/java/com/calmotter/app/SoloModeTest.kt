@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -112,5 +113,35 @@ class SoloModeTest {
         compose.onNodeWithText(next).performClick()
         assertTrue(passwords.isPasswordSet())
         compose.onNodeWithText(context.getString(R.string.onb_finish)).assertExists()
+    }
+
+    @Test
+    fun removingThePasswordGoesBackToJustMe() {
+        passwords.setPassword("1234")
+        compose.setContent {
+            CalmOtterTheme(appTheme = AppTheme.SAGE) {
+                com.calmotter.app.ui.screens.ChangePasswordScreen(passwords, onDone = {})
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.hint_current_password)).performTextInput("1234")
+        compose.onNodeWithText(context.getString(R.string.remove_password)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.remove_password_confirm)).performClick()
+        compose.waitUntil(5_000) { !passwords.isPasswordSet() }
+        assertTrue(passwords.isSetUp())
+    }
+
+    @Test
+    fun removingNeedsTheRightPassword() {
+        passwords.setPassword("1234")
+        compose.setContent {
+            CalmOtterTheme(appTheme = AppTheme.SAGE) {
+                com.calmotter.app.ui.screens.ChangePasswordScreen(passwords, onDone = {})
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.hint_current_password)).performTextInput("9999")
+        compose.onNodeWithText(context.getString(R.string.remove_password)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.remove_password_confirm)).performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(context.getString(R.string.wrong_current_password)).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(passwords.isPasswordSet())
     }
 }

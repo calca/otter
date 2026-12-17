@@ -638,4 +638,13 @@
         <item quantity="one">Niente password: per uscire prima aspetti %1$d minuto.</item>
         <item quantity="other">Niente password: per uscire prima aspetti %1$d minuti.</item>
     </plurals>
+    <string name="remove_password">Rimuovi password</string>
+    <string name="remove_password_title">Rimuovere la password?</string>
+    <string name="remove_password_confirm">Rimuovi</string>
+    <string name="password_removed">Password rimossa</string>
+    <string name="remove_password_needs_current">Scrivi prima la password attuale.</string>
+    <plurals name="remove_password_body">
+        <item quantity="one">Senza password, una pausa si chiude prima solo aspettando %1$d minuto, o subito in emergenza. Potrai aggiungerne una quando vuoi.</item>
+        <item quantity="other">Senza password, una pausa si chiude prima solo aspettando %1$d minuti, o subito in emergenza. Potrai aggiungerne una quando vuoi.</item>
+    </plurals>
 </resources>

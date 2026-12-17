@@ -698,6 +698,11 @@ readable in the clear (`PasswordManagerTest.nothingIsStoredInTheClear`).
   `slow_exit_row_subtitle_solo`), then "Stay in the pause".
 - `ChangePasswordScreen`/`Activity`: no "current password" field and the
   title/button "Add a password" when none is set.
+  With a password, "Remove password" (error-coloured `TextButton` under the
+  fields) needs the current password, confirms in an `AlertDialog`
+  (`remove_password_body`, plural on the slow-exit wait), runs `verify()` off
+  the main thread and then `chooseSolo()`; the toast and `onDone` go back to
+  `Dispatchers.Main`.
 - `OnboardingScreen`: `KeyHolder` (PARTNER / SOLO, `rememberSaveable`,
   null at first), two `ChoiceCard`s (`selectable`, `Role.RadioButton`);
   steps are `Step` values from `steps(keyHolder)`: INTRO, KEY, PASSWORD

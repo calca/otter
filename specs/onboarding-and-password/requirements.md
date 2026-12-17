@@ -121,9 +121,14 @@ selected; Next stays disabled until one is chosen.
      use) SHALL open without asking;
    - the Settings row SHALL read "Add a password", opening the password page
      without the "current password" field.
-4. The first step SHALL show three rows with an icon (apps stop,
+4. WHEN a password is set THEN the password page SHALL offer "Remove
+   password" (a quiet text button, not the main CTA): it needs the current
+   password, asks for confirmation (saying the pause will then end early only
+   by waiting or in an emergency), and on success goes back to "Just me".
+   A wrong password counts as a failed attempt, as when changing it.
+5. The first step SHALL show three rows with an icon (apps stop,
    notifications go quiet, a pact not a cage) instead of one sentence.
-5. The step dots SHALL tell the active step by width as well as colour, and
+6. The step dots SHALL tell the active step by width as well as colour, and
    the new-password field SHALL state the 4-character minimum.
 
 ## User Story 2: Password storage and verification

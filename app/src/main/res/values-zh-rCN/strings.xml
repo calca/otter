@@ -590,4 +590,12 @@
     <plurals name="onb_key_solo_body">
         <item quantity="other">无需密码：想提前结束，等待 %1$d 分钟即可。</item>
     </plurals>
+    <string name="remove_password">移除密码</string>
+    <string name="remove_password_title">要移除密码吗？</string>
+    <string name="remove_password_confirm">移除</string>
+    <string name="password_removed">密码已移除</string>
+    <string name="remove_password_needs_current">请先输入当前密码。</string>
+    <plurals name="remove_password_body">
+        <item quantity="other">没有密码时，只能等待 %1$d 分钟或在紧急情况下立即提前结束暂停。之后随时可以再添加密码。</item>
+    </plurals>
 </resources>
