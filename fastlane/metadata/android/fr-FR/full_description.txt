@@ -10,7 +10,7 @@ COMMENT ÇA MARCHE
 • Si vous voulez, un son que l'appli crée elle-même : pluie, vagues, bruit brun ou bourdon
 
 UN PACTE, PAS UNE CAGE
-Seule la personne qui connaît le mot de passe peut arrêter une pause plus tôt : vous, ou une personne de confiance qui le choisit pour vous. Si elle est injoignable, il existe une sortie lente : attendez dix minutes et la pause s'arrête. Et en cas d'urgence, vous l'arrêtez tout de suite, toujours.
+Utilisez-la seul, sans mot de passe : pour arrêter une pause plus tôt, vous attendez dix minutes. Ou faites un pacte avec une personne de confiance : elle choisit le mot de passe, et elle seule peut arrêter la pause plus tôt. Si elle est injoignable, l'attente reste possible. Et en cas d'urgence, vous l'arrêtez tout de suite, toujours.
 
 DES PAUSES QUI DÉMARRENT TOUTES SEULES
 • Programmées : « en semaine à 21 h, pendant une heure »

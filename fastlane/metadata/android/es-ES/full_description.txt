@@ -10,7 +10,7 @@ CÓMO FUNCIONA
 • Si quieres, un sonido que la app crea por sí sola: lluvia, olas, ruido marrón o un dron
 
 UN PACTO, NO UNA JAULA
-Solo quien conoce la contraseña puede terminar la pausa antes de tiempo: tú, o una persona de confianza que la elige por ti. Si no está localizable, hay una salida lenta: esperas diez minutos y la pausa termina. Y en una emergencia la cierras al instante, siempre.
+Puedes usarlo solo, sin contraseña: para terminar una pausa antes de tiempo, esperas diez minutos. O haz un pacto con una persona de confianza: ella elige la contraseña, y solo ella puede terminar la pausa antes. Si no está localizable, queda la espera. Y en una emergencia la cierras al instante, siempre.
 
 PAUSAS QUE EMPIEZAN SOLAS
 • Programadas: «los días laborables a las 21:00, durante una hora»

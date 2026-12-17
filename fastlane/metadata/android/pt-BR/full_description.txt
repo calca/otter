@@ -10,7 +10,7 @@ COMO FUNCIONA
 • Se quiser, um som que o próprio app cria: chuva, ondas, ruído marrom ou um drone
 
 UM PACTO, NÃO UMA GAIOLA
-Só quem sabe a senha pode encerrar a pausa antes da hora: você, ou alguém de confiança que escolhe a senha por você. Se essa pessoa não estiver disponível, existe uma saída lenta: espere dez minutos e a pausa termina. E numa emergência você encerra na hora, sempre.
+Você pode usar sozinho, sem senha: para encerrar uma pausa antes da hora, espere dez minutos. Ou faça um pacto com alguém de confiança: essa pessoa escolhe a senha, e só ela pode encerrar a pausa antes. Se ela não estiver disponível, a espera continua valendo. E numa emergência você encerra na hora, sempre.
 
 PAUSAS QUE COMEÇAM SOZINHAS
 • Agendadas: "nos dias úteis às 21h, por uma hora"

@@ -10,7 +10,7 @@ SO FUNKTIONIERT ES
 • Auf Wunsch ein Klang, den die App selbst erzeugt: Regen, Wellen, braunes Rauschen oder ein Drone
 
 EIN PAKT, KEIN KÄFIG
-Nur wer das Passwort kennt, kann eine Pause vorzeitig beenden: du, oder eine Vertrauensperson, die es für dich festlegt. Ist sie nicht erreichbar, gibt es einen langsamen Ausweg: zehn Minuten warten, dann endet die Pause. Und im Notfall beendest du sie sofort, immer.
+Du kannst die App allein nutzen, ohne Passwort: Um eine Pause vorzeitig zu beenden, wartest du zehn Minuten. Oder du schließt einen Pakt mit einer Vertrauensperson: Sie legt das Passwort fest, und nur sie kann die Pause vorzeitig beenden. Ist sie nicht erreichbar, bleibt das Warten. Und im Notfall beendest du sie sofort, immer.
 
 PAUSEN, DIE VON SELBST STARTEN
 • Geplant: „werktags um 21 Uhr, eine Stunde lang“

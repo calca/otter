@@ -20,17 +20,18 @@ Lengths are checked against Play's limits.
 
 ## Short description
 
-- **IT** (79): Blocca le app e silenzia il telefono. Una pausa vera, protetta da una password.
-- **EN** (71): Block apps and silence your phone. A real break, guarded by a password.
-- **ES** (80): Bloquea apps y silencia el móvil. Una pausa de verdad, protegida por contraseña.
-- **FR** (80): Bloquez les applis, coupez le son : une vraie pause, gardée par un mot de passe.
-- **DE** (74): Apps sperren, Handy stumm: eine echte Pause, durch ein Passwort geschützt.
-- **PT** (78): Bloqueie apps e silencie o celular. Uma pausa de verdade, protegida por senha.
-- **JA** (35): アプリをブロックし、スマホを静かに。パスワードで守られた本当の休憩を。
-- **ZH** (26): 屏蔽应用，让手机安静下来。一段由密码守护的真正休息。
+- **IT** (77): Blocca le app e silenzia il telefono. Una pausa vera, da solo o con qualcuno.
+- **EN** (71): Block apps and silence your phone. A real break, alone or with someone.
+- **ES** (74): Bloquea apps y silencia el móvil. Una pausa de verdad, solo o en compañía.
+- **FR** (68): Bloquez les applis, coupez le son : une vraie pause, seul ou à deux.
+- **DE** (66): Apps sperren, Handy stumm: eine echte Pause, allein oder zu zweit.
+- **PT** (75): Bloqueie apps e silencie o celular. Uma pausa de verdade, sozinho ou junto.
+- **JA** (37): アプリをブロックし、スマホを静かに。ひとりでも、誰かとでも、本当の休憩を。
+- **ZH** (28): 屏蔽应用，让手机安静下来。一个人或和别人一起，真正休息。
 
-Since 1.9 the short description says what the app does and what makes it
-different (the password) instead of "Alone or together": in December 2026
+Since 1.9 the short description says what the app does first; since 1.10
+it ends with "alone or with someone", because a password is now optional
+("Just me"). Before 1.9 it was "Alone or together", and in December 2026
 only 1.8% of the people who saw the app in Play opened the listing, and
 5–8% of visitors installed it.
 
@@ -41,7 +42,7 @@ rejects keyword stuffing). The full description stays honest about the
 limits, and makes no claim the app doesn't keep: the app does show "N days
 in a row", so no "no streaks" promise.
 
-## Full description — Italiano (2321)
+## Full description — Italiano (2364)
 
 ```
 Metti giù il telefono, di proposito.
@@ -56,7 +57,7 @@ COME FUNZIONA
 • Se vuoi, un suono che l'app crea da sola: pioggia, onde, rumore bruno o un drone
 
 UN PATTO, NON UNA GABBIA
-La pausa la chiude prima del tempo solo chi conosce la password: tu, oppure una persona di fiducia che la sceglie per te. Se non è raggiungibile c'è un'uscita lenta: aspetti dieci minuti e la pausa finisce. E in un'emergenza la chiudi subito, sempre.
+Puoi usarlo da solo, senza password: per chiudere una pausa prima del tempo aspetti dieci minuti. Oppure fai un patto con una persona di fiducia: sceglie lei la password, e solo lei può chiudere la pausa prima. Se non è raggiungibile resta l'attesa. E in un'emergenza la chiudi subito, sempre.
 
 PAUSE CHE PARTONO DA SOLE
 • Programmate: "nei giorni feriali alle 21:00, per un'ora"
@@ -79,7 +80,7 @@ ONESTÀ SUI LIMITI
 È un blocco "morbido": usa il servizio di accessibilità e Non disturbare, che si possono disattivare dalle impostazioni di Android. Il servizio di accessibilità serve solo a sapere quale app è in primo piano, per coprirla durante una pausa e, se li attivi, per contare il tempo a schermo acceso e mostrare la bolla. Non legge lo schermo né quello che scrivi.
 ```
 
-## Full description — English (2330)
+## Full description — English (2368)
 
 ```
 Put the phone down, on purpose.
@@ -94,7 +95,7 @@ HOW IT WORKS
 • If you like, a sound the app makes by itself: rain, waves, brown noise or a drone
 
 A PACT, NOT A CAGE
-Only the person who knows the password can end a pause early: you, or someone you trust who sets it for you. If they can't be reached, there's a slow way out: wait ten minutes and the pause ends. And in an emergency you can end it at once, always.
+Use it on your own, with no password: to end a pause early, you wait ten minutes. Or make a pact with someone you trust: they set the password, and only they can end the pause early. If they can't be reached, the wait is still there. And in an emergency you can end it at once, always.
 
 PAUSES THAT START ON THEIR OWN
 • Scheduled: "weekdays at 9pm, for an hour"
@@ -117,7 +118,7 @@ HONEST ABOUT ITS LIMITS
 It's a "soft" block: it relies on the Accessibility service and Do Not Disturb, which can be switched off in Android settings. The Accessibility service is used only to know which app is in the foreground, to cover it during a pause and, if you turn them on, to count screen-on time and show the bubble. It doesn't read the screen or what you type.
 ```
 
-## Full description — Español (2469)
+## Full description — Español (2511)
 
 ```
 Deja el móvil, a propósito.
@@ -132,7 +133,7 @@ CÓMO FUNCIONA
 • Si quieres, un sonido que la app crea por sí sola: lluvia, olas, ruido marrón o un dron
 
 UN PACTO, NO UNA JAULA
-Solo quien conoce la contraseña puede terminar la pausa antes de tiempo: tú, o una persona de confianza que la elige por ti. Si no está localizable, hay una salida lenta: esperas diez minutos y la pausa termina. Y en una emergencia la cierras al instante, siempre.
+Puedes usarlo solo, sin contraseña: para terminar una pausa antes de tiempo, esperas diez minutos. O haz un pacto con una persona de confianza: ella elige la contraseña, y solo ella puede terminar la pausa antes. Si no está localizable, queda la espera. Y en una emergencia la cierras al instante, siempre.
 
 PAUSAS QUE EMPIEZAN SOLAS
 • Programadas: «los días laborables a las 21:00, durante una hora»
@@ -158,7 +159,7 @@ IDIOMA
 La app está en inglés, italiano y chino.
 ```
 
-## Full description — Français (2616)
+## Full description — Français (2655)
 
 ```
 Posez le téléphone, exprès.
@@ -173,7 +174,7 @@ COMMENT ÇA MARCHE
 • Si vous voulez, un son que l'appli crée elle-même : pluie, vagues, bruit brun ou bourdon
 
 UN PACTE, PAS UNE CAGE
-Seule la personne qui connaît le mot de passe peut arrêter une pause plus tôt : vous, ou une personne de confiance qui le choisit pour vous. Si elle est injoignable, il existe une sortie lente : attendez dix minutes et la pause s'arrête. Et en cas d'urgence, vous l'arrêtez tout de suite, toujours.
+Utilisez-la seul, sans mot de passe : pour arrêter une pause plus tôt, vous attendez dix minutes. Ou faites un pacte avec une personne de confiance : elle choisit le mot de passe, et elle seule peut arrêter la pause plus tôt. Si elle est injoignable, l'attente reste possible. Et en cas d'urgence, vous l'arrêtez tout de suite, toujours.
 
 DES PAUSES QUI DÉMARRENT TOUTES SEULES
 • Programmées : « en semaine à 21 h, pendant une heure »
@@ -199,7 +200,7 @@ LANGUE
 L'appli est en anglais, en italien et en chinois.
 ```
 
-## Full description — Deutsch (2689)
+## Full description — Deutsch (2751)
 
 ```
 Leg das Handy weg, mit Absicht.
@@ -214,7 +215,7 @@ SO FUNKTIONIERT ES
 • Auf Wunsch ein Klang, den die App selbst erzeugt: Regen, Wellen, braunes Rauschen oder ein Drone
 
 EIN PAKT, KEIN KÄFIG
-Nur wer das Passwort kennt, kann eine Pause vorzeitig beenden: du, oder eine Vertrauensperson, die es für dich festlegt. Ist sie nicht erreichbar, gibt es einen langsamen Ausweg: zehn Minuten warten, dann endet die Pause. Und im Notfall beendest du sie sofort, immer.
+Du kannst die App allein nutzen, ohne Passwort: Um eine Pause vorzeitig zu beenden, wartest du zehn Minuten. Oder du schließt einen Pakt mit einer Vertrauensperson: Sie legt das Passwort fest, und nur sie kann die Pause vorzeitig beenden. Ist sie nicht erreichbar, bleibt das Warten. Und im Notfall beendest du sie sofort, immer.
 
 PAUSEN, DIE VON SELBST STARTEN
 • Geplant: „werktags um 21 Uhr, eine Stunde lang“
@@ -240,7 +241,7 @@ SPRACHE
 Die App ist auf Englisch, Italienisch und Chinesisch.
 ```
 
-## Full description — Português (Brasil) (2409)
+## Full description — Português (Brasil) (2452)
 
 ```
 Largue o celular, de propósito.
@@ -255,7 +256,7 @@ COMO FUNCIONA
 • Se quiser, um som que o próprio app cria: chuva, ondas, ruído marrom ou um drone
 
 UM PACTO, NÃO UMA GAIOLA
-Só quem sabe a senha pode encerrar a pausa antes da hora: você, ou alguém de confiança que escolhe a senha por você. Se essa pessoa não estiver disponível, existe uma saída lenta: espere dez minutos e a pausa termina. E numa emergência você encerra na hora, sempre.
+Você pode usar sozinho, sem senha: para encerrar uma pausa antes da hora, espere dez minutos. Ou faça um pacto com alguém de confiança: essa pessoa escolhe a senha, e só ela pode encerrar a pausa antes. Se ela não estiver disponível, a espera continua valendo. E numa emergência você encerra na hora, sempre.
 
 PAUSAS QUE COMEÇAM SOZINHAS
 • Agendadas: "nos dias úteis às 21h, por uma hora"
@@ -281,7 +282,7 @@ IDIOMA
 O app está em inglês, italiano e chinês.
 ```
 
-## Full description — 日本語 (1117)
+## Full description — 日本語 (1125)
 
 ```
 スマホを置こう、自分の意思で。
@@ -296,7 +297,7 @@ Calm Otter は、スマホから本当に離れるためのアプリです。カ
 • お好みで、アプリが自分で作る音：雨、波、ブラウンノイズ、ドローン
 
 檻ではなく、約束
-休憩を途中で終えられるのは、パスワードを知っている人だけ。あなた自身か、代わりにパスワードを決めてくれる信頼できる人です。その人に連絡がつかなくても、ゆっくり出る方法があります：10分待てば休憩は終わります。緊急時はいつでもすぐに終了できます。
+ひとりでも使えます。パスワードは不要で、休憩を途中で終えたいときは10分待つだけ。信頼できる人と約束することもできます：その人がパスワードを決め、その人だけが休憩を途中で終えられます。連絡がつかないときは、待てば終わります。緊急時はいつでもすぐに終了できます。
 
 自動で始まる休憩
 • スケジュール：「平日の21時から1時間」
@@ -322,7 +323,7 @@ Calm Otter は、スマホから本当に離れるためのアプリです。カ
 アプリは英語、イタリア語、中国語に対応しています。
 ```
 
-## Full description — 中文 (824)
+## Full description — 中文 (831)
 
 ```
 放下手机，出于你自己的选择。
@@ -337,7 +338,7 @@ Calm Otter 让你真正从手机中抽身。点一下水獭，选好时长，在
 • 如果你愿意，还有应用自己生成的声音：雨声、海浪、棕噪音或低鸣
 
 是约定，不是牢笼
-只有知道密码的人才能提前结束暂停：你自己，或替你设定密码的可信之人。如果联系不上对方，还有一条慢慢出去的路：等十分钟，暂停就会结束。遇到紧急情况，随时可以立即结束。
+一个人也能用，无需密码：想提前结束暂停，等十分钟即可。也可以和信任的人约定：由对方设定密码，只有对方能提前结束暂停。联系不上对方时，等待依然有效。遇到紧急情况，随时可以立即结束。
 
 自动开始的暂停
 • 定时："工作日晚上 9 点，持续一小时"
