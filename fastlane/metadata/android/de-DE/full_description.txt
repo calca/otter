@@ -1,0 +1,36 @@
+Leg das Handy weg, mit Absicht.
+
+Calm Otter ist eine echte Pause vom Handy. Tippe auf den Otter, wähle die Dauer, und so lange halten die Apps an und die Benachrichtigungen schweigen. Zum Abschalten am Abend, um dich aufs Lernen oder Arbeiten zu konzentrieren, oder um wirklich bei den Menschen um dich herum zu sein.
+
+SO FUNKTIONIERT ES
+• Von 10 Minuten bis 4 Stunden, mit einem Tipp
+• Sperre alles außer den Apps, die du brauchst, oder nur die, die dich ablenken
+• Verschiedene Profile für verschiedene Momente: tagsüber Maps, abends gar keine App
+• „Bitte nicht stören“ schaltet sich von selbst ein, Anrufe und Wecker kommen immer durch
+• Auf Wunsch ein Klang, den die App selbst erzeugt: Regen, Wellen, braunes Rauschen oder ein Drone
+
+EIN PAKT, KEIN KÄFIG
+Nur wer das Passwort kennt, kann eine Pause vorzeitig beenden: du, oder eine Vertrauensperson, die es für dich festlegt. Ist sie nicht erreichbar, gibt es einen langsamen Ausweg: zehn Minuten warten, dann endet die Pause. Und im Notfall beendest du sie sofort, immer.
+
+PAUSEN, DIE VON SELBST STARTEN
+• Geplant: „werktags um 21 Uhr, eine Stunde lang“
+• Überraschung: zu einem zufälligen Zeitpunkt in den zwei Stunden nach der gewählten Uhrzeit
+• Nach langer Nutzung: eine kurze Pause, wenn du lange am Handy warst, mit Hinweis fünf Minuten vorher. Gezählt wird nur die Zeit mit eingeschaltetem Bildschirm, nie welche Apps du nutzt, und nachts startet sie nie.
+• Eine optionale Blase über anderen Apps zeigt, wie lange es bis zum Start dauert und dann, wie viel noch übrig ist
+
+ZEIT ZUSAMMEN
+Haltet die Handys aneinander und startet gleichzeitig. Ohne NFC oder mit mehr Leuten gibt es einen QR-Code, einen Code oder eine Bluetooth-Lobby. Die App schlägt sogar etwas vor: einen Spaziergang, eine Runde Karten oder gar nichts, einfach zusammen sein.
+
+KLEINE RITUALE
+• Eine zehnminütige Atempause
+• „Wie war's?“ am Ende, mit einem Wort und einer Notiz, wenn du magst
+• Deine Woche auf einen Blick, mit einem Ziel, wenn du eins willst
+
+PRIVATSPHÄRE, WIRKLICH
+Kein Konto, keine Werbung, keine Analyse. Calm Otter hat nicht einmal die Berechtigung, das Internet zu nutzen: Alles bleibt auf dem Handy. Der Code ist offen, auf GitHub.
+
+EHRLICH ÜBER SEINE GRENZEN
+Es ist eine „sanfte“ Sperre: Sie nutzt den Bedienungshilfen-Dienst und „Bitte nicht stören“, die sich in den Android-Einstellungen abschalten lassen. Der Bedienungshilfen-Dienst dient nur dazu, zu erkennen, welche App im Vordergrund ist, um sie während einer Pause abzudecken und, wenn du sie einschaltest, die Bildschirmzeit zu zählen und die Blase anzuzeigen. Er liest weder den Bildschirm noch, was du tippst.
+
+SPRACHE
+Die App ist auf Englisch, Italienisch und Chinesisch.

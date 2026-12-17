@@ -18,6 +18,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
@@ -140,4 +142,24 @@ fun ClosingMomentScreen(
             )
         }
     }
+}
+
+/**
+ * L'invito a recensire dopo la terza pausa completata (ReviewPrompt): una
+ * domanda sola, senza insistere. "Non ora" non lo fa tornare.
+ */
+@Composable
+fun ReviewInviteDialog(onReview: () -> Unit, onLater: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onLater,
+        icon = { OtterZenMark(markSize = 56.dp) },
+        title = { Text(stringResource(R.string.review_invite_title), textAlign = TextAlign.Center) },
+        text = { Text(stringResource(R.string.review_invite_body)) },
+        confirmButton = {
+            TextButton(onClick = onReview) { Text(stringResource(R.string.review_invite_yes)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onLater) { Text(stringResource(R.string.review_invite_later)) }
+        },
+    )
 }

@@ -14,8 +14,10 @@ I comandi, usati dai workflow in .github/workflows/:
       quelli di <dir>/<lingua>/*.png, in ordine di nome (play-listing.yml,
       a mano). Solo le lingue che la scheda ha.
   listing  --file docs/store/listing.md
-      aggiorna descrizione breve e completa di it-IT ed en-US con i testi
-      di listing.md (play-listing.yml, a mano). Titolo e resto invariati.
+      aggiorna descrizione breve e completa di ogni lingua in
+      LISTING_LANGUAGES con i testi di listing.md (play-listing.yml, a mano);
+      una lingua che la scheda non ha ancora viene creata, col titolo
+      "Calm Otter". Titolo e resto delle lingue esistenti invariati.
   universal-apk  --version-code 151 --out calm-otter.apk
       scarica l'APK universale che Play genera dall'AAB, firmato con la
       chiave di Google (github-release.yml). Non uno firmato da noi: quello
@@ -134,9 +136,20 @@ def promote(args) -> None:
             out.write(f"name={release['name']}\n")
 
 
-# Le cartelle di docs/store/screenshots/ hanno la lingua corta, Play quella
-# con la regione.
-SCREENSHOT_LANGUAGES = {"it": "it-IT", "en": "en-US"}
+# Le lingue della scheda: la sigla di listing.md (e la cartella di
+# docs/store/screenshots/, in minuscolo), la lingua di Play, il titolo della
+# sezione "## Full description — …" di listing.md.
+LISTING_LANGUAGES = [
+    ("IT", "it-IT", "Italiano"),
+    ("EN", "en-US", "English"),
+    ("ES", "es-ES", "Español"),
+    ("FR", "fr-FR", "Français"),
+    ("DE", "de-DE", "Deutsch"),
+    ("PT", "pt-BR", "Português (Brasil)"),
+    ("JA", "ja-JP", "日本語"),
+    ("ZH", "zh-CN", "中文"),
+]
+SCREENSHOT_LANGUAGES = {short.lower(): language for short, language, _ in LISTING_LANGUAGES}
 
 
 def screenshots(args) -> None:
@@ -167,9 +180,9 @@ def read_listing(path: pathlib.Path) -> dict[str, dict[str, str]]:
     la completa dal blocco di codice sotto "## Full description — …"."""
     text = path.read_text()
     out = {}
-    for short, language, title in (("IT", "it-IT", "Italiano"), ("EN", "en-US", "English")):
+    for short, language, title in LISTING_LANGUAGES:
         brief = re.search(rf"^- \*\*{short}\*\* \(\d+\): (.+)$", text, re.M)
-        full = re.search(rf"^## Full description — {title} \(\d+\)\n\n```\n(.*?)\n```", text, re.M | re.S)
+        full = re.search(rf"^## Full description — {re.escape(title)} \(\d+\)\n\n```\n(.*?)\n```", text, re.M | re.S)
         if not brief or not full:
             sys.exit(f"{path}: testi {title} non trovati")
         if len(brief.group(1)) > 80 or len(full.group(1)) > 4000:
@@ -184,11 +197,15 @@ def listing(args) -> None:
     languages = listing_languages(s, edit)
     done = []
     for language, texts in read_listing(pathlib.Path(args.file)).items():
-        if language not in languages:
-            continue
-        # PATCH: cambia solo i campi passati, il titolo resta quello di Play.
-        call(s, "PATCH", f"{API}/edits/{edit}/listings/{language}", json=texts)
-        done.append(language)
+        if language in languages:
+            # PATCH: cambia solo i campi passati, il titolo resta quello di Play.
+            call(s, "PATCH", f"{API}/edits/{edit}/listings/{language}", json=texts)
+            done.append(language)
+        else:
+            # Una lingua nuova: PUT la crea, e vuole anche il titolo.
+            call(s, "PUT", f"{API}/edits/{edit}/listings/{language}",
+                 json={"language": language, "title": "Calm Otter", **texts})
+            done.append(language + " (nuova)")
     if not done:
         sys.exit("Nessuna lingua della scheda in " + args.file)
     call(s, "POST", f"{API}/edits/{edit}:commit")

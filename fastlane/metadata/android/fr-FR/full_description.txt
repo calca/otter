@@ -1,0 +1,36 @@
+Posez le téléphone, exprès.
+
+Calm Otter, c'est une vraie pause loin du téléphone. Touchez la loutre, choisissez la durée, et pendant ce temps les applis s'arrêtent et les notifications se taisent. Pour décrocher le soir, vous concentrer sur vos études ou votre travail, ou être vraiment avec les gens autour de vous.
+
+COMMENT ÇA MARCHE
+• De 10 minutes à 4 heures, d'un seul geste
+• Bloquez tout sauf les applis utiles, ou seulement celles qui vous distraient
+• Des profils pour chaque moment : Maps le jour, aucune appli le soir
+• Ne pas déranger s'active tout seul ; appels et alarmes passent toujours
+• Si vous voulez, un son que l'appli crée elle-même : pluie, vagues, bruit brun ou bourdon
+
+UN PACTE, PAS UNE CAGE
+Seule la personne qui connaît le mot de passe peut arrêter une pause plus tôt : vous, ou une personne de confiance qui le choisit pour vous. Si elle est injoignable, il existe une sortie lente : attendez dix minutes et la pause s'arrête. Et en cas d'urgence, vous l'arrêtez tout de suite, toujours.
+
+DES PAUSES QUI DÉMARRENT TOUTES SEULES
+• Programmées : « en semaine à 21 h, pendant une heure »
+• Surprise : à un moment au hasard dans les deux heures après l'horaire choisi
+• Après un long usage : une courte pause quand vous êtes sur le téléphone depuis longtemps, annoncée cinq minutes avant. Seul le temps écran allumé compte, jamais les applis utilisées, et jamais la nuit.
+• Une bulle facultative au-dessus des autres applis indique le temps avant le début, puis le temps restant
+
+DU TEMPS ENSEMBLE
+Approchez vos téléphones et démarrez en même temps. Sans NFC, ou à plusieurs, il y a un QR code, un code ou un salon Bluetooth. L'appli propose même quoi faire : une balade, une partie de cartes, ou rien du tout, juste être ensemble.
+
+PETITS RITUELS
+• Une pause respiration de dix minutes
+• « Comment ça s'est passé ? » à la fin, avec un mot et une note si vous voulez
+• Votre semaine en un coup d'œil, avec un objectif si vous en voulez un
+
+VRAIMENT PRIVÉ
+Pas de compte, pas de pub, pas d'analytique. Calm Otter n'a même pas l'autorisation d'utiliser internet : tout reste sur le téléphone. Le code est ouvert, sur GitHub.
+
+HONNÊTE SUR SES LIMITES
+C'est un blocage « souple » : il repose sur le service d'accessibilité et Ne pas déranger, qu'on peut désactiver dans les réglages d'Android. Le service d'accessibilité sert uniquement à savoir quelle appli est au premier plan, pour la couvrir pendant une pause et, si vous les activez, pour compter le temps écran allumé et afficher la bulle. Il ne lit ni l'écran ni ce que vous tapez.
+
+LANGUE
+L'appli est en anglais, en italien et en chinois.

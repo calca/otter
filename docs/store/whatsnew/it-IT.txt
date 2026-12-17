@@ -1,1 +1,1 @@
-Un respiro prima, migliorato: la riga sotto la lontra ora dice quante volte hai aperto l'app oggi, e ogni respiro compare in Cronologia tra le pause, con com'è andata (lasciato stare, app aperta, una pausa), senza mai dire quale app.
+Dopo la terza pausa arrivata in fondo, Calm Otter ti chiede, una volta sola, se vuoi lasciare una recensione su Google Play: aiuta altre persone a trovarlo. Niente insistenza, niente dati: un tocco apre la scheda, "Non ora" chiude.

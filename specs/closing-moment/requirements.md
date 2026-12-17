@@ -52,6 +52,22 @@ makes a pause good.
 3. WHEN a session has neither THEN its History row SHALL look exactly as
    today.
 
+## User Story 3: Invite to review (since 1.9)
+
+As the developer, I want people who have used the app for a while to be
+asked, once, for a review on Google Play, because a listing with no ratings
+converts poorly (5–8% of visitors in December 2026).
+
+### Acceptance Criteria
+
+1. WHEN the closing moment of the third pause that ended naturally is
+   answered or skipped AND the app was installed from the Play Store THEN a
+   dialog SHALL ask for a review, with "Leave a review" and "Not now".
+2. The dialog SHALL appear at most once per install, whatever the answer.
+3. The dialog SHALL NOT depend on the mood picked (no review gating).
+4. WHEN the app comes from F-Droid, GitHub or a sideload THEN it SHALL NOT
+   appear.
+
 ## Out of scope
 
 - Statistics on moods ("you're calmer on Sundays"). Possibly later; not

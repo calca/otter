@@ -61,3 +61,15 @@ Otter 🦦 <Play Store link>". Neutral wording (no "I took…", which in Italian
 would be gendered); no streaks or comparisons. Nothing leaves the app
 unless the user picks a target.
 
+## Invite to review
+
+`ReviewPrompt.shouldAsk` checks three things: the flag `review_prompt_shown`
+(prefs `calm_otter_ui`) is unset, at least three `SessionRecord`s have
+`endReason = natural`, and the installer (`getInstallSourceInfo`) is the
+Play Store. `ClosingMomentActivity` calls it after Done or Skip; if true it
+sets the flag and shows `ReviewInviteDialog` instead of finishing. "Leave a
+review" opens the listing with `ReviewPrompt.openPlayStoreListing`, the same
+helper as "Rate Calm Otter" in Info and support (Play Store app, web page as
+fallback). No Play In-App Review API: it would mean a Google Play Services
+dependency, against the no-network rule; a plain `market://` link is the
+user leaving the app by an explicit tap.

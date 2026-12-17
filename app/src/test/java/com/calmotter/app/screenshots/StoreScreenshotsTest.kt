@@ -22,6 +22,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -102,7 +105,8 @@ class StoreScreenshotsTest(private val lang: String) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun params(): List<Array<Any>> = listOf(arrayOf<Any>("it"), arrayOf<Any>("en"))
+        fun params(): List<Array<Any>> =
+            listOf("it", "en", "es", "fr", "de", "pt", "ja", "zh").map { arrayOf<Any>(it) }
 
         /** Il telefono degli screenshot test, rimpicciolito nella cornice. */
         private val PHONE_H = 891.dp
@@ -112,7 +116,34 @@ class StoreScreenshotsTest(private val lang: String) {
     @get:Rule val compose = createComposeRule()
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    private fun t(it: String, en: String) = if (lang == "it") it else en
+    /**
+     * Una didascalia nella lingua della scheda. Le lingue in cui l'app non è
+     * tradotta usano l'inglese finché manca la loro.
+     */
+    private fun t(
+        it: String, en: String, es: String = en, fr: String = en, de: String = en,
+        pt: String = en, ja: String = en, zh: String = en,
+    ) = when (lang) {
+        "it" -> it; "es" -> es; "fr" -> fr; "de" -> de; "pt" -> pt; "ja" -> ja; "zh" -> zh
+        else -> en
+    }
+
+    /**
+     * La lingua dell'app dentro la cornice: l'app è in italiano, inglese e
+     * cinese, quindi le schede in spagnolo, francese, tedesco, portoghese e
+     * giapponese mostrano l'app in inglese, come la vedrà chi la installa
+     * (la scheda lo dice nell'ultimo paragrafo, "Lingua").
+     */
+    private val uiLocale = when (lang) {
+        "it" -> "it"
+        "zh" -> "zh-rCN"
+        else -> "en"
+    }
+
+    /** Un testo che compare dentro l'app, nella lingua di [uiLocale]. */
+    private fun ui(it: String, en: String, zh: String) = when (lang) {
+        "it" -> it; "zh" -> zh; else -> en
+    }
 
     @Before
     fun setUp() {
@@ -137,7 +168,7 @@ class StoreScreenshotsTest(private val lang: String) {
      * sei volte lo stesso verde.
      */
     private fun storeShot(name: String, caption: String, theme: AppTheme, screen: @Composable () -> Unit) {
-        RuntimeEnvironment.setQualifiers("$lang-w360dp-h640dp-xxhdpi")
+        RuntimeEnvironment.setQualifiers("$uiLocale-w360dp-h640dp-xxhdpi")
         compose.setContent {
             CalmOtterTheme(appTheme = theme) {
                 val colors = MaterialTheme.colorScheme
@@ -154,13 +185,20 @@ class StoreScreenshotsTest(private val lang: String) {
                         modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(
+                        // Due righe al massimo: in tedesco, spagnolo e francese
+                        // alcune didascalie a 31sp andavano a capo su tre e
+                        // finivano sotto il telefono; così il carattere scende
+                        // finché stanno.
+                        BasicText(
                             caption,
-                            color = colors.onPrimary,
-                            fontSize = 31.sp,
-                            lineHeight = 36.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                color = colors.onPrimary,
+                                lineHeight = 1.16.em,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                            ),
+                            maxLines = 2,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 31.sp, stepSize = 1.sp),
                             modifier = Modifier.fillMaxWidth().height(134.dp).padding(start = 24.dp, end = 24.dp, top = 36.dp),
                         )
                         // Ancorato in alto e libero di uscire dal fondo: senza
@@ -219,7 +257,7 @@ class StoreScreenshotsTest(private val lang: String) {
         listOf(
             SessionRecord(startTimeMs = daysAgo(0, 9), plannedMinutes = 60, effectiveMinutes = 60, completedNaturally = true,
                 isGroupSession = true, companions = "Marta", activityId = 16, mood = Mood.CALM,
-                note = t("letto al parco", "read in the park"), endReason = EndReason.NATURAL),
+                note = ui("letto al parco", "read in the park", "在公园看书"), endReason = EndReason.NATURAL),
             SessionRecord(startTimeMs = daysAgo(1, 21), plannedMinutes = 45, effectiveMinutes = 45, completedNaturally = true,
                 endReason = EndReason.NATURAL),
             SessionRecord(startTimeMs = daysAgo(2, 18), plannedMinutes = 60, effectiveMinutes = 60, completedNaturally = true,
@@ -232,10 +270,16 @@ class StoreScreenshotsTest(private val lang: String) {
     }
 
     @Test
-    fun s1Home() {
+    fun s2Home() {
         val historyManager = SessionHistoryManager.getInstance(context)
         history.forEach { historyManager.add(it) }
-        storeShot("01-home.png", t("Una pausa vera\ndal telefono", "A real break\nfrom your phone"), AppTheme.SAGE) {
+        storeShot(
+            "02-home.png",
+            t("Tocca l'otter,\nscegli quanto", "Tap the otter,\npick how long", "Toca la nutria,\nelige cuánto",
+                "Touchez la loutre,\nchoisissez la durée", "Tipp auf den Otter,\nwähl die Dauer",
+                "Toque na lontra,\nescolha quanto", "カワウソをタップ、\n時間を選ぶだけ", "点一下水獭，\n选好时长"),
+            AppTheme.SAGE,
+        ) {
             MainScreen(
                 resumeSignal = 0,
                 sessionManager = SessionManager.getInstance(context),
@@ -256,16 +300,24 @@ class StoreScreenshotsTest(private val lang: String) {
     }
 
     @Test
-    fun s2Block() {
+    fun s1Block() {
         // Con la pioggia: sotto la frase compare "Pioggia · accesa".
         AllowedAppsManager.getInstance(context).setGeneralSound(RelaxSound.RAIN)
         SessionManager.getInstance(context).startSession(60)
-        storeShot("02-pause.png", t("Si ferma tutto,\ntranne il telefono", "Everything stops\nbut the phone"), AppTheme.STILL_WATER) {
+        // La prima: dice cosa fa l'app. Nel dicembre 2026 solo l'1,8% di chi
+        // vedeva l'app su Play apriva la scheda (docs/store/listing.md).
+        storeShot(
+            "01-pause.png",
+            t("App bloccate,\nnotifiche zitte", "Apps blocked,\nnotifications quiet", "Apps bloqueadas,\nmóvil en silencio",
+                "Applis bloquées,\ntéléphone muet", "Apps gesperrt,\nHandy stumm", "Apps bloqueados,\ncelular em silêncio",
+                "アプリを止めて、\n通知も静かに", "应用停下，\n通知安静"),
+            AppTheme.STILL_WATER,
+        ) {
             BlockScreen(
                 sessionManager = SessionManager.getInstance(context),
                 passwordManager = PasswordManager.getInstance(context),
-                phraseText = t("“Guarda fuori dalla finestra. Il mondo è ancora lì.”",
-                    "“Look out the window. The world is still there.”"),
+                phraseText = ui("“Guarda fuori dalla finestra. Il mondo è ancora lì.”",
+                    "“Look out the window. The world is still there.”", "“看看窗外，世界还在那里。”"),
                 onExpiredImmediately = {},
                 onExpiredNaturally = {},
                 onUnlocked = {},
@@ -275,7 +327,8 @@ class StoreScreenshotsTest(private val lang: String) {
 
     /** La scelta del suono, come nel dialogo delle Impostazioni, con la pioggia scelta. */
     @Test
-    fun s3Sound() = storeShot("03-sound.png", t("Pioggia, onde\no silenzio", "Rain, waves\nor silence"), AppTheme.DUSK_SAND) {
+    fun s3Sound() = storeShot("03-sound.png", t("Pioggia, onde\no silenzio", "Rain, waves\nor silence", "Lluvia, olas\no silencio", "Pluie, vagues\nou silence",
+        "Regen, Wellen\noder Stille", "Chuva, ondas\nou silêncio", "雨、波、\nそれとも静寂", "雨声、海浪，\n或是安静"), AppTheme.DUSK_SAND) {
         DialogOver {
             Text(stringResource(R.string.relax_sound_label), style = MaterialTheme.typography.headlineSmall)
             Text(
@@ -292,7 +345,9 @@ class StoreScreenshotsTest(private val lang: String) {
      * uno schizzo neutro (blocchi grigi), non un'app vera: conta la bolla.
      */
     @Test
-    fun s6Bubble() = storeShot("06-bubble.png", t("Il tempo che resta,\nsopra le altre app", "Time left,\nover other apps"), AppTheme.STILL_WATER) {
+    fun s6Bubble() = storeShot("06-bubble.png", t("Il tempo che resta,\nsopra le altre app", "Time left,\nover other apps", "El tiempo que queda,\nsobre otras apps",
+        "Le temps restant,\nau-dessus des applis", "Die Restzeit,\nüber anderen Apps", "O tempo que resta,\nsobre outros apps",
+        "残り時間を\n他のアプリの上に", "剩余时间，\n悬浮在应用之上"), AppTheme.STILL_WATER) {
         Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF3F4F6))) {
             Column(modifier = Modifier.fillMaxSize().padding(top = 48.dp, start = 20.dp, end = 20.dp)) {
                 Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFFE2E5EA)))
@@ -318,7 +373,8 @@ class StoreScreenshotsTest(private val lang: String) {
     @Test
     fun s7WayOut() {
         SessionManager.getInstance(context).startSession(60)
-        storeShot("07-way-out.png", t("Un'uscita\nc'è sempre", "There's always\na way out"), AppTheme.SAGE) {
+        storeShot("07-way-out.png", t("Un'uscita\nc'è sempre", "There's always\na way out", "Siempre hay\nuna salida", "Il y a toujours\nune sortie",
+            "Es gibt immer\neinen Ausweg", "Sempre há\numa saída", "出口は\nいつでもある", "总有\n出路"), AppTheme.SAGE) {
             Box(modifier = Modifier.fillMaxSize()) {
                 BlockScreen(
                     sessionManager = SessionManager.getInstance(context),
@@ -389,12 +445,15 @@ class StoreScreenshotsTest(private val lang: String) {
     }
 
     @Test
-    fun s4Together() = storeShot("04-together.png", t("Una pausa insieme,\ncon un tocco", "Pause together,\nwith one tap"), AppTheme.DAWN_CLAY) {
+    fun s4Together() = storeShot("04-together.png", t("Una pausa insieme,\ncon un tocco", "Pause together,\nwith one tap", "Una pausa juntos,\ncon un toque",
+        "Une pause ensemble,\nd'un geste", "Gemeinsam pausieren,\nmit einem Tipp", "Uma pausa juntos,\ncom um toque",
+        "みんなで休憩、\nワンタップで", "一起暂停，\n一碰即可"), AppTheme.DAWN_CLAY) {
         QuickTogetherReaderScreen(durationMinutes = 60, activityId = 16, message = null, onAnotherActivity = {}, onOtherWays = {}, onBack = {})
     }
 
     @Test
-    fun s5Schedules() = storeShot("05-schedules.png", t("Pause che partono\nda sole", "Pauses that start\non their own"), AppTheme.SAGE) {
+    fun s5Schedules() = storeShot("05-schedules.png", t("Pause che partono\nda sole", "Pauses that start\non their own", "Pausas que empiezan\nsolas",
+        "Des pauses qui\ndémarrent seules", "Pausen, die von\nselbst starten", "Pausas que começam\nsozinhas", "自動で始まる\n休憩", "自动开始的\n暂停"), AppTheme.SAGE) {
         ScheduledPausesScreen(
             schedules = listOf(
                 ScheduledPause(id = 1, days = 0b0011111, startMinuteOfDay = 21 * 60, durationMinutes = 60),
@@ -409,7 +468,8 @@ class StoreScreenshotsTest(private val lang: String) {
     }
 
     @Test
-    fun s8History() = storeShot("08-history.png", t("La tua settimana,\na colpo d'occhio", "Your week,\nat a glance"), AppTheme.DAWN_CLAY) {
+    fun s8History() = storeShot("08-history.png", t("La tua settimana,\na colpo d'occhio", "Your week,\nat a glance", "Tu semana,\nde un vistazo",
+        "Votre semaine\nen un coup d'œil", "Deine Woche\nauf einen Blick", "Sua semana\nnum relance", "1週間を\nひと目で", "一周概况，\n一目了然"), AppTheme.DAWN_CLAY) {
         HistoryScreen(sessions = history, goal = null, onEditGoal = {}, now = System.currentTimeMillis())
     }
 
@@ -421,7 +481,7 @@ class StoreScreenshotsTest(private val lang: String) {
      */
     @Test
     fun featureGraphic() {
-        RuntimeEnvironment.setQualifiers("$lang-w1024dp-h500dp-mdpi")
+        RuntimeEnvironment.setQualifiers("$uiLocale-w1024dp-h500dp-mdpi")
         compose.setContent {
             CalmOtterTheme(appTheme = AppTheme.SAGE) { FeatureGraphic() }
         }
@@ -471,7 +531,9 @@ class StoreScreenshotsTest(private val lang: String) {
                 )
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    t("Metti giù\nil telefono,\ndi proposito.", "Put the\nphone down,\non purpose."),
+                    t("Metti giù\nil telefono,\ndi proposito.", "Put the\nphone down,\non purpose.", "Deja\nel móvil,\na propósito.",
+                        "Posez\nle téléphone,\nexprès.", "Leg das\nHandy weg,\nmit Absicht.", "Largue\no celular,\nde propósito.",
+                        "スマホを\n置こう、\n自分の意思で。", "放下手机，\n出于\n你的选择。"),
                     fontSize = 56.sp,
                     lineHeight = 62.sp,
                     fontWeight = FontWeight.Bold,

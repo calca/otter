@@ -15,8 +15,6 @@ private const val GITHUB_REPO_URL = "https://github.com/calca/otter"
 // gli stessi link del piè di pagina e di "Offrimi un caffè" di Caravella.
 private const val DEVELOPER_SITE_URL = "https://duea.page"
 private const val SUPPORT_URL = "https://ko-fi.com/calca"
-private const val STABLE_PACKAGE = "com.calmotter.app"
-private const val PLAY_STORE_PACKAGE = "com.android.vending"
 
 /**
  * Info e supporto, aperta dall'ultima riga delle Impostazioni: l'unico
@@ -38,7 +36,7 @@ class InfoActivity : BaseActivity() {
                 InfoScreen(
                     onOpenSource = { openUrl(GITHUB_REPO_URL) },
                     onFeedback = { openUrl(feedbackUrl()) },
-                    onRate = ::openPlayStoreListing,
+                    onRate = { ReviewPrompt.openPlayStoreListing(this) },
                     onSupport = { openUrl(SUPPORT_URL) },
                     onDeveloperSite = { openUrl(DEVELOPER_SITE_URL) },
                     onLicense = { openUrl("$GITHUB_REPO_URL/blob/main/LICENSE") },
@@ -70,17 +68,5 @@ class InfoActivity : BaseActivity() {
 
     private fun openUrl(url: String) {
         startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    }
-
-    /**
-     * La scheda di Calm Otter nell'app Play Store, dove si lascia il voto;
-     * senza Play Store (o se non risponde), la stessa pagina sul web. Sempre
-     * la versione stable, anche dalla beta, come [Share.PLAY_STORE_URL].
-     */
-    private fun openPlayStoreListing() {
-        val market = Intent(Intent.ACTION_VIEW, "market://details?id=$STABLE_PACKAGE".toUri())
-            .setPackage(PLAY_STORE_PACKAGE)
-        runCatching { startActivity(market) }
-            .onFailure { openUrl(Share.PLAY_STORE_URL) }
     }
 }

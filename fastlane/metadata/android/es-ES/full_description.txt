@@ -1,0 +1,36 @@
+Deja el móvil, a propósito.
+
+Calm Otter es una pausa de verdad del móvil. Tocas la nutria, eliges cuánto tiempo y, durante ese rato, las apps se detienen y las notificaciones callan. Para desconectar por la noche, concentrarte en el estudio o el trabajo, o estar de verdad con quien tienes al lado.
+
+CÓMO FUNCIONA
+• De 10 minutos a 4 horas, con un toque
+• Bloquea todo salvo las apps que necesitas, o solo las que te distraen
+• Perfiles distintos para momentos distintos: Mapas de día, ninguna app por la noche
+• No molestar se activa solo; las llamadas y alarmas siempre pasan
+• Si quieres, un sonido que la app crea por sí sola: lluvia, olas, ruido marrón o un dron
+
+UN PACTO, NO UNA JAULA
+Solo quien conoce la contraseña puede terminar la pausa antes de tiempo: tú, o una persona de confianza que la elige por ti. Si no está localizable, hay una salida lenta: esperas diez minutos y la pausa termina. Y en una emergencia la cierras al instante, siempre.
+
+PAUSAS QUE EMPIEZAN SOLAS
+• Programadas: «los días laborables a las 21:00, durante una hora»
+• Sorpresa: en un momento al azar en las dos horas posteriores a la hora que elijas
+• Tras un uso largo: una pausa breve cuando llevas mucho rato con el móvil, con un aviso cinco minutos antes. Solo cuenta el tiempo con la pantalla encendida, nunca qué apps usas, y de noche no empieza.
+• Una burbuja opcional sobre las demás apps te dice cuánto falta para empezar y, después, cuánto queda
+
+TIEMPO JUNTOS
+Acercad los móviles y empezad a la vez. Sin NFC, o si sois muchos, hay un QR, un código o una sala por Bluetooth. La app incluso propone qué hacer: un paseo, una partida de cartas o nada, solo estar juntos.
+
+PEQUEÑOS RITUALES
+• Una pausa para respirar de diez minutos
+• «¿Qué tal ha ido?» al final, con una palabra y una nota si quieres
+• Tu semana de un vistazo, con un objetivo si lo quieres
+
+PRIVACIDAD, DE VERDAD
+Sin cuenta, sin anuncios, sin análisis. Calm Otter ni siquiera tiene permiso para usar internet: todo se queda en el móvil. El código es abierto, en GitHub.
+
+SINCERA SOBRE SUS LÍMITES
+Es un bloqueo «suave»: usa el servicio de accesibilidad y No molestar, que se pueden desactivar en los ajustes de Android. El servicio de accesibilidad solo sirve para saber qué app está en primer plano, para cubrirla durante una pausa y, si los activas, para contar el tiempo con la pantalla encendida y mostrar la burbuja. No lee la pantalla ni lo que escribes.
+
+IDIOMA
+La app está en inglés, italiano y chino.
