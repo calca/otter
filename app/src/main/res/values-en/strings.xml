@@ -628,6 +628,10 @@
     <string name="add_password">Add a password</string>
     <string name="add_password_info">Choose a password, or let someone you trust choose it: from now on it\'s needed to end a pause early and to change protected settings.</string>
     <string name="settings_password_none">None</string>
-    <string name="onb_key_solo_body" formatted="true">No password: to leave early, you wait %1$d minutes.</string>
     <string name="slow_exit_row_subtitle_solo">Time to think it over. It shows in History.</string>
+    <string name="onb_password_title">Hand over the phone</string>
+    <plurals name="onb_key_solo_body">
+        <item quantity="one">No password: to leave early, you wait %1$d minute.</item>
+        <item quantity="other">No password: to leave early, you wait %1$d minutes.</item>
+    </plurals>
 </resources>

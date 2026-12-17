@@ -585,6 +585,9 @@
     <string name="add_password">添加密码</string>
     <string name="add_password_info">设置一个密码，或让你信任的人来设：从现在起，提前结束暂停和更改受保护的设置都需要它。</string>
     <string name="settings_password_none">未设置</string>
-    <string name="onb_key_solo_body" formatted="true">无需密码：想提前结束，等待 %1$d 分钟即可。</string>
     <string name="slow_exit_row_subtitle_solo">给自己一点时间想想。会记录在历史记录中。</string>
+    <string name="onb_password_title">把手机交给对方</string>
+    <plurals name="onb_key_solo_body">
+        <item quantity="other">无需密码：想提前结束，等待 %1$d 分钟即可。</item>
+    </plurals>
 </resources>

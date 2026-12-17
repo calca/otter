@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.calmotter.app.ui.screens.OnboardingScreen
 import com.calmotter.app.ui.theme.CalmOtterTheme
@@ -92,5 +93,24 @@ class SoloModeTest {
         assertFalse(passwords.isPasswordSet())
         compose.onNodeWithText(context.getString(R.string.onb_finish)).performClick()
         assertTrue(finished)
+    }
+
+    @Test
+    fun withSomeoneYouTrustThePasswordHasItsOwnStep() {
+        compose.setContent {
+            CalmOtterTheme(appTheme = AppTheme.SAGE) { OnboardingScreen(passwords, onFinished = {}) }
+        }
+        val next = context.getString(R.string.onb_next)
+        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithText(context.getString(R.string.onb_key_partner)).performScrollTo().performClick()
+        // I campi non stanno sotto le card: arrivano nel passo dopo.
+        compose.onNodeWithText(context.getString(R.string.hint_new_password)).assertDoesNotExist()
+        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithText(context.getString(R.string.onb_password_title)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.hint_new_password)).performScrollTo().performTextInput("1234")
+        compose.onNodeWithText(context.getString(R.string.hint_confirm_password)).performScrollTo().performTextInput("1234")
+        compose.onNodeWithText(next).performClick()
+        assertTrue(passwords.isPasswordSet())
+        compose.onNodeWithText(context.getString(R.string.onb_finish)).assertExists()
     }
 }

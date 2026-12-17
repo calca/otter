@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -62,8 +63,15 @@ import com.calmotter.app.PasswordManager
 import com.calmotter.app.R
 import com.calmotter.app.ui.mascot.OtterZenMark
 
-private const val STEP_COUNT = 3
-private const val STEP_PASSWORD = 1
+/**
+ * I passi: la password ha una schermata sua solo con la persona di
+ * fiducia (con "Solo io" si salta), così la scelta resta una pagina pulita
+ * di due card e i campi arrivano quando servono.
+ */
+private enum class Step { INTRO, KEY, PASSWORD, DONE }
+
+private fun steps(keyHolder: KeyHolder?): List<Step> =
+    if (keyHolder == KeyHolder.PARTNER) Step.entries else listOf(Step.INTRO, Step.KEY, Step.DONE)
 
 /** Chi può chiudere una pausa prima: la scelta del secondo passo. */
 private enum class KeyHolder { PARTNER, SOLO }
@@ -85,12 +93,14 @@ fun OnboardingScreen(
     passwordManager: PasswordManager,
     onFinished: () -> Unit,
 ) {
-    var currentStep by rememberSaveable { mutableIntStateOf(0) }
+    var currentIndex by rememberSaveable { mutableIntStateOf(0) }
     // Nessuna scelta all'inizio: "Avanti" si accende quando se ne fa una.
     // Prima la persona di fiducia era l'unica strada, e chi installa da solo
     // leggeva "Passa il telefono a una persona di fiducia" e si fermava.
     var keyHolder by rememberSaveable { mutableStateOf<KeyHolder?>(null) }
     val slowExitMinutes = remember { SlowExitManager.DEFAULT_WAIT_MINUTES }
+    val steps = steps(keyHolder)
+    val currentStep = steps[currentIndex.coerceAtMost(steps.lastIndex)]
 
     var passwordError by remember { mutableStateOf<String?>(null) }
     var partnerName by rememberSaveable { mutableStateOf("") }
@@ -136,8 +146,8 @@ fun OnboardingScreen(
     // mano per proseguire — il "si perde il focus" segnalato.
     Column(modifier = Modifier.fillMaxSize().calmBackground().safeDrawingPadding().imePadding()) {
         StepIndicator(
-            stepCount = STEP_COUNT,
-            activeIndex = currentStep,
+            stepCount = steps.size,
+            activeIndex = currentIndex,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 24.dp, bottom = 8.dp)
@@ -152,7 +162,7 @@ fun OnboardingScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             when (currentStep) {
-                0 -> {
+                Step.INTRO -> {
                     StepBody(
                         // Stessa mascotte della Home ("Living Pond", vedi
                         // MainScreen.kt) invece di un'illustrazione dedicata:
@@ -182,7 +192,7 @@ fun OnboardingScreen(
                         )
                     }
                 }
-                STEP_PASSWORD -> {
+                Step.KEY -> {
                     StepBody(
                         // L'otter anche qui: la mascotte dà ai tre passi la
                         // stessa faccia invece di tre illustrazioni diverse.
@@ -199,7 +209,7 @@ fun OnboardingScreen(
                         )
                         ChoiceCard(
                             title = stringResource(R.string.onb_key_solo),
-                            body = stringResource(R.string.onb_key_solo_body, slowExitMinutes),
+                            body = pluralStringResource(R.plurals.onb_key_solo_body, slowExitMinutes, slowExitMinutes),
                             selected = keyHolder == KeyHolder.SOLO,
                             onClick = { keyHolder = KeyHolder.SOLO; passwordError = null },
                         )
@@ -207,70 +217,75 @@ fun OnboardingScreen(
                     if (keyHolder == KeyHolder.SOLO) {
                         OnboardingNote(R.string.onb_solo_note)
                     }
-                    if (keyHolder == KeyHolder.PARTNER) {
-                        // Il patto e l'uscita lenta (accesa di default,
-                        // specs/slow-exit/ — chi tiene la password deve saperlo qui).
-                        OnboardingNote(R.string.onb4_body)
-                        OnboardingNote(R.string.onboarding_slow_exit_note, bottom = 16.dp)
+                }
+                Step.PASSWORD -> {
+                    StepBody(
+                        illustration = { OtterZenMark(markSize = 96.dp) },
+                        titleRes = R.string.onb_password_title,
+                        bodyRes = R.string.onb4_body,
+                        bodyBottomPadding = 8.dp,
+                    )
+                    // L'uscita lenta (accesa di default, specs/slow-exit/):
+                    // chi tiene la password deve saperlo qui.
+                    OnboardingNote(R.string.onboarding_slow_exit_note, bottom = 16.dp)
 
-                        CalmTextField(
-                            value = partnerName,
-                            onValueChange = { partnerName = it },
-                            label = stringResource(R.string.hint_partner_name),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(
-                                onNext = { passwordFocusRequester.requestFocus() }
-                            ),
+                    CalmTextField(
+                        value = partnerName,
+                        onValueChange = { partnerName = it },
+                        label = stringResource(R.string.hint_partner_name),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(
+                            onNext = { passwordFocusRequester.requestFocus() }
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+                    )
+
+                    PasswordOutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = stringResource(R.string.hint_new_password),
+                        imeAction = ImeAction.Next,
+                        keyboardActions = KeyboardActions(
+                            onNext = { confirmFocusRequester.requestFocus() }
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(passwordFocusRequester)
+                            .padding(bottom = 10.dp)
+                    )
+
+                    PasswordOutlinedTextField(
+                        value = passwordConfirm,
+                        onValueChange = { passwordConfirm = it },
+                        label = stringResource(R.string.hint_confirm_password),
+                        // Solo `imeAction = Done` (etichetta del tasto,
+                        // niente `onNext`/campo successivo — è l'ultimo),
+                        // senza un `onDone` custom: un `clearFocus()`
+                        // esplicito qui, con o senza `force = true`,
+                        // rimandava il fuoco al campo nome invece di
+                        // chiudere la tastiera — verificato sull'emulatore.
+                        // Il comportamento di default del tasto Done
+                        // (chiude la tastiera, lascia il fuoco dov'è) basta.
+                        imeAction = ImeAction.Done,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(confirmFocusRequester)
+                    )
+
+                    val error = passwordError
+                    if (error != null) {
+                        Text(
+                            text = error,
+                            color = MaterialTheme.colorScheme.error,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 10.dp)
+                                .padding(top = 8.dp)
                         )
-
-                        PasswordOutlinedTextField(
-                            value = password,
-                            onValueChange = { password = it },
-                            label = stringResource(R.string.hint_new_password),
-                            imeAction = ImeAction.Next,
-                            keyboardActions = KeyboardActions(
-                                onNext = { confirmFocusRequester.requestFocus() }
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(passwordFocusRequester)
-                                .padding(bottom = 10.dp)
-                        )
-
-                        PasswordOutlinedTextField(
-                            value = passwordConfirm,
-                            onValueChange = { passwordConfirm = it },
-                            label = stringResource(R.string.hint_confirm_password),
-                            // Solo `imeAction = Done` (etichetta del tasto,
-                            // niente `onNext`/campo successivo — è l'ultimo),
-                            // senza un `onDone` custom: un `clearFocus()`
-                            // esplicito qui, con o senza `force = true`,
-                            // rimandava il fuoco al campo nome invece di
-                            // chiudere la tastiera — verificato sull'emulatore.
-                            // Il comportamento di default del tasto Done
-                            // (chiude la tastiera, lascia il fuoco dov'è) basta.
-                            imeAction = ImeAction.Done,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(confirmFocusRequester)
-                        )
-
-                        val error = passwordError
-                        if (error != null) {
-                            Text(
-                                text = error,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp)
-                            )
-                        }
                     }
                 }
-                else -> {
+                Step.DONE -> {
                     StepBody(
                         illustration = { OtterZenMark(markSize = 120.dp) },
                         titleRes = R.string.onb5_title,
@@ -308,10 +323,10 @@ fun OnboardingScreen(
             val passwordTooShortText = stringResource(R.string.password_too_short)
             val passwordsDontMatchText = stringResource(R.string.passwords_dont_match)
 
-            if (currentStep > 0) {
+            if (currentIndex > 0) {
                 OutlinedButton(
                     contentPadding = CtaPadding,
-                    onClick = { currentStep -= 1 },
+                    onClick = { currentIndex -= 1 },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -325,9 +340,9 @@ fun OnboardingScreen(
                 onClick = {
                     // Step password: validazione obbligatoria solo all'uscita
                     // dallo step, non a ogni carattere digitato.
-                    if (currentStep == STEP_PASSWORD && keyHolder == KeyHolder.SOLO) {
+                    if (currentStep == Step.KEY && keyHolder == KeyHolder.SOLO) {
                         passwordManager.chooseSolo()
-                    } else if (currentStep == STEP_PASSWORD) {
+                    } else if (currentStep == Step.PASSWORD) {
                         val error = when {
                             password.length < 4 -> passwordTooShortText
                             password != passwordConfirm -> passwordsDontMatchText
@@ -341,21 +356,21 @@ fun OnboardingScreen(
                         passwordError = null
                     }
 
-                    if (currentStep < STEP_COUNT - 1) {
-                        currentStep += 1
+                    if (currentIndex < steps.lastIndex) {
+                        currentIndex += 1
                     } else {
                         onFinished()
                     }
                 },
                 // Sul passo della chiave, "Avanti" solo dopo una scelta.
-                enabled = currentStep != STEP_PASSWORD || keyHolder != null,
+                enabled = currentStep != Step.KEY || keyHolder != null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
             ) {
                 Text(
                     stringResource(
-                        if (currentStep == STEP_COUNT - 1) R.string.onb_finish else R.string.onb_next
+                        if (currentStep == Step.DONE) R.string.onb_finish else R.string.onb_next
                     )
                 )
             }

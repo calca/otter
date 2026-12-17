@@ -103,9 +103,11 @@ Most people who install from Play are on their own: the password step said
 Step 2 now asks "Who can end a pause early?" with two cards and nothing
 selected; Next stays disabled until one is chosen.
 
-1. WHEN "Someone you trust" is chosen THEN the step SHALL show the pact
-   note, the slow-exit note, the optional name and the two password fields,
-   validated as in User Story 1.
+1. WHEN "Someone you trust" is chosen and Next is tapped THEN a separate
+   step, "Hand over the phone", SHALL show the pact, the slow-exit note, the
+   optional name and the two password fields, validated as in User Story 1.
+   The wizard then has four steps (dots included); with "Just me" it keeps
+   three.
 2. WHEN "Just me" is chosen and Next is tapped THEN the system SHALL store
    that choice (`PasswordManager.chooseSolo`), with no password, and remove
    a password set earlier in the same wizard.

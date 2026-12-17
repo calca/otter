@@ -700,6 +700,8 @@ readable in the clear (`PasswordManagerTest.nothingIsStoredInTheClear`).
   title/button "Add a password" when none is set.
 - `OnboardingScreen`: `KeyHolder` (PARTNER / SOLO, `rememberSaveable`,
   null at first), two `ChoiceCard`s (`selectable`, `Role.RadioButton`);
+  steps are `Step` values from `steps(keyHolder)`: INTRO, KEY, PASSWORD
+  (only with PARTNER), DONE, and `currentIndex` is saved, not the step;
   intro `IntroRow`s with Lock, Notifications and `ic_hourglass`.
 - Tests: `SoloModeTest`; goldens `onboarding-intro`, `onboarding-key`,
   `unlock-dialog-solo`. Screenshot and UI tests of the password screens set

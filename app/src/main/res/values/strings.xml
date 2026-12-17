@@ -632,6 +632,10 @@
     <string name="add_password">Aggiungi una password</string>
     <string name="add_password_info">Scegli una password, o falla scegliere a una persona di fiducia: da ora servirà per chiudere una pausa prima del tempo e per cambiare le impostazioni protette.</string>
     <string name="settings_password_none">Nessuna</string>
-    <string name="onb_key_solo_body" formatted="true">Niente password: per uscire prima aspetti %1$d minuti.</string>
     <string name="slow_exit_row_subtitle_solo">Il tempo di pensarci. Resta in Cronologia.</string>
+    <string name="onb_password_title">Passa il telefono</string>
+    <plurals name="onb_key_solo_body">
+        <item quantity="one">Niente password: per uscire prima aspetti %1$d minuto.</item>
+        <item quantity="other">Niente password: per uscire prima aspetti %1$d minuti.</item>
+    </plurals>
 </resources>
