@@ -1,1 +1,1 @@
-A breath before, improved: the line under the otter now says how many times you opened the app today, and each breath shows in History among your pauses, with how it went (let it go, opened the app, a pause), never which app.
+After your third pause that runs to the end, Calm Otter asks, once only, whether you'd like to leave a review on Google Play: it helps other people find it. No nagging, no data: one tap opens the listing, "Not now" closes it.
