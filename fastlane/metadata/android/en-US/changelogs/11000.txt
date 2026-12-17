@@ -1,0 +1,1 @@
+Calm Otter now works on your own too: on first launch pick "Just me" and no password is needed. To end a pause early you wait a few minutes (in an emergency, at once). With someone you trust it works as before. You can add or remove the password any time in Settings.
