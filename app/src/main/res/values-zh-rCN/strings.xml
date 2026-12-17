@@ -33,7 +33,7 @@
     <string name="settings_version">Calm Otter %1$s（构建 %2$d）</string>
 
     <string name="hint_partner_name">你的名字（可选）</string>
-    <string name="hint_new_password">新密码</string>
+    <string name="hint_new_password">新密码（至少 4 个字符）</string>
     <string name="hint_confirm_password">确认密码</string>
     <string name="show_password">显示密码</string>
     <string name="hide_password">隐藏密码</string>
@@ -203,10 +203,7 @@
 
     <!-- Onboarding -->
     <string name="onb1_title">真正离开手机，休息一下</string>
-    <string name="onb1_body">选择时长：除了&lt;b&gt;电话和你挑选的几个应用&lt;/b&gt;，其他一切都会停止。</string>
-    <string name="onb4_title">一起选择密码</string>
     <string name="onb4_body">把手机交给你信任的人：&lt;b&gt;只有对方才能提前结束暂停&lt;/b&gt;。</string>
-    <string name="onb4_note">你不需要知道密码：这就是约定。</string>
     <string name="onb5_title">一切就绪</string>
     <string name="onb5_body">需要休息时，打开应用并&lt;b&gt;点按水獭&lt;/b&gt;。</string>
     <string name="onb5_note">其余的事可以等一等。</string>
@@ -572,4 +569,22 @@
     <string name="review_invite_body">这是你用 Calm Otter 的最初几次暂停。如果对你有帮助，在 Google Play 上留个评价能让更多人找到它。我们只问这一次。</string>
     <string name="review_invite_yes">去评价</string>
     <string name="review_invite_later">以后再说</string>
+    <string name="onb1_row1_title">应用停下</string>
+    <string name="onb1_row1_body">除了电话和你选择的应用，其他都会停下。</string>
+    <string name="onb1_row2_title">通知安静下来</string>
+    <string name="onb1_row2_body">勿扰模式自动开启，来电和闹钟始终不受影响。</string>
+    <string name="onb1_row3_title">是约定，不是牢笼</string>
+    <string name="onb1_row3_body">提前结束需要密码，或者一点耐心。紧急情况下随时可以立即结束。</string>
+    <string name="onb_key_title">谁可以提前结束暂停？</string>
+    <string name="onb_key_partner">你信任的人</string>
+    <string name="onb_key_partner_body">由对方设定密码，你不需要知道。</string>
+    <string name="onb_key_solo">只有我自己</string>
+    <string name="onb_solo_note">之后随时可以在设置中添加密码。</string>
+    <string name="unlock_solo_body">没有设置密码：想提前结束暂停，可以等待，紧急情况下也可以立即结束。</string>
+    <string name="exit_early">提前结束</string>
+    <string name="add_password">添加密码</string>
+    <string name="add_password_info">设置一个密码，或让你信任的人来设：从现在起，提前结束暂停和更改受保护的设置都需要它。</string>
+    <string name="settings_password_none">未设置</string>
+    <string name="onb_key_solo_body" formatted="true">无需密码：想提前结束，等待 %1$d 分钟即可。</string>
+    <string name="slow_exit_row_subtitle_solo">给自己一点时间想想。会记录在历史记录中。</string>
 </resources>

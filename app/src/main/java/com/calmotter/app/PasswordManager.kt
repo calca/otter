@@ -91,6 +91,26 @@ class PasswordManager internal constructor(context: Context) {
     fun isPasswordSet(): Boolean = prefs.contains(KEY_HASH)
 
     /**
+     * L'onboarding è fatto: con una password, oppure scegliendo "Da solo"
+     * (specs/onboarding-and-password/, "Solo, without a password"). Senza
+     * password una pausa si chiude prima solo con l'uscita lenta, che per
+     * questo resta sempre accesa ([SlowExitManager.isEnabled]), o con
+     * l'emergenza.
+     */
+    fun isSetUp(): Boolean = isPasswordSet() || prefs.contains(KEY_SOLO)
+
+    /**
+     * "Solo io" nell'onboarding: l'app si usa senza password. Toglie anche
+     * una password già scelta, se si è tornati indietro a cambiare idea.
+     */
+    fun chooseSolo() = prefs.edit {
+        remove(KEY_SALT)
+        remove(KEY_HASH)
+        remove(KEY_PARTNER_NAME)
+        putSecret(KEY_SOLO, 1)
+    }
+
+    /**
      * @param partnerName nome facoltativo di chi sta impostando la password
      * (raccolto durante l'onboarding, vedi OnboardingScreen.kt), mostrato poi
      * in Settings ("Impostata da …"). Salvato in chiaro nello stesso
@@ -181,6 +201,7 @@ class PasswordManager internal constructor(context: Context) {
         private const val KEY_SALT = "password_salt"
         private const val KEY_HASH = "password_hash"
         private const val KEY_PARTNER_NAME = "partner_name"
+        private const val KEY_SOLO = "solo_without_password"
         private const val KEY_FAILED_ATTEMPTS = "failed_attempts"
         private const val KEY_LOCKOUT_UNTIL = "lockout_until"
         private const val ITERATIONS = 120_000

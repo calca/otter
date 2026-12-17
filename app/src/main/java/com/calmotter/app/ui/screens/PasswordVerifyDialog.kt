@@ -101,6 +101,17 @@ fun PasswordVerifyDialog(
     // chiamante chiede la conferma. Solo sullo sblocco della pausa.
     onEmergency: (() -> Unit)? = null,
 ) {
+    // Senza password (onboarding "Da solo") non c'è niente da verificare:
+    // le Impostazioni e le altre pagine protette si aprono subito. Lo
+    // sblocco della pausa invece (ha le altre strade) mostra lo stesso
+    // dialogo senza il campo, vedi [PasswordVerifyCard].
+    if (!passwordManager.isPasswordSet() && onSlowExit == null && onEmergency == null) {
+        LaunchedEffect(Unit) {
+            onDismiss()
+            onVerified()
+        }
+        return
+    }
     BasicAlertDialog(onDismissRequest = onDismiss) {
         PasswordVerifyCard(
             passwordManager = passwordManager,
@@ -161,6 +172,9 @@ internal fun PasswordVerifyCard(
         }
     }
 
+    // Senza password: niente campo né "Sblocca", solo le strade per uscire.
+    val hasPassword = remember { passwordManager.isPasswordSet() }
+
     val wrongPasswordText = stringResource(R.string.wrong_password)
     val displayStatusText = lockoutSecondsRemaining?.let {
         pluralStringResource(R.plurals.password_locked_out, it, it)
@@ -182,6 +196,14 @@ internal fun PasswordVerifyCard(
                 color = AlertDialogDefaults.titleContentColor,
                 modifier = Modifier.padding(bottom = 16.dp),
             )
+            if (!hasPassword) {
+                Text(
+                    text = stringResource(R.string.unlock_solo_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AlertDialogDefaults.textContentColor,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            }
             if (message != null) {
                 Text(
                     text = message,
@@ -190,7 +212,7 @@ internal fun PasswordVerifyCard(
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
-            PasswordOutlinedTextField(
+            if (hasPassword) PasswordOutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
                 label = stringResource(R.string.hint_unlock_password),
@@ -211,48 +233,50 @@ internal fun PasswordVerifyCard(
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
-            Row(
+            if (hasPassword) Row(
                 horizontalArrangement = Arrangement.End,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             ) {
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(android.R.string.cancel))
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                TextButton(
-                    enabled = !busy,
-                    onClick = {
-                        if (passwordManager.isLockedOut()) {
-                            isLockedOut = true
-                            return@TextButton
-                        }
-                        scope.launch {
-                            isVerifying = true
-                            // PBKDF2 fuori dal thread principale — vedi il
-                            // commento su isVerifying qui sopra.
-                            val verified = withContext(Dispatchers.Default) {
-                                passwordManager.verify(password)
+                run {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TextButton(
+                        enabled = !busy,
+                        onClick = {
+                            if (passwordManager.isLockedOut()) {
+                                isLockedOut = true
+                                return@TextButton
                             }
-                            isVerifying = false
-                            if (verified) {
-                                onDismiss()
-                                onVerified()
-                            } else {
-                                password = ""
-                                if (passwordManager.isLockedOut()) {
-                                    isLockedOut = true
+                            scope.launch {
+                                isVerifying = true
+                                // PBKDF2 fuori dal thread principale — vedi il
+                                // commento su isVerifying qui sopra.
+                                val verified = withContext(Dispatchers.Default) {
+                                    passwordManager.verify(password)
+                                }
+                                isVerifying = false
+                                if (verified) {
+                                    onDismiss()
+                                    onVerified()
                                 } else {
-                                    statusText = wrongPasswordText
+                                    password = ""
+                                    if (passwordManager.isLockedOut()) {
+                                        isLockedOut = true
+                                    } else {
+                                        statusText = wrongPasswordText
+                                    }
                                 }
                             }
                         }
-                    }
-                ) {
-                    if (isVerifying) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
-                    } else {
-                        Text(confirmLabel)
-                    }
+                    ) {
+                        if (isVerifying) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                        } else {
+                            Text(confirmLabel)
+                        }
+                }
                 }
             }
             if (onSlowExit != null || onEmergency != null) {
@@ -260,7 +284,18 @@ internal fun PasswordVerifyCard(
                     slowExitMinutes = slowExitMinutes,
                     onSlowExit = onSlowExit?.let { { onDismiss(); it() } },
                     onEmergency = onEmergency?.let { { onDismiss(); it() } },
+                    // Senza password le strade sono le uniche: niente
+                    // "Altre strade", e l'attesa non parla di chi tiene la password.
+                    alongsidePassword = hasPassword,
                 )
+            }
+            if (!hasPassword) {
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.End).padding(top = 8.dp),
+                ) {
+                    Text(stringResource(R.string.slow_exit_stay))
+                }
             }
         }
     }
@@ -275,22 +310,29 @@ internal fun PasswordVerifyCard(
  * conferma nel dialogo successivo ([EmergencyExitDialog]).
  */
 @Composable
-private fun WaysOut(slowExitMinutes: Int, onSlowExit: (() -> Unit)?, onEmergency: (() -> Unit)?) {
-    HorizontalDivider(
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-        modifier = Modifier.padding(top = 16.dp, bottom = 12.dp),
-    )
-    Text(
-        text = stringResource(R.string.ways_out_label),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.muted(0.7f),
-        modifier = Modifier.padding(bottom = 4.dp),
-    )
+private fun WaysOut(
+    slowExitMinutes: Int,
+    onSlowExit: (() -> Unit)?,
+    onEmergency: (() -> Unit)?,
+    alongsidePassword: Boolean = true,
+) {
+    if (alongsidePassword) {
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+            modifier = Modifier.padding(top = 16.dp, bottom = 12.dp),
+        )
+        Text(
+            text = stringResource(R.string.ways_out_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.muted(0.7f),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+    }
     if (onSlowExit != null) {
         WayOutRow(
             icon = { Icon(painterResource(R.drawable.ic_hourglass), contentDescription = null, modifier = Modifier.size(20.dp)) },
             title = pluralStringResource(R.plurals.slow_exit_action, slowExitMinutes, slowExitMinutes),
-            subtitle = stringResource(R.string.slow_exit_row_subtitle),
+            subtitle = stringResource(if (alongsidePassword) R.string.slow_exit_row_subtitle else R.string.slow_exit_row_subtitle_solo),
             tint = MaterialTheme.colorScheme.primary,
             container = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
             onClick = onSlowExit,

@@ -127,9 +127,15 @@ fun SettingsScreen(
     var accessibilityOk by remember { mutableStateOf(isAccessibilityServiceEnabled()) }
     var dndOk by remember { mutableStateOf(isDndAccessGranted()) }
 
+    // Senza password (onboarding "Da solo"): la riga diventa "Aggiungi una
+    // password" e l'uscita lenta non si spegne. Riletta al ritorno dalla
+    // pagina della password.
+    var hasPassword by remember { mutableStateOf(passwordManager.isPasswordSet()) }
+
     LaunchedEffect(resumeSignal) {
         accessibilityOk = isAccessibilityServiceEnabled()
         dndOk = isDndAccessGranted()
+        hasPassword = passwordManager.isPasswordSet()
     }
 
     var phrasesEnabled by remember { mutableStateOf(phraseManager.isEnabled()) }
@@ -148,6 +154,7 @@ fun SettingsScreen(
     val slowExitManager = remember { SlowExitManager.getInstance(context) }
     var slowExitEnabled by remember { mutableStateOf(slowExitManager.isEnabled()) }
     var slowExitWait by remember { mutableIntStateOf(slowExitManager.waitMinutes()) }
+    LaunchedEffect(resumeSignal) { slowExitEnabled = slowExitManager.isEnabled() }
     var showSlowExitPassword by rememberSaveable { mutableStateOf(false) }
     var showSlowExitChoice by rememberSaveable { mutableStateOf(false) }
 
@@ -327,7 +334,7 @@ fun SettingsScreen(
         }
 
         SectionLabel(stringResource(R.string.settings_password_label))
-        PasswordCard(partnerName = partnerName, onChangePassword = onChangePassword)
+        PasswordCard(partnerName = partnerName, hasPassword = hasPassword, onChangePassword = onChangePassword)
 
         // Promemoria a parte (rivista il 2026-12-10): "In automatico" resta
         // con quello che avvia una pausa o un respiro; questi due sono solo
@@ -390,7 +397,7 @@ fun SettingsScreen(
     }
     if (showSlowExitChoice) {
         // null = spenta; altrimenti i minuti di attesa.
-        val options = listOf<Int?>(null) + SlowExitManager.WAIT_OPTIONS
+        val options = (if (slowExitManager.canBeTurnedOff()) listOf<Int?>(null) else emptyList()) + SlowExitManager.WAIT_OPTIONS
         val current: Int? = if (slowExitEnabled) slowExitWait else null
         AlertDialog(
             onDismissRequest = { showSlowExitChoice = false },
@@ -542,6 +549,7 @@ internal fun settingsSwitchColors(): SwitchColors = SwitchDefaults.colors(
 @Composable
 private fun PasswordCard(
     partnerName: String?,
+    hasPassword: Boolean,
     onChangePassword: () -> Unit,
 ) {
     Surface(
@@ -551,11 +559,15 @@ private fun PasswordCard(
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingsActionRow(
-                label = stringResource(R.string.change_password),
+                label = stringResource(if (hasPassword) R.string.change_password else R.string.add_password),
                 // Chi ha scelto la password, come valore della riga invece
                 // che come riga a sé senza icona.
-                value = partnerName?.takeIf { it.isNotEmpty() }?.let {
-                    stringResource(R.string.settings_password_set_by, it)
+                value = if (!hasPassword) {
+                    stringResource(R.string.settings_password_none)
+                } else {
+                    partnerName?.takeIf { it.isNotEmpty() }?.let {
+                        stringResource(R.string.settings_password_set_by, it)
+                    }
                 },
                 onClick = onChangePassword,
                 icon = { RowIcon(Icons.Default.Lock) },

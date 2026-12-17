@@ -47,6 +47,9 @@ fun ChangePasswordScreen(
 ) {
     val context = LocalContext.current
 
+    // Senza password (onboarding "Da solo") la pagina la aggiunge: niente
+    // campo "password attuale" da verificare.
+    val hasPassword = remember { passwordManager.isPasswordSet() }
     var current by remember { mutableStateOf("") }
     var new1 by remember { mutableStateOf("") }
     var new2 by remember { mutableStateOf("") }
@@ -103,12 +106,12 @@ fun ChangePasswordScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = stringResource(R.string.change_password_info),
+                text = stringResource(if (hasPassword) R.string.change_password_info else R.string.add_password_info),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
 
-            PasswordOutlinedTextField(
+            if (hasPassword) PasswordOutlinedTextField(
                 value = current,
                 onValueChange = { current = it },
                 label = stringResource(R.string.hint_current_password),
@@ -172,7 +175,7 @@ fun ChangePasswordScreen(
                     // (verify + l'eventuale setPassword) girano fuori dal
                     // thread principale — vedi il commento su isChanging
                     // qui sopra.
-                    val currentValid = withContext(Dispatchers.Default) {
+                    val currentValid = !hasPassword || withContext(Dispatchers.Default) {
                         passwordManager.verify(current)
                     }
 
@@ -213,7 +216,7 @@ fun ChangePasswordScreen(
             if (isChanging) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp))
             } else {
-                Text(stringResource(R.string.change_password_confirm))
+                Text(stringResource(if (hasPassword) R.string.change_password_confirm else R.string.add_password))
             }
         }
     }

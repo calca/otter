@@ -679,3 +679,28 @@ readable in the clear (`PasswordManagerTest.nothingIsStoredInTheClear`).
 - **Backups.** Both file names are excluded in `backup_rules.xml` and
   `data_extraction_rules.xml`; the old one stays excluded while it can
   still exist.
+
+## Solo, without a password (1.10)
+
+- `PasswordManager.isSetUp()` = password hash present, or the encrypted
+  `solo_without_password` flag. `MainActivity.onResume` and
+  `QuickTogetherInbox` use it instead of `isPasswordSet()`.
+  `chooseSolo()` sets the flag and removes salt, hash and partner name.
+- `SlowExitManager` takes `hasPassword: () -> Boolean` (default: the app's
+  `PasswordManager`); `isEnabled()` is `!hasPassword() || stored`, so a
+  stored "off" from before is ignored while there is no password and comes
+  back if one is added. `canBeTurnedOff()` hides "Off" in Settings.
+- `PasswordVerifyDialog`: with no password and no ways out (every use but
+  the pause unlock) it calls `onDismiss(); onVerified()` from a
+  `LaunchedEffect` and draws nothing. `PasswordVerifyCard` with no password
+  drops the field and the Cancel/Unlock row, shows `unlock_solo_body`, the
+  ways out without the "Other ways" header (slow exit subtitle
+  `slow_exit_row_subtitle_solo`), then "Stay in the pause".
+- `ChangePasswordScreen`/`Activity`: no "current password" field and the
+  title/button "Add a password" when none is set.
+- `OnboardingScreen`: `KeyHolder` (PARTNER / SOLO, `rememberSaveable`,
+  null at first), two `ChoiceCard`s (`selectable`, `Role.RadioButton`);
+  intro `IntroRow`s with Lock, Notifications and `ic_hourglass`.
+- Tests: `SoloModeTest`; goldens `onboarding-intro`, `onboarding-key`,
+  `unlock-dialog-solo`. Screenshot and UI tests of the password screens set
+  a password in `setUp`, as most real installs have one.

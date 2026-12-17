@@ -96,6 +96,34 @@ to get to the fields.
    trusted person picks and keeps the password, you don't need to know it),
    less vertical space.
 
+## Solo, without a password (1.10)
+
+Most people who install from Play are on their own: the password step said
+"Hand the phone to someone you trust", and there was no other way through.
+Step 2 now asks "Who can end a pause early?" with two cards and nothing
+selected; Next stays disabled until one is chosen.
+
+1. WHEN "Someone you trust" is chosen THEN the step SHALL show the pact
+   note, the slow-exit note, the optional name and the two password fields,
+   validated as in User Story 1.
+2. WHEN "Just me" is chosen and Next is tapped THEN the system SHALL store
+   that choice (`PasswordManager.chooseSolo`), with no password, and remove
+   a password set earlier in the same wizard.
+3. WHILE there is no password THEN:
+   - the app SHALL count as set up (`isSetUp`) and not return to onboarding;
+   - the slow exit SHALL always be on and its "Off" choice SHALL be hidden in
+     Settings (`SlowExitManager.isEnabled` / `canBeTurnedOff`);
+   - the block screen's button SHALL read "Leave early" and its dialog SHALL
+     show only the slow exit, the emergency exit and "Stay in the pause";
+   - password-protected pages (Settings choices, scheduled pauses, after long
+     use) SHALL open without asking;
+   - the Settings row SHALL read "Add a password", opening the password page
+     without the "current password" field.
+4. The first step SHALL show three rows with an icon (apps stop,
+   notifications go quiet, a pact not a cage) instead of one sentence.
+5. The step dots SHALL tell the active step by width as well as colour, and
+   the new-password field SHALL state the 4-character minimum.
+
 ## User Story 2: Password storage and verification
 
 As the accountability partner, I want my password never stored in a way

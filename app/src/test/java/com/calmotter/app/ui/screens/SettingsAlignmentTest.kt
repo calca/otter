@@ -32,7 +32,12 @@ class SettingsAlignmentTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Before
-    fun setUp() = installFakeAndroidKeyStore()
+    fun setUp() {
+        installFakeAndroidKeyStore()
+        // Con una password: senza, la riga è "Aggiungi una password".
+        com.calmotter.app.PasswordManager.getInstance(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+            .setPassword("1234")
+    }
 
     @Test
     fun permissionLabelsLineUpWithTheOtherRows() {

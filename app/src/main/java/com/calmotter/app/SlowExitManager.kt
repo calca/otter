@@ -11,11 +11,22 @@ import androidx.core.content.edit
  * Impostazioni, dietro la password. Dato non sensibile, SharedPreferences
  * semplici.
  */
-class SlowExitManager internal constructor(context: Context) {
+class SlowExitManager internal constructor(
+    context: Context,
+    private val hasPassword: () -> Boolean = { PasswordManager.getInstance(context).isPasswordSet() },
+) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, true)
+    /**
+     * Senza password (onboarding "Da solo") è sempre accesa, qualunque cosa
+     * dica la preferenza: è l'unico modo di chiudere prima una pausa, oltre
+     * all'emergenza.
+     */
+    fun isEnabled(): Boolean = !hasPassword() || prefs.getBoolean(KEY_ENABLED, true)
+
+    /** Si può spegnere solo se c'è una password: vedi [isEnabled]. */
+    fun canBeTurnedOff(): Boolean = hasPassword()
 
     fun waitMinutes(): Int =
         prefs.getInt(KEY_WAIT, DEFAULT_WAIT_MINUTES).takeIf { it in WAIT_OPTIONS } ?: DEFAULT_WAIT_MINUTES

@@ -33,7 +33,7 @@
     <string name="settings_version">Calm Otter %1$s (build %2$d)</string>
 
     <string name="hint_partner_name">Your name (optional)</string>
-    <string name="hint_new_password">New password</string>
+    <string name="hint_new_password">New password (at least 4 characters)</string>
     <string name="hint_confirm_password">Confirm password</string>
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
@@ -224,10 +224,7 @@
 
     <!-- Onboarding -->
     <string name="onb1_title">A real break from your phone</string>
-    <string name="onb1_body">Choose how long: everything stops but &lt;b&gt;the phone and a few apps you pick&lt;/b&gt;.</string>
-    <string name="onb4_title">Choose the password together</string>
     <string name="onb4_body">Hand the phone to someone you trust: &lt;b&gt;only they can end a pause early&lt;/b&gt;.</string>
-    <string name="onb4_note">You don\'t need to know it: that\'s the pact.</string>
     <string name="onb5_title">All set</string>
     <string name="onb5_body">Whenever you need a break, open the app and &lt;b&gt;tap the otter&lt;/b&gt;.</string>
     <string name="onb5_note">The rest can wait.</string>
@@ -615,4 +612,22 @@
     <string name="review_invite_body">These are your first pauses with Calm Otter. If they helped, a review on Google Play helps other people find it. We only ask once.</string>
     <string name="review_invite_yes">Leave a review</string>
     <string name="review_invite_later">Not now</string>
+    <string name="onb1_row1_title">Your apps stop</string>
+    <string name="onb1_row1_body">All of them, except the phone and the ones you choose.</string>
+    <string name="onb1_row2_title">Notifications go quiet</string>
+    <string name="onb1_row2_body">Do Not Disturb turns on by itself. Calls and alarms always get through.</string>
+    <string name="onb1_row3_title">A pact, not a cage</string>
+    <string name="onb1_row3_body">To leave early you need a password, or a little patience. In an emergency, always at once.</string>
+    <string name="onb_key_title">Who can end a pause early?</string>
+    <string name="onb_key_partner">Someone you trust</string>
+    <string name="onb_key_partner_body">They choose the password. You don\'t need to know it.</string>
+    <string name="onb_key_solo">Just me</string>
+    <string name="onb_solo_note">You can add a password any time from Settings.</string>
+    <string name="unlock_solo_body">There\'s no password: to end the pause early you can wait, or in an emergency end it at once.</string>
+    <string name="exit_early">Leave early</string>
+    <string name="add_password">Add a password</string>
+    <string name="add_password_info">Choose a password, or let someone you trust choose it: from now on it\'s needed to end a pause early and to change protected settings.</string>
+    <string name="settings_password_none">None</string>
+    <string name="onb_key_solo_body" formatted="true">No password: to leave early, you wait %1$d minutes.</string>
+    <string name="slow_exit_row_subtitle_solo">Time to think it over. It shows in History.</string>
 </resources>

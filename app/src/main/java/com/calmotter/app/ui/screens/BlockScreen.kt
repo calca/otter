@@ -124,6 +124,7 @@ fun BlockScreen(
     val context = LocalContext.current
 
     var showUnlockDialog by rememberSaveable { mutableStateOf(false) }
+    val hasPassword = remember { passwordManager.isPasswordSet() }
     var showEmergencyConfirm by rememberSaveable { mutableStateOf(false) }
     // Le decisioni (chi rilascia chi, come finisce la pausa, avanzamento,
     // respiro) stanno in BlockSessionController, provato a parte; qui solo
@@ -334,8 +335,10 @@ fun BlockScreen(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
+                    // Senza password ("Da solo") non c'è niente da sbloccare:
+                    // il bottone porta alle strade per uscire prima.
                     Text(
-                        text = stringResource(R.string.unlock),
+                        text = stringResource(if (hasPassword) R.string.unlock else R.string.exit_early),
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
@@ -556,7 +559,7 @@ fun BlockScreen(
     if (showUnlockDialog) {
         PasswordVerifyDialog(
             passwordManager = passwordManager,
-            title = stringResource(R.string.unlock),
+            title = stringResource(if (hasPassword) R.string.unlock else R.string.exit_early),
             confirmLabel = stringResource(R.string.unlock),
             onDismiss = { showUnlockDialog = false },
             // Il tocco avvia subito l'attesa, senza un secondo dialogo: la

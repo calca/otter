@@ -34,7 +34,7 @@ object QuickTogetherInbox {
     /** Se questo telefono può unirsi adesso: stesso controllo del tocco sull'otter. */
     fun state(context: Context): QuickTogetherProtocol.State = when {
         SessionManager.getInstance(context).isSessionActive() -> QuickTogetherProtocol.State.IN_PAUSE
-        !PasswordManager.getInstance(context).isPasswordSet() -> QuickTogetherProtocol.State.NOT_SET_UP
+        !PasswordManager.getInstance(context).isSetUp() -> QuickTogetherProtocol.State.NOT_SET_UP
         !BuildConfig.DEBUG && !(isAccessibilityServiceEnabled(context) && isDndAccessGranted(context)) ->
             QuickTogetherProtocol.State.NOT_SET_UP
         else -> QuickTogetherProtocol.State.READY
