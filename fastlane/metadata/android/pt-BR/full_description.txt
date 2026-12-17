@@ -1,0 +1,36 @@
+Largue o celular, de propósito.
+
+Calm Otter é uma pausa de verdade do celular. Toque na lontra, escolha quanto tempo e, durante esse tempo, os apps param e as notificações ficam em silêncio. Para desligar à noite, focar nos estudos ou no trabalho, ou estar de verdade com quem está ao seu lado.
+
+COMO FUNCIONA
+• De 10 minutos a 4 horas, com um toque
+• Bloqueie tudo, menos os apps de que você precisa, ou só os que distraem
+• Perfis diferentes para momentos diferentes: Maps de dia, nenhum app à noite
+• O Não perturbe liga sozinho; ligações e alarmes sempre passam
+• Se quiser, um som que o próprio app cria: chuva, ondas, ruído marrom ou um drone
+
+UM PACTO, NÃO UMA GAIOLA
+Só quem sabe a senha pode encerrar a pausa antes da hora: você, ou alguém de confiança que escolhe a senha por você. Se essa pessoa não estiver disponível, existe uma saída lenta: espere dez minutos e a pausa termina. E numa emergência você encerra na hora, sempre.
+
+PAUSAS QUE COMEÇAM SOZINHAS
+• Agendadas: "nos dias úteis às 21h, por uma hora"
+• Surpresa: num momento aleatório nas duas horas depois do horário que você escolher
+• Depois de muito uso: uma pausa curta quando você está há muito tempo no celular, com aviso cinco minutos antes. Conta só o tempo de tela ligada, nunca quais apps você usa, e nunca começa de noite.
+• Uma bolha opcional sobre os outros apps mostra quanto falta para começar e, depois, quanto resta
+
+TEMPO JUNTOS
+Encostem os celulares e comecem ao mesmo tempo. Sem NFC, ou com mais pessoas, há um QR code, um código ou uma sala via Bluetooth. O app até sugere o que fazer: uma caminhada, um jogo de cartas ou nada, só estar juntos.
+
+PEQUENOS RITUAIS
+• Uma pausa para respirar de dez minutos
+• "Como foi?" no final, com uma palavra e uma nota se quiser
+• Sua semana num relance, com uma meta se você quiser
+
+PRIVACIDADE DE VERDADE
+Sem conta, sem anúncios, sem análises. O Calm Otter nem tem permissão para usar a internet: tudo fica no celular. O código é aberto, no GitHub.
+
+HONESTO SOBRE OS LIMITES
+É um bloqueio "suave": usa o serviço de acessibilidade e o Não perturbe, que podem ser desativados nas configurações do Android. O serviço de acessibilidade serve só para saber qual app está em primeiro plano, para cobri-lo durante uma pausa e, se você ativar, para contar o tempo de tela ligada e mostrar a bolha. Ele não lê a tela nem o que você digita.
+
+IDIOMA
+O app está em inglês, italiano e chinês.
