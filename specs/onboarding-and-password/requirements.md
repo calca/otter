@@ -100,8 +100,9 @@ to get to the fields.
 
 Most people who install from Play are on their own: the password step said
 "Hand the phone to someone you trust", and there was no other way through.
-Step 2 now asks "Who can end a pause early?" with two cards and nothing
-selected; Next stays disabled until one is chosen.
+Step 2 now asks "Who holds the key?" with two cards and nothing selected,
+and a note always under them saying the app works just as well alone; Next
+stays disabled until one is chosen.
 
 1. WHEN "Someone you trust" is chosen and Next is tapped THEN a separate
    step, "Hand over the phone", SHALL show the pact, the slow-exit note, the

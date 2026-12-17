@@ -265,7 +265,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
         }
     }
 
-    /** L'onboarding: il primo passo e quello della chiave ("Chi può chiudere una pausa prima?"). */
+    /** L'onboarding: il primo passo e quello della chiave ("Chi tiene la chiave?"). */
     @Test
     fun onboarding() {
         val passwords = PasswordManager.getInstance(context)

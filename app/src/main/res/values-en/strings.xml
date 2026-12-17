@@ -618,11 +618,11 @@
     <string name="onb1_row2_body">Do Not Disturb turns on by itself. Calls and alarms always get through.</string>
     <string name="onb1_row3_title">A pact, not a cage</string>
     <string name="onb1_row3_body">To leave early you need a password, or a little patience. In an emergency, always at once.</string>
-    <string name="onb_key_title">Who can end a pause early?</string>
+    <string name="onb_key_title">Who holds the key?</string>
     <string name="onb_key_partner">Someone you trust</string>
-    <string name="onb_key_partner_body">They choose the password. You don\'t need to know it.</string>
+    <string name="onb_key_partner_body">Only they know the password. To leave early, ask them.</string>
     <string name="onb_key_solo">Just me</string>
-    <string name="onb_solo_note">You can add a password any time from Settings.</string>
+    <string name="onb_solo_note">No one to ask? That\'s fine: Calm Otter works just as well on your own, and you can add a password any time.</string>
     <string name="unlock_solo_body">There\'s no password: to end the pause early you can wait, or in an emergency end it at once.</string>
     <string name="exit_early">Leave early</string>
     <string name="add_password">Add a password</string>
@@ -631,8 +631,8 @@
     <string name="slow_exit_row_subtitle_solo">Time to think it over. It shows in History.</string>
     <string name="onb_password_title">Hand over the phone</string>
     <plurals name="onb_key_solo_body">
-        <item quantity="one">No password: to leave early, you wait %1$d minute.</item>
-        <item quantity="other">No password: to leave early, you wait %1$d minutes.</item>
+        <item quantity="one">No password. To leave early, you wait %1$d minute.</item>
+        <item quantity="other">No password. To leave early, you wait %1$d minutes.</item>
     </plurals>
     <string name="remove_password">Remove password</string>
     <string name="remove_password_title">Remove the password?</string>

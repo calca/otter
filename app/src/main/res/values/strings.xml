@@ -622,11 +622,11 @@
     <string name="onb1_row2_body">Non disturbare si attiva da solo. Chiamate e sveglie passano sempre.</string>
     <string name="onb1_row3_title">Un patto, non una gabbia</string>
     <string name="onb1_row3_body">Per uscire prima serve una password, o un po\' di pazienza. In emergenza, sempre subito.</string>
-    <string name="onb_key_title">Chi può chiudere una pausa prima?</string>
+    <string name="onb_key_title">Chi tiene la chiave?</string>
     <string name="onb_key_partner">Una persona di fiducia</string>
-    <string name="onb_key_partner_body">Sceglie lei la password. Non serve che tu la conosca.</string>
+    <string name="onb_key_partner_body">La password la sa solo lei. Per uscire prima, chiedi a lei.</string>
     <string name="onb_key_solo">Solo io</string>
-    <string name="onb_solo_note">Una password potrai aggiungerla quando vuoi dalle Impostazioni.</string>
+    <string name="onb_solo_note">Nessuno a cui chiedere? Va benissimo: Calm Otter funziona anche da solo, e la password potrai aggiungerla quando vuoi.</string>
     <string name="unlock_solo_body">Non c\'è una password: per chiudere la pausa prima puoi aspettare, o in emergenza chiuderla subito.</string>
     <string name="exit_early">Esci prima</string>
     <string name="add_password">Aggiungi una password</string>
@@ -635,8 +635,8 @@
     <string name="slow_exit_row_subtitle_solo">Il tempo di pensarci. Resta in Cronologia.</string>
     <string name="onb_password_title">Passa il telefono</string>
     <plurals name="onb_key_solo_body">
-        <item quantity="one">Niente password: per uscire prima aspetti %1$d minuto.</item>
-        <item quantity="other">Niente password: per uscire prima aspetti %1$d minuti.</item>
+        <item quantity="one">Nessuna password. Per uscire prima, aspetti %1$d minuto.</item>
+        <item quantity="other">Nessuna password. Per uscire prima, aspetti %1$d minuti.</item>
     </plurals>
     <string name="remove_password">Rimuovi password</string>
     <string name="remove_password_title">Rimuovere la password?</string>

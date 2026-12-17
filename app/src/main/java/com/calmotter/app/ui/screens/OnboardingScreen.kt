@@ -214,9 +214,9 @@ fun OnboardingScreen(
                             onClick = { keyHolder = KeyHolder.SOLO; passwordError = null },
                         )
                     }
-                    if (keyHolder == KeyHolder.SOLO) {
-                        OnboardingNote(R.string.onb_solo_note)
-                    }
+                    // Sempre visibile: chi non ha una persona di fiducia deve
+                    // sapere subito che l'app funziona lo stesso.
+                    OnboardingNote(R.string.onb_solo_note)
                 }
                 Step.PASSWORD -> {
                     StepBody(

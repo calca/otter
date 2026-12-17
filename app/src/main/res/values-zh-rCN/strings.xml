@@ -575,11 +575,11 @@
     <string name="onb1_row2_body">勿扰模式自动开启，来电和闹钟始终不受影响。</string>
     <string name="onb1_row3_title">是约定，不是牢笼</string>
     <string name="onb1_row3_body">提前结束需要密码，或者一点耐心。紧急情况下随时可以立即结束。</string>
-    <string name="onb_key_title">谁可以提前结束暂停？</string>
+    <string name="onb_key_title">谁来保管钥匙？</string>
     <string name="onb_key_partner">你信任的人</string>
-    <string name="onb_key_partner_body">由对方设定密码，你不需要知道。</string>
+    <string name="onb_key_partner_body">只有对方知道密码。想提前结束，就去问对方。</string>
     <string name="onb_key_solo">只有我自己</string>
-    <string name="onb_solo_note">之后随时可以在设置中添加密码。</string>
+    <string name="onb_solo_note">没有合适的人？没关系：一个人也能用 Calm Otter，之后随时可以添加密码。</string>
     <string name="unlock_solo_body">没有设置密码：想提前结束暂停，可以等待，紧急情况下也可以立即结束。</string>
     <string name="exit_early">提前结束</string>
     <string name="add_password">添加密码</string>
@@ -588,7 +588,7 @@
     <string name="slow_exit_row_subtitle_solo">给自己一点时间想想。会记录在历史记录中。</string>
     <string name="onb_password_title">把手机交给对方</string>
     <plurals name="onb_key_solo_body">
-        <item quantity="other">无需密码：想提前结束，等待 %1$d 分钟即可。</item>
+        <item quantity="other">无需密码。想提前结束，等待 %1$d 分钟。</item>
     </plurals>
     <string name="remove_password">移除密码</string>
     <string name="remove_password_title">要移除密码吗？</string>
