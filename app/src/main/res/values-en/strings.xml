@@ -611,4 +611,8 @@
     <string name="history_breath_let_go">A breath, then let it go</string>
     <string name="history_breath_opened">A breath, then opened the app</string>
     <string name="history_breath_paused">A breath, then a pause</string>
+    <string name="review_invite_title">Is it helping?</string>
+    <string name="review_invite_body">These are your first pauses with Calm Otter. If they helped, a review on Google Play helps other people find it. We only ask once.</string>
+    <string name="review_invite_yes">Leave a review</string>
+    <string name="review_invite_later">Not now</string>
 </resources>

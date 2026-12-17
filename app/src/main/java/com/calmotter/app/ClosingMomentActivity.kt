@@ -4,7 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.calmotter.app.ui.screens.ClosingMomentScreen
+import com.calmotter.app.ui.screens.ReviewInviteDialog
 import com.calmotter.app.ui.theme.CalmOtterTheme
 
 /**
@@ -31,19 +36,36 @@ class ClosingMomentActivity : BaseActivity() {
 
         setContent {
             CalmOtterTheme(appTheme = ThemeManager.getTheme(this)) {
+                // L'invito a recensire (ReviewPrompt), una volta sola: dopo
+                // la risposta, al posto della chiusura.
+                var askReview by rememberSaveable { mutableStateOf(false) }
+                val close = {
+                    sessionManager.clearPendingReflection()
+                    if (ReviewPrompt.shouldAsk(this, history.getAll())) {
+                        ReviewPrompt.markShown(this)
+                        askReview = true
+                    } else {
+                        finish()
+                    }
+                }
                 ClosingMomentScreen(
                     effectiveMinutes = record.effectiveMinutes,
                     onDone = { mood, note ->
                         history.saveReflection(record.id, mood, note)
-                        sessionManager.clearPendingReflection()
-                        finish()
+                        close()
                     },
-                    onSkip = {
-                        sessionManager.clearPendingReflection()
-                        finish()
-                    },
+                    onSkip = close,
                     onShare = { Share.pause(this, record.effectiveMinutes) },
                 )
+                if (askReview) {
+                    ReviewInviteDialog(
+                        onReview = {
+                            ReviewPrompt.openPlayStoreListing(this)
+                            finish()
+                        },
+                        onLater = ::finish,
+                    )
+                }
             }
         }
     }

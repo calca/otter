@@ -568,4 +568,8 @@
     <string name="history_breath_let_go">深呼吸，然后算了</string>
     <string name="history_breath_opened">深呼吸，然后打开了应用</string>
     <string name="history_breath_paused">深呼吸，然后暂停</string>
+    <string name="review_invite_title">有帮助吗？</string>
+    <string name="review_invite_body">这是你用 Calm Otter 的最初几次暂停。如果对你有帮助，在 Google Play 上留个评价能让更多人找到它。我们只问这一次。</string>
+    <string name="review_invite_yes">去评价</string>
+    <string name="review_invite_later">以后再说</string>
 </resources>

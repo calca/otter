@@ -615,4 +615,8 @@
     <string name="history_breath_let_go">Un respiro, poi lasciato stare</string>
     <string name="history_breath_opened">Un respiro, poi aperta l\'app</string>
     <string name="history_breath_paused">Un respiro, poi una pausa</string>
+    <string name="review_invite_title">Ti sta aiutando?</string>
+    <string name="review_invite_body">Sono le tue prime pause con Calm Otter. Se ti sono servite, una recensione su Google Play aiuta altre persone a trovarlo. Te lo chiediamo una volta sola.</string>
+    <string name="review_invite_yes">Lascia una recensione</string>
+    <string name="review_invite_later">Non ora</string>
 </resources>
