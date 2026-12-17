@@ -114,7 +114,9 @@ selected; Next stays disabled until one is chosen.
 3. WHILE there is no password THEN:
    - the app SHALL count as set up (`isSetUp`) and not return to onboarding;
    - the slow exit SHALL always be on and its "Off" choice SHALL be hidden in
-     Settings (`SlowExitManager.isEnabled` / `canBeTurnedOff`);
+     Settings (`SlowExitManager.isEnabled` / `canBeTurnedOff`); its row there
+     SHALL read "Wait to leave early" instead of "Leave without password",
+     with a dialog text that doesn't mention a password holder;
    - the block screen's button SHALL read "Leave early" and its dialog SHALL
      show only the slow exit, the emergency exit and "Stay in the pause";
    - password-protected pages (Settings choices, scheduled pauses, after long

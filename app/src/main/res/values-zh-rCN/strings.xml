@@ -598,4 +598,6 @@
     <plurals name="remove_password_body">
         <item quantity="other">没有密码时，只能等待 %1$d 分钟或在紧急情况下立即提前结束暂停。之后随时可以再添加密码。</item>
     </plurals>
+    <string name="settings_slow_exit_label_solo">提前结束前的等待</string>
+    <string name="settings_slow_exit_dialog_body_solo">没有密码时，等待这段时间后可以提前结束暂停（紧急情况下可立即结束）。等待越长，暂停越牢靠。</string>
 </resources>

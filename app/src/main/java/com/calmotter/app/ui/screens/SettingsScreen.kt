@@ -214,7 +214,7 @@ fun SettingsScreen(
                 // password. Valore corto ("10 min", non "Dopo 10 min"): con
                 // l'etichetta lunga andava su due righe.
                 SettingsActionRow(
-                    label = stringResource(R.string.settings_slow_exit_label),
+                    label = stringResource(if (hasPassword) R.string.settings_slow_exit_label else R.string.settings_slow_exit_label_solo),
                     value = if (slowExitEnabled) {
                         stringResource(R.string.settings_slow_exit_pill, slowExitWait)
                     } else {
@@ -389,7 +389,7 @@ fun SettingsScreen(
     if (showSlowExitPassword) {
         PasswordVerifyDialog(
             passwordManager = passwordManager,
-            title = stringResource(R.string.settings_slow_exit_label),
+            title = stringResource(if (hasPassword) R.string.settings_slow_exit_label else R.string.settings_slow_exit_label_solo),
             confirmLabel = stringResource(R.string.confirm),
             onDismiss = { showSlowExitPassword = false },
             onVerified = { showSlowExitChoice = true },
@@ -401,11 +401,11 @@ fun SettingsScreen(
         val current: Int? = if (slowExitEnabled) slowExitWait else null
         AlertDialog(
             onDismissRequest = { showSlowExitChoice = false },
-            title = { Text(stringResource(R.string.settings_slow_exit_label)) },
+            title = { Text(stringResource(if (hasPassword) R.string.settings_slow_exit_label else R.string.settings_slow_exit_label_solo)) },
             text = {
                 Column {
                     Text(
-                        text = stringResource(R.string.settings_slow_exit_dialog_body),
+                        text = stringResource(if (hasPassword) R.string.settings_slow_exit_dialog_body else R.string.settings_slow_exit_dialog_body_solo),
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
                     // Pillole come le durate in Home e le scelte delle pause

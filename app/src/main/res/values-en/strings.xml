@@ -643,4 +643,6 @@
         <item quantity="one">Without a password, a pause ends early only by waiting %1$d minute, or at once in an emergency. You can add one any time.</item>
         <item quantity="other">Without a password, a pause ends early only by waiting %1$d minutes, or at once in an emergency. You can add one any time.</item>
     </plurals>
+    <string name="settings_slow_exit_label_solo">Wait to leave early</string>
+    <string name="settings_slow_exit_dialog_body_solo">Without a password, a pause ends early after this wait (in an emergency, at once). The longer it is, the better the pause holds.</string>
 </resources>

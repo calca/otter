@@ -647,4 +647,6 @@
         <item quantity="one">Senza password, una pausa si chiude prima solo aspettando %1$d minuto, o subito in emergenza. Potrai aggiungerne una quando vuoi.</item>
         <item quantity="other">Senza password, una pausa si chiude prima solo aspettando %1$d minuti, o subito in emergenza. Potrai aggiungerne una quando vuoi.</item>
     </plurals>
+    <string name="settings_slow_exit_label_solo">Attesa per uscire prima</string>
+    <string name="settings_slow_exit_dialog_body_solo">Senza password, una pausa si chiude prima del tempo dopo questa attesa (in emergenza, subito). Più è lunga, più la pausa tiene.</string>
 </resources>
