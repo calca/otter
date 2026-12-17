@@ -1,1 +1,1 @@
-After your third pause that runs to the end, Calm Otter asks, once only, whether you'd like to leave a review on Google Play: it helps other people find it. No nagging, no data: one tap opens the listing, "Not now" closes it.
+Calm Otter now works on your own too: on first launch pick "Just me" and no password is needed. To end a pause early you wait a few minutes (in an emergency, at once). With someone you trust it works as before. You can add or remove the password any time in Settings.
