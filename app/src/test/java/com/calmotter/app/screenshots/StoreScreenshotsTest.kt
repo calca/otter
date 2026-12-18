@@ -110,16 +110,21 @@ class StoreScreenshotsTest(private val lang: String) {
         fun params(): List<Array<Any>> =
             listOf("it", "en", "es", "fr", "de", "pt", "ja", "zh").map { arrayOf<Any>(it) }
 
-        /** Il telefono degli screenshot test, rimpicciolito nella cornice. */
-        private val PHONE_H = 891.dp
-        private val PHONE_W = 411.dp
+    }
 
-        /**
-         * Quanto è rimpicciolito il telefono: 0,8 lo fa largo quasi quanto
-         * l'immagine. Play mostra gli screenshot piccoli, e a 0,72 il testo
-         * dentro l'app non si leggeva.
-         */
-        private const val PHONE_SCALE = 0.8f
+    /**
+     * Dove finisce l'immagine e che apparecchio c'è dentro. [PHONE]:
+     * 1080x1920, la fila del telefono (il telefono a 0,8: Play mostra gli
+     * screenshot piccoli, e a 0,72 il testo dentro l'app non si leggeva). [FOLD]: 1600x1600 (1:1), un
+     * pieghevole aperto (673x841dp, come il Pixel 9 Pro Fold) per la
+     * scheda sugli schermi grandi, che Play chiede dal 2027.
+     */
+    private enum class ShotFormat(
+        val qualifiers: String, val deviceW: Dp, val deviceH: Dp, val scale: Float,
+        val maxCaption: Int, val captionHeight: Dp, val dir: String,
+    ) {
+        PHONE("w360dp-h640dp-xxhdpi", 411.dp, 891.dp, 0.8f, 31, 134.dp, "screenshots"),
+        FOLD("w800dp-h800dp-xhdpi", 673.dp, 841.dp, 0.95f, 40, 160.dp, "screenshots-fold"),
     }
 
     @get:Rule val compose = createComposeRule()
@@ -179,9 +184,10 @@ class StoreScreenshotsTest(private val lang: String) {
     private fun storeShot(
         name: String, caption: String, theme: AppTheme,
         prepare: () -> Unit = {},
+        format: ShotFormat = ShotFormat.PHONE,
         screen: @Composable () -> Unit,
     ) {
-        RuntimeEnvironment.setQualifiers("$uiLocale-w360dp-h640dp-xxhdpi")
+        RuntimeEnvironment.setQualifiers("$uiLocale-${format.qualifiers}")
         compose.setContent {
             CalmOtterTheme(appTheme = theme) {
                 val colors = MaterialTheme.colorScheme
@@ -211,8 +217,8 @@ class StoreScreenshotsTest(private val lang: String) {
                                 textAlign = TextAlign.Center,
                             ),
                             maxLines = 2,
-                            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 31.sp, stepSize = 1.sp),
-                            modifier = Modifier.fillMaxWidth().height(134.dp).padding(start = 24.dp, end = 24.dp, top = 36.dp),
+                            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = format.maxCaption.sp, stepSize = 1.sp),
+                            modifier = Modifier.fillMaxWidth().height(format.captionHeight).padding(start = 24.dp, end = 24.dp, top = 36.dp),
                         )
                         // Ancorato in alto e libero di uscire dal fondo: senza
                         // `unbounded` la colonna lo centrerebbe, coprendo la didascalia.
@@ -220,13 +226,13 @@ class StoreScreenshotsTest(private val lang: String) {
                             modifier = Modifier.fillMaxWidth().weight(1f)
                                 .wrapContentHeight(Alignment.Top, unbounded = true),
                             contentAlignment = Alignment.TopCenter,
-                        ) { Phone(scale = PHONE_SCALE, screenHeight = PHONE_H, screen = screen) }
+                        ) { Phone(scale = format.scale, screenWidth = format.deviceW, screenHeight = format.deviceH, screen = screen) }
                     }
                 }
             }
         }
         prepare()
-        save(name, File("../docs/store/screenshots/$lang"))
+        save(name, File("../docs/store/${format.dir}/$lang"))
     }
 
     /**
@@ -236,9 +242,9 @@ class StoreScreenshotsTest(private val lang: String) {
      * spostano (vedi OtterAnchoredScreen). Il fondo esce dall'immagine.
      */
     @Composable
-    private fun Phone(scale: Float, screenHeight: Dp, screen: @Composable () -> Unit) {
+    private fun Phone(scale: Float, screenWidth: Dp, screenHeight: Dp, screen: @Composable () -> Unit) {
         val bezel = 7.dp
-        val w: Dp = PHONE_W * scale
+        val w: Dp = screenWidth * scale
         val h: Dp = screenHeight * scale
         Box(
             modifier = Modifier
@@ -256,7 +262,7 @@ class StoreScreenshotsTest(private val lang: String) {
             ) {
                 Box(
                     modifier = Modifier
-                        .requiredSize(PHONE_W, screenHeight)
+                        .requiredSize(screenWidth, screenHeight)
                         .graphicsLayer(scaleX = scale, scaleY = scale)
                         .background(MaterialTheme.colorScheme.background),
                 ) { screen() }
@@ -283,16 +289,19 @@ class StoreScreenshotsTest(private val lang: String) {
         )
     }
 
-    @Test
-    fun s2Home() {
+    @Test fun s2Home() = home()
+    @Test fun f2Home() = home("02-home.png", ShotFormat.FOLD)
+
+    private fun home(name: String = "02-home.png", format: ShotFormat = ShotFormat.PHONE) {
         val historyManager = SessionHistoryManager.getInstance(context)
         history.forEach { historyManager.add(it) }
         storeShot(
-            "02-home.png",
+            name,
             t("Tocca l'otter,\nscegli quanto", "Tap the otter,\npick how long", "Toca la nutria,\nelige cuánto",
                 "Touchez la loutre,\nchoisissez la durée", "Tipp auf den Otter,\nwähl die Dauer",
                 "Toque na lontra,\nescolha quanto", "カワウソをタップ、\n時間を選ぶだけ", "点一下水獭，\n选好时长"),
             AppTheme.SAGE,
+            format = format,
         ) {
             MainScreen(
                 resumeSignal = 0,
@@ -313,8 +322,10 @@ class StoreScreenshotsTest(private val lang: String) {
         }
     }
 
-    @Test
-    fun s1Block() {
+    @Test fun s1Block() = pause()
+    @Test fun f1Pause() = pause(ShotFormat.FOLD)
+
+    private fun pause(format: ShotFormat = ShotFormat.PHONE) {
         // Con la pioggia: sotto la frase compare "Pioggia · accesa".
         AllowedAppsManager.getInstance(context).setGeneralSound(RelaxSound.RAIN)
         SessionManager.getInstance(context).startSession(60)
@@ -326,6 +337,7 @@ class StoreScreenshotsTest(private val lang: String) {
                 "Applis bloquées,\ntéléphone muet", "Apps gesperrt,\nHandy stumm", "Apps bloqueados,\ncelular em silêncio",
                 "アプリを止めて、\n通知も静かに", "应用停下，\n通知安静"),
             AppTheme.STILL_WATER,
+            format = format,
         ) {
             BlockScreen(
                 sessionManager = SessionManager.getInstance(context),
@@ -393,8 +405,10 @@ class StoreScreenshotsTest(private val lang: String) {
      * chiave?", con le due strade alla pari (nessuna scelta). Prima qui c'era il dialogo con la
      * password, che faceva sembrare la password obbligatoria.
      */
-    @Test
-    fun s3AloneOrTogether() = storeShot(
+    @Test fun s3AloneOrTogether() = aloneOrTogether()
+    @Test fun f3AloneOrTogether() = aloneOrTogether(ShotFormat.FOLD)
+
+    private fun aloneOrTogether(format: ShotFormat = ShotFormat.PHONE) = storeShot(
         "03-alone-or-together.png",
         t("Da solo\no con qualcuno", "On your own\nor with someone", "Solo\no en compañía", "Seul\nou à deux",
             "Allein\noder zu zweit", "Sozinho\nou com alguém", "ひとりでも、\n誰かとでも", "一个人，\n或和别人一起"),
@@ -404,6 +418,7 @@ class StoreScreenshotsTest(private val lang: String) {
             compose.onNodeWithText(context.getString(R.string.onb_next)).performClick()
             compose.mainClock.autoAdvance = false
         },
+        format = format,
     ) {
         OnboardingScreen(PasswordManager.getInstance(context), onFinished = {})
     }
