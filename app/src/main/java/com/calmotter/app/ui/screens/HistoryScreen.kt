@@ -179,6 +179,7 @@ fun HistoryScreen(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
+            .pageWidth()
     ) {
         PrimaryTabRow(
             selectedTabIndex = pager.currentPage,
@@ -656,6 +657,7 @@ private fun EmptyHistory() {
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
+            .pageWidth()
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

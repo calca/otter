@@ -63,6 +63,7 @@ fun BreathBeforeSettingsScreen(
             .fillMaxSize()
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
+            .pageWidth()
             .padding(horizontal = PageMargin, vertical = 16.dp),
     ) {
         Text(

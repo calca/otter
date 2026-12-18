@@ -41,6 +41,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -189,7 +191,9 @@ internal fun PasswordVerifyCard(
         color = AlertDialogDefaults.containerColor,
         tonalElevation = AlertDialogDefaults.TonalElevation,
     ) {
-        Column(modifier = Modifier.padding(24.dp)) {
+        // Scorre: in una finestra bassa (metà schermo, orizzontale) le
+        // strade sotto, "Emergenza" compresa, finivano tagliate fuori.
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,

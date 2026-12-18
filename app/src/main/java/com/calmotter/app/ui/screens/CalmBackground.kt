@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -141,6 +143,7 @@ fun CalmScreenColumn(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
+                    .pageWidth()
                     .padding(contentPadding),
                 horizontalAlignment = horizontalAlignment,
                 verticalArrangement = verticalArrangement,
@@ -539,6 +542,25 @@ internal val CtaPadding = PaddingValues(horizontal = 24.dp)
  * ancorate in fondo stanno a tutta larghezza dentro questo margine.
  */
 val PageMargin = 24.dp
+
+/**
+ * Larghezza massima del contenuto di una pagina. Su tablet e pieghevoli
+ * aperti le righe, i campi e le CTA a tutta larghezza diventavano lunghi
+ * 1280dp (e i cerchi dei giorni nell'editor delle pause enormi): oltre
+ * questa misura la colonna resta di [MaxPageWidth], centrata, e lo sfondo
+ * continua a riempire lo schermo. Su un telefono non cambia nulla.
+ */
+val MaxPageWidth = 600.dp
+
+/**
+ * Limita la larghezza a [MaxPageWidth] e centra. Va messo **dopo** il
+ * `verticalScroll` quando c'è, così si scorre anche toccando i margini
+ * vuoti ai lati; dopo `safeDrawingPadding()` negli altri casi.
+ */
+fun Modifier.pageWidth(): Modifier =
+    this.wrapContentWidth(Alignment.CenterHorizontally)
+        .widthIn(max = MaxPageWidth)
+        .fillMaxWidth()
 
 /**
  * Rientro in più per il solo testo centrato di più righe (frasi, spiegazioni)

@@ -47,6 +47,7 @@ fun InfoScreen(
             .fillMaxSize()
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
+            .pageWidth()
             .padding(horizontal = PageMargin, vertical = 24.dp),
     ) {
         // Info e piè di pagina come in Caravella, l'altra app di duea.page:

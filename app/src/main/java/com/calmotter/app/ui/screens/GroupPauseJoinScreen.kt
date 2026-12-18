@@ -360,6 +360,7 @@ private fun ScanFullScreen(
                     .fillMaxSize()
                     .calmBackground()
                     .safeDrawingPadding()
+                    .pageWidth()
                     .padding(32.dp)
             ) {
                 Column(

@@ -27,6 +27,7 @@ import com.calmotter.app.ui.screens.MainScreen
 import com.calmotter.app.ui.screens.rememberOtterFloatOffset
 import com.calmotter.app.ui.theme.CalmOtterTheme
 import com.calmotter.app.ui.screens.otterCenterY
+import com.calmotter.app.ui.screens.otterScale
 import com.calmotter.app.ui.screens.OtterHaloSize
 import com.calmotter.app.ui.screens.PersistentOtter
 import androidx.compose.ui.res.stringResource
@@ -37,6 +38,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.graphics.graphicsLayer
 
 /**
  * La Home dell'app (icona del launcher). Con una sessione attiva mostra
@@ -162,6 +165,11 @@ class MainActivity : BaseActivity() {
                 // la pausa, perché cambiarlo a metà corsa riavvierebbe
                 // l'animazione, reintroducendo il salto che qui si toglie.
                 val otterFloatOffset = rememberOtterFloatOffset(periodMillis = 3200)
+                // Issati qui, uno per schermata: quando la finestra è bassa
+                // Home e blocco scorrono, e l'otter persistente (disegnato
+                // qui sotto, fuori da entrambe) deve scorrere con loro.
+                val homeScroll = rememberScrollState()
+                val blockScroll = rememberScrollState()
 
                 // **La dissolvenza riguarda tutto tranne l'otter.** Le due
                 // schermate si scambiano sotto; l'otter sta sopra, ed è un
@@ -218,6 +226,7 @@ class MainActivity : BaseActivity() {
                                 onLaunchApp = { pkg -> launchAllowedApp(applicationContext, pkg) },
                                 drawOtter = false,
                                 otterFloatOffset = otterFloatOffset,
+                                otterScrollState = blockScroll,
                             )
                         } else {
                             MainScreen(
@@ -249,6 +258,7 @@ class MainActivity : BaseActivity() {
                                 },
                                 drawOtter = false,
                                 otterFloatOffset = otterFloatOffset,
+                                otterScrollState = homeScroll,
                                 selectedDurationMinutes = selectedDurationMinutes,
                                 onSelectDuration = {
                                     selectedDurationMinutes = it
@@ -271,6 +281,8 @@ class MainActivity : BaseActivity() {
                         contentAlignment = Alignment.TopCenter,
                     ) {
                         val centerY = otterCenterY(maxHeight)
+                        val scale = otterScale(maxHeight)
+                        val scroll = if (showBlockScreen) blockScroll else homeScroll
                         PersistentOtter(
                             floatOffset = otterFloatOffset,
                             enabled = !showBlockScreen,
@@ -286,7 +298,13 @@ class MainActivity : BaseActivity() {
                             // lambda usata dal fallback del bottone Tempo
                             // Insieme.
                             onStart = startOrPromptPermissions,
-                            modifier = Modifier.padding(top = centerY - OtterHaloSize / 2),
+                            modifier = Modifier
+                                .padding(top = centerY - OtterHaloSize / 2)
+                                .graphicsLayer {
+                                    translationY = -scroll.value.toFloat()
+                                    scaleX = scale
+                                    scaleY = scale
+                                },
                         )
                     }
                 }

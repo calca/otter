@@ -163,6 +163,7 @@ fun SettingsScreen(
             .fillMaxSize()
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
+            .pageWidth()
             .padding(horizontal = PageMargin, vertical = 24.dp)
     ) {
         // Ordine: Tema, Password, Home, Pausa, Permessi, Info — segnalato

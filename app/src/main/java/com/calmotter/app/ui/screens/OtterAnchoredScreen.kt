@@ -12,11 +12,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -87,13 +92,16 @@ import androidx.compose.ui.unit.dp
  *   silenzio. Appena si scorre, però, l'otter si stacca dal centro: ancorare
  *   e scorrere non possono valere insieme, e fra un otter fermo e del
  *   contenuto irraggiungibile vince il contenuto.
- * - **Viewport così basso che `gapAboveOtter` va a zero** (schermo molto
- *   corto, o orizzontale): si degrada a una normale colonna impilata
- *   dall'alto. Le due schermate si disallineano di [headerHeight], perché
- *   solo la Home ce l'ha. Su un telefono in verticale non succede — il gap
- *   sta sulle ~160dp anche dopo aver tolto metà di
- *   [OtterBelowReserveHeight], l'intestazione ne occupa 96 — ma è bene
- *   sapere da dove arriverebbe, se dovesse ricapitare.
+ * - **Viewport basso** (finestra divisa a metà, pieghevole o tablet in
+ *   orizzontale, telefoni piccoli): tutto ciò che sta attorno all'otter
+ *   — slot, otter, anello, stagno — si rimpicciolisce dello stesso fattore,
+ *   [otterScale], fino a metà. Lo spazio sopra lo slot non scende mai sotto
+ *   [HomeHeaderHeight], **in entrambe le schermate**: prima andava a zero e
+ *   la Home, l'unica con l'intestazione, si ritrovava l'otter 96dp più in
+ *   basso del blocco, e lo stagno (disegnato al centro calcolato) staccato
+ *   dallo slot. Quello che non ci sta comunque scorre: lo sfondo e l'otter
+ *   persistente di MainActivity seguono lo scorrimento (`scrollState`),
+ *   invece di restare fermi sopra il contenuto.
  */
 /** Identifica lo slot dell'otter nei test di composizione. */
 const val OtterSlotTestTag = "otterSlot"
@@ -119,7 +127,7 @@ fun OtterAnchoredScreen(
     // invece che dal centro del proprio, piccolo riquadro. Non è
     // sessionActive-gated qui: quella decisione resta a chi lo passa
     // (BlockScreen non passa nulla, quindi resta vuoto di default).
-    background: @Composable BoxScope.(otterCenterY: Dp) -> Unit = {},
+    background: @Composable BoxScope.(otterCenterY: Dp, otterScale: Float) -> Unit = { _, _ -> },
     header: @Composable BoxScope.() -> Unit = {},
     otter: @Composable BoxScope.() -> Unit,
     // CTA ancorata al fondo vero del viewport (stesso trattamento delle CTA
@@ -134,6 +142,10 @@ fun OtterAnchoredScreen(
     // quindi sarebbe stato un errore di compilazione subito visibile, ma
     // comunque da evitare).
     footer: @Composable BoxScope.() -> Unit = {},
+    // Passato da fuori solo da chi disegna qualcosa che deve scorrere
+    // insieme allo slot senza starci dentro: l'otter persistente di
+    // MainActivity.
+    scrollState: ScrollState = rememberScrollState(),
     below: @Composable ColumnScope.() -> Unit,
 ) {
     // calmBackground sul Box esterno a schermo pieno, non sulla colonna: il
@@ -148,23 +160,35 @@ fun OtterAnchoredScreen(
         // l'inset della barra di navigazione lo consuma già
         // `safeDrawingPadding()` qui, non serve applicarlo una seconda volta.
         BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val scale = otterScale(maxHeight)
+            val slotHeight = OtterSlotHeight * scale
             val otterCenterY = otterCenterY(maxHeight)
-            val gapAboveOtter = (otterCenterY - OtterSlotHeight / 2 - headerHeight)
+            val gapAboveOtter = (otterCenterY - slotHeight / 2 - headerHeight)
                 .coerceAtLeast(0.dp)
+            // Finestra bassa: la CTA in fondo smette di essere fissa e
+            // diventa l'ultimo elemento della colonna. Fissa, in 400dp ne
+            // occupava fino a metà e il contenuto che scorreva le passava
+            // sotto, visibile attraverso lo sfondo.
+            val footerInline = scale < 1f
 
-            Box(modifier = Modifier.fillMaxSize()) { background(otterCenterY) }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { translationY = -scrollState.value.toFloat() },
+            ) { background(otterCenterY, scale) }
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .heightIn(min = maxHeight)
+                    .pageWidth()
                     // Solo orizzontale: un padding verticale qui falserebbe il
                     // centro calcolato sopra. Lo spazio in alto lo dà
                     // [headerHeight], quello in basso se lo gestisce [below]
                     // più [footerHeight] (riservato per l'overlay, vedi sopra).
                     .padding(horizontal = horizontalPadding)
-                    .padding(bottom = footerHeight),
+                    .padding(bottom = if (footerInline) 0.dp else footerHeight),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -181,19 +205,30 @@ fun OtterAnchoredScreen(
                     // qualcuno guardando lo schermo.
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(OtterSlotHeight)
+                        .height(slotHeight)
                         .testTag(OtterSlotTestTag),
-                    contentAlignment = Alignment.Center,
-                    content = otter,
-                )
+                ) {
+                    // Il contenuto si dispone nello slot pieno (400dp) e poi
+                    // si rimpicciolisce: così chi lo disegna (fumetto in alto,
+                    // anello e otter al centro) non deve sapere nulla della
+                    // scala. A scala 1 è esattamente come prima.
+                    Box(
+                        modifier = Modifier.fillMaxSize().scaledOtterSlot(scale),
+                        contentAlignment = Alignment.Center,
+                        content = otter,
+                    )
+                }
                 below()
+                if (footerInline && footerHeight > 0.dp) {
+                    Box(modifier = Modifier.fillMaxWidth(), content = footer)
+                }
             }
 
-            if (footerHeight > 0.dp) {
+            if (!footerInline && footerHeight > 0.dp) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
+                        .pageWidth()
                         .padding(horizontal = horizontalPadding),
                     content = footer,
                 )
@@ -218,9 +253,48 @@ fun OtterAnchoredScreen(
  * che è ciò che rende identica la posizione in una schermata che
  * l'intestazione ce l'ha (Home) e in una che non ce l'ha (blocco).
  */
-internal fun otterCenterY(viewportHeight: Dp): Dp =
-    ((viewportHeight - OtterSlotHeight - OtterBelowReserveHeight) / 2).coerceAtLeast(0.dp) +
-        OtterSlotHeight / 2
+internal fun otterCenterY(viewportHeight: Dp): Dp {
+    val scale = otterScale(viewportHeight)
+    val slot = OtterSlotHeight * scale
+    val top = ((viewportHeight - slot - OtterBelowReserveHeight * scale) / 2)
+        .coerceAtLeast(HomeHeaderHeight)
+    return top + slot / 2
+}
+
+/**
+ * Di quanto rimpicciolire slot, otter e stagno in un viewport alto
+ * [viewportHeight]: 1 finché sopra c'è posto per l'intestazione della Home
+ * e sotto per [OtterBelowReserveHeight] (i telefoni in verticale), poi
+ * scende con l'altezza fino a [MinOtterScale]. Come [otterCenterY], una
+ * formula sola per tutti i chiamanti: MainActivity la usa per l'otter
+ * persistente, MainScreen per lo stagno.
+ */
+internal fun otterScale(viewportHeight: Dp): Float =
+    ((viewportHeight - HomeHeaderHeight - OtterBelowReserveHeight) / OtterSlotHeight)
+        .coerceIn(MinOtterScale, 1f)
+
+/** Sotto metà l'otter smette di essere riconoscibile; il resto scorre. */
+private const val MinOtterScale = 0.5f
+
+/**
+ * Misura il contenuto dello slot come se fosse alto [OtterSlotHeight] (e
+ * largo in proporzione), poi lo riduce di [scale] attorno al centro.
+ */
+private fun Modifier.scaledOtterSlot(scale: Float): Modifier =
+    if (scale >= 1f) this else layout { measurable, constraints ->
+        val width = (constraints.maxWidth / scale).roundToInt()
+        val height = OtterSlotHeight.roundToPx()
+        val placeable = measurable.measure(Constraints.fixed(width, height))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeable.placeWithLayer(
+                (constraints.maxWidth - width) / 2,
+                (constraints.maxHeight - height) / 2,
+            ) {
+                scaleX = scale
+                scaleY = scale
+            }
+        }
+    }
 
 /**
  * Stima fissa e condivisa di quanto pesa, visivamente, il contenuto sotto

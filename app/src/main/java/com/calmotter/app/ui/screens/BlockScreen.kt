@@ -45,6 +45,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -120,6 +122,9 @@ fun BlockScreen(
     // l'oscillazione dev'essere la *stessa* istanza, non una nuova con la
     // propria fase — vedi il commento al punto d'uso.
     otterFloatOffset: State<Float>? = null,
+    // Come in [MainScreen]: l'otter persistente di MainActivity segue lo
+    // scorrimento quando la finestra è bassa.
+    otterScrollState: ScrollState = rememberScrollState(),
 ) {
     val context = LocalContext.current
 
@@ -230,6 +235,7 @@ fun BlockScreen(
             onDone = exit,
             drawOtter = drawOtter,
             otterFloatOffset = otterFloatOffset,
+            scrollState = otterScrollState,
         )
         return
     }
@@ -242,6 +248,7 @@ fun BlockScreen(
     // un'intestazione questa schermata non ce l'ha.
     OtterAnchoredScreen(
         horizontalPadding = PageMargin,
+        scrollState = otterScrollState,
         // 48dp di bottone + 12dp di distacco dal contenuto sopra + 24dp di
         // margine dal fondo vero dello schermo — stessi tre numeri usati
         // dentro [footer] qui sotto, ripetuti qui perché la colonna
@@ -629,6 +636,7 @@ private fun ReleaseOthersStep(
     // in un'altra posizione, e in Home se ne vedevano due — segnalato.
     drawOtter: Boolean,
     otterFloatOffset: State<Float>?,
+    scrollState: ScrollState,
 ) {
     DisposableEffect(groupTag) {
         GroupPauseHceService.pendingMarker = groupPauseUnlockToken(groupTag)
@@ -645,6 +653,7 @@ private fun ReleaseOthersStep(
     // quando questo passo prende il posto del blocco.
     OtterAnchoredScreen(
         horizontalPadding = PageMargin,
+        scrollState = scrollState,
         otter = {
             if (drawOtter) {
                 val floatOffset = otterFloatOffset ?: rememberOtterFloatOffset(periodMillis = 5200)
