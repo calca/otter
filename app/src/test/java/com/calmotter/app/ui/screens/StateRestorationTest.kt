@@ -49,6 +49,23 @@ class StateRestorationTest {
         compose.onNodeWithText("letto al parco").assertExists()
         compose.onNodeWithText(context.getString(R.string.mood_calm)).assertIsSelected()
     }
+
+    /**
+     * Lo scanner QR di "Unisciti" non torna alla lobby: su un pieghevole o
+     * in finestra divisa basta ridimensionare per ricreare l'Activity.
+     */
+    @Test
+    fun theQrScannerSurvivesRecreation() {
+        val tester = StateRestorationTester(compose)
+        tester.setContent { GroupPauseJoinScreen(onJoined = { _, _, _, _ -> }, onCancel = {}) }
+
+        compose.onNodeWithText(context.getString(R.string.group_pause_join_code_link), substring = true).performClick()
+        compose.onNodeWithText(context.getString(R.string.group_pause_manual_entry_link)).assertExists()
+
+        tester.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText(context.getString(R.string.group_pause_manual_entry_link)).assertExists()
+    }
 }
 
 /** L'editor di una pausa programmata resta aperto, non torna all'elenco. */

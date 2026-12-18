@@ -193,7 +193,7 @@ internal fun PondOtter(
  * alcuno stato animato, quindi Compose la disegna una volta e la riusa.
  */
 @Composable
-internal fun PondStill(centerY: Dp, modifier: Modifier = Modifier) {
+internal fun PondStill(centerY: Dp, modifier: Modifier = Modifier, scale: Float = 1f) {
     val ringColor = MaterialTheme.colorScheme.tertiary
     val brightColor = MaterialTheme.colorScheme.surfaceBright
 
@@ -216,10 +216,12 @@ internal fun PondStill(centerY: Dp, modifier: Modifier = Modifier) {
         // precedenti sbagliavano proprio qui, una invertendo l'ordine e
         // l'altra scambiando il disco pallido interno per l'alone che
         // [OtterZenMark] si disegna da sé.
-        val innerPaleRadius = 54.dp.toPx()
-        val whiteRadius = 91.dp.toPx()
-        val paleRadius = 121.dp.toPx()
-        val veilRadius = 151.dp.toPx()
+        // `scale`: stessa riduzione dello slot nelle finestre basse, vedi
+        // [otterScale].
+        val innerPaleRadius = 54.dp.toPx() * scale
+        val whiteRadius = 91.dp.toPx() * scale
+        val paleRadius = 121.dp.toPx() * scale
+        val veilRadius = 151.dp.toPx() * scale
         drawCircle(color = ringColor, radius = veilRadius, center = center, alpha = 0.28f)
         drawCircle(color = ringColor, radius = paleRadius, center = center, alpha = 0.75f)
         drawCircle(color = brightColor, radius = whiteRadius, center = center)
@@ -247,7 +249,7 @@ internal fun PondStill(centerY: Dp, modifier: Modifier = Modifier) {
  * limite dello schermo, non come un cerchio che si taglia di netto.
  */
 @Composable
-internal fun AmbientRipples(centerY: Dp, restartKey: Int, modifier: Modifier = Modifier) {
+internal fun AmbientRipples(centerY: Dp, restartKey: Int, modifier: Modifier = Modifier, scale: Float = 1f) {
     // **Lo stagno si acquieta.** Dopo [SCENE_QUIET_AFTER_MILLIS] le onde
     // svaniscono e l'animazione si ferma del tutto: a schermata ferma il
     // consumo va a zero invece di restare lì a ridipingere per sempre.
@@ -289,7 +291,7 @@ internal fun AmbientRipples(centerY: Dp, restartKey: Int, modifier: Modifier = M
     Canvas(modifier = modifier) {
         val t = tState.value
         val center = Offset(size.width / 2f, centerY.toPx())
-        val veilRadius = 151.dp.toPx()
+        val veilRadius = 151.dp.toPx() * scale
         // Quanto cresce un anello prima di spegnersi. **Non** piu'
         // `size.height / 1.1` (circa 865dp): a quella velocita' l'onda usciva
         // dallo schermo dopo un quinto della sua vita e le altre due
@@ -297,7 +299,7 @@ internal fun AmbientRipples(centerY: Dp, restartKey: Int, modifier: Modifier = M
         // ce ne sono sempre tre. Con 300dp l'ultimo arco e' ancora dentro i
         // bordi quando svanisce, quindi se ne vedono due o tre insieme, che e'
         // cio' che fa uno stagno.
-        val maxExtra = 300.dp.toPx()
+        val maxExtra = 300.dp.toPx() * scale
 
         // Tre anelli sfasati, ciascuno con la sua vita indipendente. Ogni
         // anello imita ciò che fa un'increspatura vera:

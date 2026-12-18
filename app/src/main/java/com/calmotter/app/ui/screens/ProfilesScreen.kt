@@ -56,7 +56,7 @@ fun ProfilesScreen(
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().pageWidth()) {
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 8.dp),

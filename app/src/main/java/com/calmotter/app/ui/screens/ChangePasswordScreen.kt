@@ -103,6 +103,7 @@ fun ChangePasswordScreen(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
+            .pageWidth()
             .padding(horizontal = PageMargin, vertical = 24.dp)
     ) {
         Column(

@@ -140,7 +140,7 @@ fun AllowedAppsScreen(
     PullToRefreshBox(
         isRefreshing = isLoading,
         onRefresh = onRefresh,
-        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().pageWidth(),
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

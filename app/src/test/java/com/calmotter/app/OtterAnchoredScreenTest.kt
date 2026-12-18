@@ -16,6 +16,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmotter.app.ui.screens.HomeHeaderHeight
 import com.calmotter.app.ui.screens.OtterAnchoredScreen
 import com.calmotter.app.ui.screens.OtterSlotTestTag
+import com.calmotter.app.ui.screens.otterScale
+import com.calmotter.app.ui.screens.otterCenterY
+import com.calmotter.app.ui.screens.OtterSlotHeight
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -121,29 +124,32 @@ class OtterAnchoredScreenTest {
     }
 
     /**
-     * Il caso limite, messo per iscritto invece che lasciato come sorpresa.
-     *
-     * Su uno schermo così corto che lo spazio sopra l'otter andrebbe
-     * negativo, [OtterAnchoredScreen] lo azzera e la colonna si impila
-     * dall'alto: lì l'intestazione **torna** a spostare l'otter, e le due
-     * schermate si disallineano proprio di quella. È scritto nel commento di
-     * quel file; questo test lo rende una cosa che si nota se cambia, e
-     * spiega anche perché gli altri due dichiarano un viewport da telefono.
+     * Finestra bassa (metà schermo, orizzontale): prima lo spazio sopra lo
+     * slot andava a zero e l'intestazione della Home tornava a spostare
+     * l'otter di 96dp rispetto al blocco. Ora lo spazio sopra non scende
+     * sotto [HomeHeaderHeight] in nessuna delle due schermate, e lo slot si
+     * rimpicciolisce con [otterScale].
      */
     @Test
     @Config(qualifiers = "w411dp-h400dp")
-    fun `su uno schermo troppo corto l'intestazione torna a spostare l'otter`() {
+    fun `su uno schermo corto l'otter resta allineato e si rimpicciolisce`() {
         val (conIntestazione, senzaIntestazione) = misura(
             primo = HomeHeaderHeight to 200.dp,
             secondo = 0.dp to 200.dp,
         )
 
+        assertEquals(conIntestazione.top.toDouble(), senzaIntestazione.top.toDouble(), 0.5)
         assertEquals(
-            "Degradato: la colonna si impila dall'alto e l'otter scende " +
-                "dell'altezza dell'intestazione.",
-            (conIntestazione.top - senzaIntestazione.top).toDouble(),
-            (HomeHeaderHeight.value * densita).toDouble(),
-            2.0,
+            "Lo slot si riduce dello stesso fattore usato da MainActivity e dallo stagno.",
+            (OtterSlotHeight.value * otterScale(400.dp) * densita).toDouble(),
+            conIntestazione.height.toDouble(),
+            1.0,
+        )
+        assertEquals(
+            "Il centro dello slot è quello che usano l'otter persistente e lo stagno.",
+            (otterCenterY(400.dp).value * densita).toDouble(),
+            conIntestazione.center.y.toDouble(),
+            1.0,
         )
     }
 }

@@ -1,1 +1,1 @@
-Calm Otter si può usare anche da soli: al primo avvio scegli "Solo io" e non serve nessuna password. Per chiudere una pausa prima aspetti qualche minuto (in emergenza, subito). Con una persona di fiducia funziona come prima. La password si può aggiungere o togliere quando vuoi dalle Impostazioni.
+Calm Otter ora sta bene anche su tablet e pieghevoli: in finestra divisa o in orizzontale la lontra si rimpicciolisce e niente si sovrappone, e sugli schermi larghi le pagine restano centrate. Il lettore QR di Tempo insieme non si chiude più se giri o pieghi il telefono.

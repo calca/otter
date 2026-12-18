@@ -184,6 +184,10 @@ fun MainScreen(
     // oscillazione deve proseguire anche in [BlockScreen], null quando questa
     // schermata è sola e può gestirsela da sé.
     otterFloatOffset: State<Float>? = null,
+    // Lo scorrimento della pagina, issato in MainActivity perché l'otter
+    // persistente lo deve seguire quando la finestra è bassa e la Home
+    // scorre (vedi [OtterAnchoredScreen]).
+    otterScrollState: ScrollState = rememberScrollState(),
     // Issati in [MainActivity][com.calmotter.app.MainActivity] perché servono
     // anche all'otter persistente, che vive fuori di qui: la durata scelta è
     // ciò che il tocco avvia, il dialogo dei permessi è ciò che il tocco
@@ -258,6 +262,7 @@ fun MainScreen(
     OtterAnchoredScreen(
         horizontalPadding = PageMargin,
         headerHeight = HomeHeaderHeight,
+        scrollState = otterScrollState,
         // Stessa riserva di BlockScreen: il bottone in fondo cade nello
         // stesso punto di "Sblocca", e alla partenza della pausa l'uno
         // sfuma nell'altro senza spostarsi. Solo fuori pausa: durante una
@@ -301,16 +306,17 @@ fun MainScreen(
                     .heightIn(min = 48.dp),
             )
         },
-        background = { otterCenterY ->
+        background = { otterCenterY, otterScale ->
             // Solo qui, non nella schermata di blocco (che non passa questo
             // slot): le increspature sono l'attesa di avviare una pausa, non
             // qualcosa da mostrare mentre è in corso — vedi anche
             // [AmbientRipples].
             if (!sessionActive) {
-                PondStill(centerY = otterCenterY, modifier = Modifier.fillMaxSize())
+                PondStill(centerY = otterCenterY, scale = otterScale, modifier = Modifier.fillMaxSize())
                 AmbientRipples(
                     centerY = otterCenterY,
                     restartKey = resumeSignal,
+                    scale = otterScale,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

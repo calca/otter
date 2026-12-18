@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +80,33 @@ private sealed class JoinFlowStep {
     data class Countdown(val recipe: GroupPauseRecipe, val hostName: String? = null) : JoinFlowStep()
 }
 
+private val JoinFlowStepSaver = listSaver<JoinFlowStep, Any?>(
+    save = { step ->
+        when (step) {
+            JoinFlowStep.Live -> listOf("live")
+            JoinFlowStep.QrOrCode -> listOf("qr")
+            is JoinFlowStep.Countdown -> with(step.recipe) {
+                listOf("countdown", durationMinutes, startAtEpochMillis, groupTag, activityId, step.hostName)
+            }
+        }
+    },
+    restore = { saved ->
+        when (saved[0]) {
+            "qr" -> JoinFlowStep.QrOrCode
+            "countdown" -> JoinFlowStep.Countdown(
+                GroupPauseRecipe(
+                    durationMinutes = saved[1] as Int,
+                    startAtEpochMillis = saved[2] as Long,
+                    groupTag = saved[3] as Int,
+                    activityId = saved[4] as Int,
+                ),
+                hostName = saved[5] as String?,
+            )
+            else -> JoinFlowStep.Live
+        }
+    },
+)
+
 /**
  * Unisciti al Tempo Insieme: la lobby dal vivo (Bluetooth+NFC — vedi
  * GroupPauseBluetoothLobbyJoinScreen) è il punto di ingresso predefinito;
@@ -99,7 +127,12 @@ fun GroupPauseJoinScreen(
     onJoined: (durationMinutes: Int, companions: List<String>, groupTag: Int, activityId: Int) -> Unit,
     onCancel: () -> Unit,
 ) {
-    var step by remember { mutableStateOf<JoinFlowStep>(JoinFlowStep.Live) }
+    // Salvabile: ruotando, piegando o ridimensionando la finestra l'Activity
+    // viene ricreata, e con `remember` lo scanner QR (o il conto alla
+    // rovescia) tornava alla lobby.
+    var step by rememberSaveable(stateSaver = JoinFlowStepSaver) {
+        mutableStateOf<JoinFlowStep>(JoinFlowStep.Live)
+    }
 
     when (val current = step) {
         JoinFlowStep.Live -> GroupPauseBluetoothLobbyJoinScreen(
@@ -360,6 +393,7 @@ private fun ScanFullScreen(
                     .fillMaxSize()
                     .calmBackground()
                     .safeDrawingPadding()
+                    .pageWidth()
                     .padding(32.dp)
             ) {
                 Column(

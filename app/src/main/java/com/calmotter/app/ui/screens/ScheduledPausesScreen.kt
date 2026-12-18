@@ -123,7 +123,7 @@ fun ScheduledPausesScreen(
     // Introduzione di una riga: la regola della protezione la spiega la
     // pagina di modifica, accanto all'interruttore (review UI: erano cinque
     // righe prima di qualunque pausa).
-    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().pageWidth()) {
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -273,7 +273,8 @@ fun ScheduleEditorScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .safeDrawingPadding(),
+            .safeDrawingPadding()
+            .pageWidth(),
     ) {
         Column(
             modifier = Modifier

@@ -144,7 +144,7 @@ fun OnboardingScreen(
     // sull'unico step con campi di testo (password) la tastiera copriva
     // Back/Next senza ridimensionare il layout, costringendo a chiuderla a
     // mano per proseguire — il "si perde il focus" segnalato.
-    Column(modifier = Modifier.fillMaxSize().calmBackground().safeDrawingPadding().imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().calmBackground().safeDrawingPadding().imePadding().pageWidth()) {
         StepIndicator(
             stepCount = steps.size,
             activeIndex = currentIndex,
