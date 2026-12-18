@@ -1,0 +1,1 @@
+Calm Otter now fits tablets and foldables: in split screen or landscape the otter gets smaller and nothing overlaps, and on wide screens pages stay centered. The Time together QR scanner no longer closes when you rotate or fold the phone.
