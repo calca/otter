@@ -125,9 +125,10 @@ stays disabled until one is chosen.
    - the Settings row SHALL read "Add a password", opening the password page
      without the "current password" field.
 4. WHEN a password is set THEN the password page SHALL offer "Remove
-   password" (a quiet text button, not the main CTA): it needs the current
-   password, asks for confirmation (saying the pause will then end early only
-   by waiting or in an emergency), and on success goes back to "Just me".
+   password" (a quiet text button, not the main CTA): it opens one dialog
+   that says the pause will then end early only by waiting or in an
+   emergency and asks for the current password there, and on success goes
+   back to "Just me".
    A wrong password counts as a failed attempt, as when changing it.
 5. The first step SHALL show three rows with an icon (apps stop,
    notifications go quiet, a pact not a cage) instead of one sentence.

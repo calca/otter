@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
@@ -120,7 +119,7 @@ fun ChangePasswordScreen(
 
             if (hasPassword) PasswordOutlinedTextField(
                 value = current,
-                onValueChange = { current = it },
+                onValueChange = { current = it; errorMessage = "" },
                 label = stringResource(R.string.hint_current_password),
                 enabled = !busy,
                 modifier = Modifier
@@ -134,7 +133,7 @@ fun ChangePasswordScreen(
             // non durante l'intero isLockedOut.
             PasswordOutlinedTextField(
                 value = new1,
-                onValueChange = { new1 = it },
+                onValueChange = { new1 = it; errorMessage = "" },
                 label = stringResource(R.string.hint_new_password),
                 enabled = !isChanging,
                 modifier = Modifier
@@ -144,7 +143,7 @@ fun ChangePasswordScreen(
 
             PasswordOutlinedTextField(
                 value = new2,
-                onValueChange = { new2 = it },
+                onValueChange = { new2 = it; errorMessage = "" },
                 label = stringResource(R.string.hint_confirm_password),
                 enabled = !isChanging,
                 modifier = Modifier
@@ -162,17 +161,17 @@ fun ChangePasswordScreen(
 
             // Tornare a "Solo io" (specs/onboarding-and-password/): un'azione
             // distruttiva, quindi un bottone di testo sotto i campi e non il
-            // posto del bottone principale. Serve la password attuale, come
-            // per cambiarla, e una conferma.
+            // posto del bottone principale. Apre un dialogo suo che spiega
+            // cosa cambia e chiede la password attuale: non dipende dai campi
+            // della pagina, che servono a cambiarla (rivisto il 2026-12-18:
+            // prima andava scritta qui sopra, con un errore se mancava che
+            // restava a schermo, e la verifica arrivava solo dopo "Rimuovi").
             if (hasPassword) {
-                val needsCurrentText = stringResource(R.string.remove_password_needs_current)
                 TextButton(
                     enabled = !busy,
-                    onClick = {
-                        if (current.isEmpty()) errorMessage = needsCurrentText else showRemoveConfirm = true
-                    },
+                    onClick = { errorMessage = ""; showRemoveConfirm = true },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 16.dp).heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.remove_password))
                 }
@@ -180,43 +179,22 @@ fun ChangePasswordScreen(
         }
 
         if (showRemoveConfirm) {
-            val wrongCurrentText = stringResource(R.string.wrong_current_password)
             val removedText = stringResource(R.string.password_removed)
             val minutes = remember { SlowExitManager.getInstance(context).waitMinutes() }
-            AlertDialog(
-                onDismissRequest = { showRemoveConfirm = false },
-                title = { Text(stringResource(R.string.remove_password_title)) },
-                text = { Text(pluralStringResource(R.plurals.remove_password_body, minutes, minutes)) },
-                confirmButton = {
-                    TextButton(
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        onClick = {
-                            showRemoveConfirm = false
-                            if (passwordManager.isLockedOut()) {
-                                isLockedOut = true
-                                return@TextButton
-                            }
-                            scope.launch {
-                                isChanging = true
-                                val valid = withContext(Dispatchers.Default) { passwordManager.verify(current) }
-                                isChanging = false
-                                if (valid) {
-                                    passwordManager.chooseSolo()
-                                    withContext(Dispatchers.Main) {
-                                        Toast.makeText(context, removedText, Toast.LENGTH_SHORT).show()
-                                        onDone()
-                                    }
-                                } else {
-                                    current = ""
-                                    errorMessage = wrongCurrentText
-                                    if (passwordManager.isLockedOut()) isLockedOut = true
-                                }
-                            }
-                        },
-                    ) { Text(stringResource(R.string.remove_password_confirm)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showRemoveConfirm = false }) { Text(stringResource(android.R.string.cancel)) }
+            PasswordVerifyDialog(
+                passwordManager = passwordManager,
+                title = stringResource(R.string.remove_password_title),
+                confirmLabel = stringResource(R.string.remove_password_confirm),
+                message = pluralStringResource(R.plurals.remove_password_body, minutes, minutes),
+                onDismiss = { showRemoveConfirm = false },
+                onVerified = {
+                    passwordManager.chooseSolo()
+                    // Il Toast vuole il thread principale: sotto Robolectric
+                    // il dialogo può richiamare da un altro.
+                    scope.launch(Dispatchers.Main) {
+                        Toast.makeText(context, removedText, Toast.LENGTH_SHORT).show()
+                        onDone()
+                    }
                 },
             )
         }
