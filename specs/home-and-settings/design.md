@@ -192,6 +192,29 @@ times they stopped matching, is in `app-blocking-and-home-lock/design.md`
 ("The otter has to be in the same place, or it slides") and in the
 container's own doc comment.
 
+### Short windows and large screens (Play "Adaptive ready", from 1.11)
+
+On a short viewport (split screen, a foldable or tablet in landscape, small
+phones) the 400dp slot used to take the whole height: the otter sat on the
+duration pills and the pinned CTA covered the content scrolling under it.
+Now one factor, `otterScale(viewportHeight)`, shrinks slot, otter, ring and
+pond together (down to 0.5); it is 1 whenever the header, the slot and
+`OtterBelowReserveHeight` fit, i.e. on every phone in portrait, so the
+phone goldens did not change. The space above the slot never drops below
+`HomeHeaderHeight` on either screen, so Home and block still agree. When
+the scale is below 1 the footer CTA becomes the last item of the scrolling
+column instead of a pinned overlay. The pond background and MainActivity's
+persistent otter follow the column's scroll (`scrollState`, hoisted in
+MainActivity, one per screen) through `graphicsLayer`, so nothing drifts
+off the slot when the page scrolls.
+
+Every page's content is capped at `MaxPageWidth` (600dp) and centred with
+`Modifier.pageWidth()` (in `CalmBackground.kt`), placed after
+`verticalScroll` so the empty side margins still scroll; backgrounds stay
+full width. `LargeScreenScreenshotTest` keeps goldens of the main screens at
+673x841 (foldable open), 1280x800 (tablet), 841x400 and 420x420 (half
+windows).
+
 This replaced three earlier passes' worth of layout, each of which fixed a
 real complaint and left a fragile arrangement behind:
 

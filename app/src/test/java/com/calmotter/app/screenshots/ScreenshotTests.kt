@@ -84,7 +84,7 @@ import kotlin.random.Random
  * con lo stesso colore della palette.
  */
 @Composable
-private fun WindowBackground(content: @Composable () -> Unit) {
+internal fun WindowBackground(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
 }
 
