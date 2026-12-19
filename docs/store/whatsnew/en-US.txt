@@ -1,1 +1,1 @@
-Removing the password is simpler: "Remove password" opens a single box that explains what changes and asks for the current password right there. Errors no longer stay on screen after you fix them. Plus everything from 1.11 for tablets and foldables.
+The pebble: pair any NFC tag (a sticker, a card, a keyring) and leave it somewhere else. To end a pause early, go and get it and hold it to the phone. The password, the wait and the emergency exit stay. Also, the pause page no longer scrolls on slightly shorter phones.
