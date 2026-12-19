@@ -1,5 +1,6 @@
 package com.calmotter.app.ui.screens
 
+import android.widget.Toast
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.mutableFloatStateOf
@@ -11,6 +12,8 @@ import com.calmotter.app.nfc.GroupPauseHceService
 import com.calmotter.app.bluetooth.groupPauseUnlockToken
 import androidx.compose.material3.TextButton
 import com.calmotter.app.nfc.GroupPauseNfcReader
+import com.calmotter.app.nfc.NfcTagReader
+import com.calmotter.app.NfcKeyManager
 import androidx.compose.runtime.DisposableEffect
 import android.os.Looper
 import android.os.Handler
@@ -141,6 +144,7 @@ fun BlockScreen(
             session = sessionManager,
             slowExit = SlowExitManager.getInstance(context),
             nfcAvailable = activity != null && NfcAdapter.getDefaultAdapter(context) != null,
+            nfcKey = NfcKeyManager.getInstance(context),
         )
     }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
@@ -547,16 +551,38 @@ fun BlockScreen(
     // soddisfano la stessa affordance, senza un selettore in mezzo. Vince
     // quella che accade prima.
 
-    // Rilascio da parte dell'host (specs/group-pause/): il lettore NFC resta
-    // acceso finché il dialogo di sblocco è aperto, così avvicinare il
-    // telefono dell'host è un secondo modo di uscire. Le regole (solo chi si
-    // è unito, solo per questa pausa) sono in BlockSessionController.
-    if (showUnlockDialog && controller.canBeReleasedByNfc) {
-        DisposableEffect(Unit) {
-            val reader = GroupPauseNfcReader(activity!!)
-            reader.start { payload ->
+    // Un solo lettore NFC per le due strade che passano da un tocco:
+    // - la chiave (specs/nfc-key/): sempre, finché la schermata della pausa è
+    //   a video — si va a prenderla e la si avvicina, senza aprire niente;
+    // - il rilascio da parte dell'host (specs/group-pause/): solo mentre il
+    //   dialogo di sblocco è aperto. Le regole (solo chi si è unito, solo per
+    //   questa pausa) sono in BlockSessionController.
+    // Un tag che non è la chiave né un telefono che rilascia lo si dice, così
+    // non sembra che l'NFC non funzioni.
+    val listenForKey = controller.canUseNfcKey
+    val listenForRelease = showUnlockDialog && controller.canBeReleasedByNfc
+    if (listenForKey || listenForRelease) {
+        val notTheKeyText = stringResource(R.string.nfc_key_not_this)
+        DisposableEffect(listenForKey, listenForRelease) {
+            val reader = NfcTagReader(activity!!)
+            reader.start { tag ->
+                // Su questo thread solo la lettura (I/O bloccante); le
+                // decisioni sul thread principale.
+                val marker = if (listenForRelease) GroupPauseNfcReader.readMarker(tag) else null
+                val tagId = tag.id ?: ByteArray(0)
                 mainHandler.post {
-                    if (controller.releaseByNfc(payload)) onUnlocked()
+                    if (listenForKey) {
+                        controller.unlockWithKey(tagId)?.let { offerRelease ->
+                            showUnlockDialog = false
+                            exitAfterEarlyEnd(offerRelease)
+                            return@post
+                        }
+                    }
+                    if (marker != null && controller.releaseByNfc(marker)) {
+                        onUnlocked()
+                        return@post
+                    }
+                    if (listenForKey) Toast.makeText(context, notTheKeyText, Toast.LENGTH_SHORT).show()
                 }
             }
             onDispose { reader.stop() }
@@ -582,7 +608,11 @@ fun BlockScreen(
             onEmergency = { showEmergencyConfirm = true },
             // Il secondo modo va detto, altrimenti resta scopribile solo per
             // caso: il lettore NFC è già attivo mentre questo dialogo è aperto.
-            message = if (controller.canBeReleasedByNfc) stringResource(R.string.unlock_or_tap_hint) else null,
+            message = when {
+                controller.canUseNfcKey -> stringResource(R.string.nfc_key_unlock_hint)
+                controller.canBeReleasedByNfc -> stringResource(R.string.unlock_or_tap_hint)
+                else -> null
+            },
             onVerified = {
                 showUnlockDialog = false
                 exitAfterEarlyEnd(controller.unlockWithPassword())

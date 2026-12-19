@@ -42,6 +42,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.em
 import com.calmotter.app.ScheduleManager
 import com.calmotter.app.SlowExitManager
+import com.calmotter.app.NfcKeyManager
+import com.calmotter.app.nfc.NfcTagReader
 import com.calmotter.app.OtterHint
 import com.calmotter.app.ui.mascot.OtterTapMark
 import com.calmotter.app.WeeklySummary
@@ -157,6 +159,12 @@ fun SettingsScreen(
     LaunchedEffect(resumeSignal) { slowExitEnabled = slowExitManager.isEnabled() }
     var showSlowExitPassword by rememberSaveable { mutableStateOf(false) }
     var showSlowExitChoice by rememberSaveable { mutableStateOf(false) }
+    // Chiave NFC (specs/nfc-key/): la riga c'è solo se il telefono ha l'NFC.
+    val nfcKeyManager = remember { NfcKeyManager.getInstance(context) }
+    val nfcSupported = remember { NfcTagReader.isSupported(context as? android.app.Activity) }
+    var hasNfcKey by remember { mutableStateOf(nfcKeyManager.hasKey()) }
+    var showNfcKeyPassword by rememberSaveable { mutableStateOf(false) }
+    var showNfcKeyDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -231,6 +239,23 @@ fun SettingsScreen(
                         )
                     },
                 )
+                if (nfcSupported) {
+                    RowDivider()
+                    // Chiave NFC (specs/nfc-key/): dietro la password, come l'uscita lenta.
+                    SettingsActionRow(
+                        label = stringResource(R.string.settings_nfc_key_label),
+                        value = stringResource(if (hasNfcKey) R.string.settings_nfc_key_set else R.string.settings_nfc_key_none),
+                        onClick = { showNfcKeyPassword = true },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_nfc_key),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                }
                 RowDivider()
                 SettingsActionRow(
                     label = stringResource(R.string.relax_sound_label),
@@ -387,6 +412,22 @@ fun SettingsScreen(
         }
     }
 
+    if (showNfcKeyPassword) {
+        PasswordVerifyDialog(
+            passwordManager = passwordManager,
+            title = stringResource(R.string.settings_nfc_key_label),
+            confirmLabel = stringResource(R.string.confirm),
+            onDismiss = { showNfcKeyPassword = false },
+            onVerified = { showNfcKeyDialog = true },
+        )
+    }
+    if (showNfcKeyDialog) {
+        NfcKeyDialog(
+            nfcKey = nfcKeyManager,
+            onDismiss = { showNfcKeyDialog = false },
+            onChanged = { hasNfcKey = nfcKeyManager.hasKey() },
+        )
+    }
     if (showSlowExitPassword) {
         PasswordVerifyDialog(
             passwordManager = passwordManager,

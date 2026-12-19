@@ -35,6 +35,7 @@ everything described is live in `main` today.
 - [`surprise-pauses/`](surprise-pauses/requirements.md) — a scheduled pause that starts at a random moment inside a window
 - [`usage-pause/`](usage-pause/requirements.md) — a pause that starts by itself after a stretch of continuous use
 - [`breath-before/`](breath-before/requirements.md) — outside a pause, opening an app the person picked shows one breath first, then "Let it go" / "Open" / "Pause for 10 minutes"; off by default, no new permission
+- [`nfc-key/`](nfc-key/requirements.md) — any NFC tag paired as the pause key: hold it to the pause screen to end early; password, wait and emergency stay
 
 Each feature has:
 - `requirements.md` — user stories with EARS-style acceptance criteria (WHEN/THE SYSTEM SHALL), matching current behavior

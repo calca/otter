@@ -648,4 +648,22 @@
     </plurals>
     <string name="settings_slow_exit_label_solo">Attesa per uscire prima</string>
     <string name="settings_slow_exit_dialog_body_solo">Senza password, una pausa si chiude prima del tempo dopo questa attesa (in emergenza, subito). Più è lunga, più la pausa tiene.</string>
+    <!-- Chiave NFC (specs/nfc-key/) -->
+    <string name="history_item_nfc_key">Chiusa con la chiave</string>
+    <string name="nfc_key_not_this">Questa non è la chiave della pausa</string>
+    <string name="nfc_key_unlock_hint">…oppure avvicina la chiave NFC al telefono</string>
+    <string name="settings_nfc_key_label">Chiave NFC</string>
+    <string name="settings_nfc_key_none">Nessuna</string>
+    <string name="settings_nfc_key_set">Associata</string>
+    <string name="nfc_key_pair_title">Una chiave per le pause</string>
+    <string name="nfc_key_pair_body">Avvicina al telefono un tag NFC: un adesivo, una tessera, un portachiavi. Poi lascialo lontano: per chiudere prima una pausa basterà andare a prenderlo e avvicinarlo di nuovo. Password, attesa ed emergenza restano come sono.</string>
+    <string name="nfc_key_waiting">In attesa del tag…</string>
+    <string name="nfc_key_paired">Chiave associata</string>
+    <string name="nfc_key_paired_body">Per chiudere prima una pausa, avvicina la chiave al telefono mentre la pausa è a schermo.</string>
+    <string name="nfc_key_change">Cambia chiave</string>
+    <string name="nfc_key_remove">Rimuovi</string>
+    <string name="nfc_key_removed">Chiave rimossa</string>
+    <string name="nfc_key_turn_on">L\'NFC è spento. Accendilo per leggere il tag.</string>
+    <string name="nfc_key_open_settings">Accendi l\'NFC</string>
+    <string name="nfc_key_no_id">Questo tag non ha un identificativo: provane un altro.</string>
 </resources>
