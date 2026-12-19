@@ -327,7 +327,87 @@ class StoreScreenshotsTest(private val lang: String) {
         }
     }
 
-    @Test fun s1Block() = pause()
+    @Test fun s1Block() = hero()
+
+    /**
+     * La prima, rifatta il 2026-12-19 per fare impressione: una promessa
+     * grande ("Metti giù il telefono"), sotto cosa succede davvero, e il
+     * telefono con la pausa inquadrata sull'otter e sul tempo che resta
+     * (la parte alta della schermata è vuota per scelta, e nella miniatura
+     * di Play sembrava un telefono spento). Le versioni da pieghevole
+     * restano [pause].
+     */
+    private fun hero() {
+        AllowedAppsManager.getInstance(context).setGeneralSound(RelaxSound.RAIN)
+        SessionManager.getInstance(context).startSession(60)
+        val format = ShotFormat.PHONE
+        RuntimeEnvironment.setQualifiers("$uiLocale-${format.qualifiers}")
+        val title = t("Metti giù\nil telefono", "Put the phone\ndown", "Deja el móvil\na un lado", "Posez\nle téléphone",
+            "Leg das Handy\nweg", "Largue\no celular", "スマホを\n置こう", "放下\n手机")
+        val sub = t("Le app si fermano, le notifiche tacciono. Chiamate e sveglie passano.",
+            "Apps stop, notifications go quiet. Calls and alarms still get through.",
+            "Las apps se detienen y las notificaciones callan. Llamadas y alarmas pasan.",
+            "Les applis s'arrêtent, les notifications se taisent. Appels et alarmes passent.",
+            "Apps halten an, Benachrichtigungen schweigen. Anrufe und Wecker kommen durch.",
+            "Os apps param e as notificações silenciam. Chamadas e alarmes passam.",
+            "アプリは止まり、通知は静かに。\n電話とアラームは届きます。",
+            "应用停下，通知安静。\n来电和闹钟照常。")
+        compose.setContent {
+            CalmOtterTheme(appTheme = AppTheme.STILL_WATER) {
+                val colors = MaterialTheme.colorScheme
+                Box(modifier = Modifier.fillMaxSize().background(colors.primary)) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val c = Offset(size.width / 2, size.height * 0.68f)
+                        listOf(1.1f, 0.85f, 0.6f).forEach { r ->
+                            drawCircle(colors.onPrimary.copy(alpha = 0.07f), radius = size.width * r, center = c, style = Stroke(1.5.dp.toPx()))
+                        }
+                    }
+                    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        BasicText(
+                            title,
+                            style = MaterialTheme.typography.displaySmall.copy(
+                                color = colors.onPrimary, fontWeight = FontWeight.ExtraBold,
+                                lineHeight = 1.08.em, textAlign = TextAlign.Center,
+                            ),
+                            maxLines = 2,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = 46.sp, stepSize = 1.sp),
+                            modifier = Modifier.fillMaxWidth().height(140.dp).padding(start = 20.dp, end = 20.dp, top = 34.dp),
+                        )
+                        BasicText(
+                            sub,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                color = colors.onPrimary.copy(alpha = 0.88f), lineHeight = 1.3.em, textAlign = TextAlign.Center,
+                            ),
+                            maxLines = 3,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 17.sp, stepSize = 0.5.sp),
+                            modifier = Modifier.fillMaxWidth().height(74.dp).padding(start = 36.dp, end = 36.dp, top = 8.dp),
+                        )
+                        Box(
+                            modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.dp)
+                                .wrapContentHeight(Alignment.Top, unbounded = true),
+                            contentAlignment = Alignment.TopCenter,
+                        ) {
+                            Phone(scale = 0.8f, screenWidth = format.deviceW, screenHeight = format.deviceH) {
+                                // Inquadra l'otter e il tempo: la parte alta vuota esce dal telefono.
+                                Box(modifier = Modifier.fillMaxSize().offset(y = (-150).dp)) {
+                                    BlockScreen(
+                                        sessionManager = SessionManager.getInstance(context),
+                                        passwordManager = PasswordManager.getInstance(context),
+                                        phraseText = ui("“Guarda fuori dalla finestra. Il mondo è ancora lì.”",
+                                            "“Look out the window. The world is still there.”", "“看看窗外，世界还在那里。”"),
+                                        onExpiredImmediately = {},
+                                        onExpiredNaturally = {},
+                                        onUnlocked = {},
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        save("01-pause.png", File("../docs/store/${format.dir}/$lang"))
+    }
     @Test fun f1Pause() = pause("01-open-1x1-pause.png", ShotFormat.FOLD_SQUARE)
 
     private fun pause(name: String = "01-pause.png", format: ShotFormat = ShotFormat.PHONE) {
