@@ -123,8 +123,10 @@ class SoloModeTest {
                 com.calmotter.app.ui.screens.ChangePasswordScreen(passwords, onDone = {})
             }
         }
-        compose.onNodeWithText(context.getString(R.string.hint_current_password)).performTextInput("1234")
+        // Il dialogo chiede la password da sé: i campi della pagina restano vuoti.
         compose.onNodeWithText(context.getString(R.string.remove_password)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.remove_password_title)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.hint_unlock_password)).performTextInput("1234")
         compose.onNodeWithText(context.getString(R.string.remove_password_confirm)).performClick()
         compose.waitUntil(5_000) { !passwords.isPasswordSet() }
         assertTrue(passwords.isSetUp())
@@ -138,10 +140,10 @@ class SoloModeTest {
                 com.calmotter.app.ui.screens.ChangePasswordScreen(passwords, onDone = {})
             }
         }
-        compose.onNodeWithText(context.getString(R.string.hint_current_password)).performTextInput("9999")
         compose.onNodeWithText(context.getString(R.string.remove_password)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.hint_unlock_password)).performTextInput("9999")
         compose.onNodeWithText(context.getString(R.string.remove_password_confirm)).performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(context.getString(R.string.wrong_current_password)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(context.getString(R.string.wrong_password)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(passwords.isPasswordSet())
     }
 }

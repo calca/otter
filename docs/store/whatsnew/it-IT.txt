@@ -1,1 +1,1 @@
-Calm Otter ora sta bene anche su tablet e pieghevoli: in finestra divisa o in orizzontale la lontra si rimpicciolisce e niente si sovrappone, e sugli schermi larghi le pagine restano centrate. Il lettore QR di Tempo insieme non si chiude più se giri o pieghi il telefono.
+Togliere la password è più semplice: "Rimuovi password" apre un solo riquadro che spiega cosa cambia e chiede lì la password attuale. Gli errori non restano più a schermo dopo che hai corretto. In più, tutte le novità della 1.11 per tablet e pieghevoli.

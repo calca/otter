@@ -699,10 +699,14 @@ readable in the clear (`PasswordManagerTest.nothingIsStoredInTheClear`).
 - `ChangePasswordScreen`/`Activity`: no "current password" field and the
   title/button "Add a password" when none is set.
   With a password, "Remove password" (error-coloured `TextButton` under the
-  fields) needs the current password, confirms in an `AlertDialog`
-  (`remove_password_body`, plural on the slow-exit wait), runs `verify()` off
-  the main thread and then `chooseSolo()`; the toast and `onDone` go back to
-  `Dispatchers.Main`.
+  fields) opens `PasswordVerifyDialog` with its own field — title
+  `remove_password_title`, message `remove_password_body` (plural on the
+  slow-exit wait), confirm "Remove" — so it never depends on the page's
+  "current password" field. On success `chooseSolo()`, then the toast and
+  `onDone` on `Dispatchers.Main`. Since 1.12 (2026-12-18): before, the page
+  field had to be filled first (an error that stayed on screen if empty),
+  and a wrong password only showed up after confirming. Typing in any page
+  field now clears the page's error.
 - `OnboardingScreen`: `KeyHolder` (PARTNER / SOLO, `rememberSaveable`,
   null at first), two `ChoiceCard`s (`selectable`, `Role.RadioButton`);
   steps are `Step` values from `steps(keyHolder)`: INTRO, KEY, PASSWORD

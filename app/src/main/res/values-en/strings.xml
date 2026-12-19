@@ -638,7 +638,6 @@
     <string name="remove_password_title">Remove the password?</string>
     <string name="remove_password_confirm">Remove</string>
     <string name="password_removed">Password removed</string>
-    <string name="remove_password_needs_current">Type the current password first.</string>
     <plurals name="remove_password_body">
         <item quantity="one">Without a password, a pause ends early only by waiting %1$d minute, or at once in an emergency. You can add one any time.</item>
         <item quantity="other">Without a password, a pause ends early only by waiting %1$d minutes, or at once in an emergency. You can add one any time.</item>
