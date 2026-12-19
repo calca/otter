@@ -1,7 +1,7 @@
 # NFC Key ("Sassolino" / "Pebble") — Requirements
 
-> **Status: Implemented** (2026-12-19, rc-1.14, issue #9). Not yet tried
-> on a real phone with a tag.
+> **Status: Implemented** (2026-12-19, rc-1.14, issue #9). Tried by the
+> user on a real phone with a tag (1.12.0-rc2): works.
 
 ## Context
 
