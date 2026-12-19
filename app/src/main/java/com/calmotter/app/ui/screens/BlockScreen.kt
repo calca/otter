@@ -437,7 +437,7 @@ fun BlockScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 28.dp)
+                .padding(top = 4.dp, bottom = 22.dp)
         )
 
         // In una pausa di gruppo con un'attività proposta, al posto della
@@ -474,7 +474,7 @@ fun BlockScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = CenteredTextInset, end = CenteredTextInset, bottom = 28.dp)
+                        .padding(start = CenteredTextInset, end = CenteredTextInset, bottom = 22.dp)
                 )
             }
         }

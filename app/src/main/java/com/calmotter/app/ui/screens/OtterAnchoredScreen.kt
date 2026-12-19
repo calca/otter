@@ -165,11 +165,15 @@ fun OtterAnchoredScreen(
             val otterCenterY = otterCenterY(maxHeight)
             val gapAboveOtter = (otterCenterY - slotHeight / 2 - headerHeight)
                 .coerceAtLeast(0.dp)
-            // Finestra bassa: la CTA in fondo smette di essere fissa e
-            // diventa l'ultimo elemento della colonna. Fissa, in 400dp ne
-            // occupava fino a metà e il contenuto che scorreva le passava
-            // sotto, visibile attraverso lo sfondo.
-            val footerInline = scale < 1f
+            // Finestra bassa davvero (orizzontale, finestra divisa): la CTA
+            // in fondo smette di essere fissa e diventa l'ultimo elemento
+            // della colonna. Fissa, in 400dp ne occupava fino a metà e il
+            // contenuto che scorreva le passava sotto. Non appena la scala
+            // scende sotto 1, però: un telefono in verticale con il testo
+            // un po' più grande (un Galaxy S25 a 450 dpi, ~780dp utili) ci
+            // finiva per pochi dp, e la pausa scorreva (2026-12-19). Finché
+            // l'otter può rimpicciolirsi, tutto sta sopra la CTA fissa.
+            val footerInline = !otterFitsAbove(maxHeight)
 
             Box(
                 modifier = Modifier
@@ -264,14 +268,33 @@ internal fun otterCenterY(viewportHeight: Dp): Dp {
 /**
  * Di quanto rimpicciolire slot, otter e stagno in un viewport alto
  * [viewportHeight]: 1 finché sopra c'è posto per l'intestazione della Home
- * e sotto per [OtterBelowReserveHeight] (i telefoni in verticale), poi
+ * e sotto per [OtterFitReserveHeight] (i telefoni in verticale), poi
  * scende con l'altezza fino a [MinOtterScale]. Come [otterCenterY], una
  * formula sola per tutti i chiamanti: MainActivity la usa per l'otter
  * persistente, MainScreen per lo stagno.
  */
 internal fun otterScale(viewportHeight: Dp): Float =
-    ((viewportHeight - HomeHeaderHeight - OtterBelowReserveHeight) / OtterSlotHeight)
+    ((viewportHeight - HomeHeaderHeight - OtterFitReserveHeight) / OtterSlotHeight)
         .coerceIn(MinOtterScale, 1f)
+
+/**
+ * Quanto serve davvero sotto lo slot perché niente scorra: il `below` più
+ * alto (la pausa: stato, tempo, frase su due righe, app consentite, suono)
+ * più la CTA fissa. Solo per [otterScale]: il centro resta bilanciato da
+ * [OtterBelowReserveHeight], tarato a occhio. Con 295 anche qui, un Galaxy
+ * S25 a 450 dpi (~775dp utili) teneva l'otter quasi intero e la pausa
+ * scorreva di ~20dp, "Telefono" sotto "Sblocca" (2026-12-19).
+ */
+private val OtterFitReserveHeight = 340.dp
+
+/**
+ * Intestazione, slot rimpicciolito e [OtterFitReserveHeight] stanno nel
+ * viewport: la CTA resta fissa in fondo e niente scorre. Falso solo quando
+ * l'otter è già a [MinOtterScale] e non basta (orizzontale, finestra
+ * divisa): allora la CTA entra nella colonna, che scorre.
+ */
+internal fun otterFitsAbove(viewportHeight: Dp): Boolean =
+    viewportHeight - HomeHeaderHeight - OtterFitReserveHeight >= OtterSlotHeight * MinOtterScale
 
 /** Sotto metà l'otter smette di essere riconoscibile; il resto scorre. */
 private const val MinOtterScale = 0.5f

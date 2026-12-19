@@ -199,11 +199,22 @@ phones) the 400dp slot used to take the whole height: the otter sat on the
 duration pills and the pinned CTA covered the content scrolling under it.
 Now one factor, `otterScale(viewportHeight)`, shrinks slot, otter, ring and
 pond together (down to 0.5); it is 1 whenever the header, the slot and
-`OtterBelowReserveHeight` fit, i.e. on every phone in portrait, so the
-phone goldens did not change. The space above the slot never drops below
-`HomeHeaderHeight` on either screen, so Home and block still agree. When
-the scale is below 1 the footer CTA becomes the last item of the scrolling
-column instead of a pinned overlay. The pond background and MainActivity's
+`OtterFitReserveHeight` (340dp) fit. The space above the slot never drops
+below `HomeHeaderHeight` on either screen, so Home and block still agree.
+Only when even a half-size otter doesn't leave room (`otterFitsAbove`
+false: landscape, split screen) does the footer CTA become the last item
+of the scrolling column instead of a pinned overlay.
+
+Since 1.12 (2026-12-19) the scale uses `OtterFitReserveHeight`, the real
+height under the slot (the pause: status, time left, a two-line phrase,
+allowed apps, sound line, plus the pinned CTA), not
+`OtterBelowReserveHeight` (295dp), which stays only for centring. In 1.11
+a Galaxy S25 at 450 dpi (~775dp usable) got a scale just under 1: the
+footer went inline and the pause page scrolled by ~20dp, with "Phone"
+under "Unlock". Now such phones get a slightly smaller otter (~0.85), the
+CTA stays pinned and nothing scrolls; tall phones are unchanged. The
+pause's two 28dp gaps (under the time left and under the phrase) became
+22dp so the sound line fits too. The pond background and MainActivity's
 persistent otter follow the column's scroll (`scrollState`, hoisted in
 MainActivity, one per screen) through `graphicsLayer`, so nothing drifts
 off the slot when the page scrolls.
