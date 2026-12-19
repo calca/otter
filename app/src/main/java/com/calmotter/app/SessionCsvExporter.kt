@@ -27,7 +27,7 @@ object SessionCsvExporter {
                 record.completedNaturally -> "naturale"
                 record.endReason == EndReason.SLOW_EXIT -> "senza password"
                 record.endReason == EndReason.EMERGENCY -> "emergenza"
-                record.endReason == EndReason.NFC_KEY -> "chiave"
+                record.endReason == EndReason.NFC_KEY -> "sassolino"
                 else -> "anticipata"
             }
             val mood = when (record.mood) {

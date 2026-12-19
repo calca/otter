@@ -1,4 +1,4 @@
-# NFC Key — Design
+# NFC Key ("Sassolino") — Design
 
 | File | Role |
 |---|---|
@@ -8,15 +8,15 @@
 | `BlockSessionController.kt` | `canUseNfcKey` (NFC + a key, read once) and `unlockWithKey(tagId): Boolean?` — null if it isn't the key, otherwise ends with `EndReason.NFC_KEY` and returns `canReleaseOthers`, like `unlockWithPassword()`. |
 | `ui/screens/BlockScreen.kt` | One `NfcTagReader` while the screen is shown if there's a key, or while the unlock dialog is open for a group release. On the Binder thread only the I/O (the ID, and the marker if a release is possible); decisions on the main thread. Unknown tag with a key → toast. |
 | `ui/screens/NfcKeyDialog.kt` | Pair / change / remove. Polls `isEnabled` once a second while waiting, so returning from the NFC settings starts reading. |
-| `ui/screens/SettingsScreen.kt` | "NFC key" row (key icon `ic_nfc_key`) after the slow exit, behind `PasswordVerifyDialog`. |
-| `HistoryScreen.kt`, `SessionCsvExporter.kt` | Label "Ended with the key" / CSV "chiave". |
+| `ui/screens/SettingsScreen.kt` | "Pebble" row (stone icon `ic_nfc_key`) after the slow exit, behind `PasswordVerifyDialog`. |
+| `HistoryScreen.kt`, `SessionCsvExporter.kt` | Label "Ended with your pebble" / CSV "sassolino". |
 
 ## Why these choices
 
 - **Tag ID, not NDEF content.** Every tag has an ID and reading it needs no
   write step; many cheap tags can't be written by the app. Some phones and
   bank cards use a random ID at every tap: paired as a key, they simply
-  won't match next time (the dialog's "Change key" is the fix). Another
+  won't match next time (the dialog's "Change pebble" is the fix). Another
   Calm Otter phone (HCE) also has a random ID, so it can't be paired by
   mistake as a lasting key.
 - **Always listening on the pause screen.** The point is "go and get it":

@@ -644,21 +644,21 @@
     </plurals>
     <string name="settings_slow_exit_label_solo">Wait to leave early</string>
     <string name="settings_slow_exit_dialog_body_solo">Without a password, a pause ends early after this wait (in an emergency, at once). The longer it is, the better the pause holds.</string>
-    <!-- Chiave NFC (specs/nfc-key/) -->
-    <string name="history_item_nfc_key">Ended with the key</string>
-    <string name="nfc_key_not_this">That\'s not the pause key</string>
-    <string name="nfc_key_unlock_hint">…or hold your NFC key to the phone</string>
-    <string name="settings_nfc_key_label">NFC key</string>
+    <!-- Il sassolino, la chiave NFC (specs/nfc-key/) -->
+    <string name="history_item_nfc_key">Ended with your pebble</string>
+    <string name="nfc_key_not_this">That\'s not your pebble</string>
+    <string name="nfc_key_unlock_hint">…or hold your pebble to the phone</string>
+    <string name="settings_nfc_key_label">Pebble</string>
     <string name="settings_nfc_key_none">None</string>
     <string name="settings_nfc_key_set">Paired</string>
-    <string name="nfc_key_pair_title">A key for your pauses</string>
-    <string name="nfc_key_pair_body">Hold an NFC tag to the phone: a sticker, a card, a keyring. Then leave it somewhere else: to end a pause early, go and get it and hold it to the phone again. The password, the wait and the emergency exit stay as they are.</string>
-    <string name="nfc_key_waiting">Waiting for the tag…</string>
-    <string name="nfc_key_paired">Key paired</string>
-    <string name="nfc_key_paired_body">To end a pause early, hold the key to the phone while the pause is on screen.</string>
-    <string name="nfc_key_change">Change key</string>
+    <string name="nfc_key_pair_title">Your pebble</string>
+    <string name="nfc_key_pair_body">Otters keep a favourite stone with them. Yours is an NFC tag: a sticker, a card, a keyring. Hold it to the phone, then leave it somewhere else: to end a pause early, go and get it and hold it to the phone again. The password, the wait and the emergency exit stay as they are.</string>
+    <string name="nfc_key_waiting">Hold the tag to the phone…</string>
+    <string name="nfc_key_paired">Pebble paired</string>
+    <string name="nfc_key_paired_body">To end a pause early, hold your pebble to the phone while the pause is on screen.</string>
+    <string name="nfc_key_change">Change pebble</string>
     <string name="nfc_key_remove">Remove</string>
-    <string name="nfc_key_removed">Key removed</string>
+    <string name="nfc_key_removed">Pebble removed</string>
     <string name="nfc_key_turn_on">NFC is off. Turn it on to read the tag.</string>
     <string name="nfc_key_open_settings">Turn on NFC</string>
     <string name="nfc_key_no_id">This tag has no ID: try another one.</string>

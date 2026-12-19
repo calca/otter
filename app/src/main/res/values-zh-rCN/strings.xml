@@ -599,21 +599,21 @@
     </plurals>
     <string name="settings_slow_exit_label_solo">提前结束前的等待</string>
     <string name="settings_slow_exit_dialog_body_solo">没有密码时，等待这段时间后可以提前结束暂停（紧急情况下可立即结束）。等待越长，暂停越牢靠。</string>
-    <!-- Chiave NFC (specs/nfc-key/) -->
-    <string name="history_item_nfc_key">用钥匙结束</string>
-    <string name="nfc_key_not_this">这不是暂停的钥匙</string>
-    <string name="nfc_key_unlock_hint">……或者将 NFC 钥匙靠近手机</string>
-    <string name="settings_nfc_key_label">NFC 钥匙</string>
+    <!-- Il sassolino, la chiave NFC (specs/nfc-key/) -->
+    <string name="history_item_nfc_key">用小石子结束</string>
+    <string name="nfc_key_not_this">这不是你的小石子</string>
+    <string name="nfc_key_unlock_hint">……或者将你的小石子靠近手机</string>
+    <string name="settings_nfc_key_label">小石子</string>
     <string name="settings_nfc_key_none">无</string>
     <string name="settings_nfc_key_set">已配对</string>
-    <string name="nfc_key_pair_title">暂停的钥匙</string>
-    <string name="nfc_key_pair_body">将一个 NFC 标签靠近手机：贴纸、卡片或钥匙扣都可以。然后把它放远一点：想提前结束暂停时，去把它拿来，再靠近手机即可。密码、等待和紧急退出都照常保留。</string>
-    <string name="nfc_key_waiting">正在等待标签…</string>
-    <string name="nfc_key_paired">钥匙已配对</string>
-    <string name="nfc_key_paired_body">想提前结束暂停时，在暂停界面显示时将钥匙靠近手机。</string>
-    <string name="nfc_key_change">更换钥匙</string>
+    <string name="nfc_key_pair_title">你的小石子</string>
+    <string name="nfc_key_pair_body">水獭会随身带着一块心爱的石头。你的石头是一个 NFC 标签：贴纸、卡片或钥匙扣都可以。将它靠近手机，然后把它放远一点：想提前结束暂停时，去把它拿来，再靠近手机即可。密码、等待和紧急退出都照常保留。</string>
+    <string name="nfc_key_waiting">请将标签靠近手机…</string>
+    <string name="nfc_key_paired">小石子已配对</string>
+    <string name="nfc_key_paired_body">想提前结束暂停时，在暂停界面显示时将小石子靠近手机。</string>
+    <string name="nfc_key_change">更换小石子</string>
     <string name="nfc_key_remove">移除</string>
-    <string name="nfc_key_removed">钥匙已移除</string>
+    <string name="nfc_key_removed">小石子已移除</string>
     <string name="nfc_key_turn_on">NFC 已关闭。请开启后再读取标签。</string>
     <string name="nfc_key_open_settings">开启 NFC</string>
     <string name="nfc_key_no_id">这个标签没有标识，请换一个。</string>
