@@ -1,6 +1,6 @@
 # Calm Otter — Privacy Policy
 
-*Last updated: 14 December 2026*
+*Last updated: 20 December 2026*
 
 **Short version: Calm Otter collects nothing. Everything stays on your phone.**
 
@@ -24,6 +24,10 @@ private storage:
   pause), never which app; "Clear history" deletes it.
 - **The password**, never in plain text: only a salted PBKDF2-HMAC-SHA256
   hash, encrypted with a key held by Android Keystore.
+- **The pebble**, only if you pair one: never the NFC tag's identifier
+  itself, only a salted SHA-256 hash of it, enough to recognise the same
+  tag later. Nothing else is read from or written to the tag. "Remove" in
+  Settings deletes it.
 
 None of this is ever sent anywhere. Calm Otter does not have the
 `INTERNET` permission: it **cannot** connect to the internet. There is no
@@ -68,6 +72,9 @@ the Play Store link, and you choose whether and where to send it.
   same room find each other and agree on the start time. What they
   exchange is a device name, the duration, a start time and the suggested
   activity; the connection ends when the pause begins.
+- **NFC** (only if you pair a pebble): during a pause the phone listens
+  for your tag to end it early; the tag's identifier is compared with the
+  stored hash and never saved or sent.
 - **Run at startup**: to restore a pause in progress and re-arm scheduled
   pauses after the phone restarts.
 - **Media playback in the background** (only if you choose a relax sound):
@@ -95,7 +102,7 @@ address with a new date. Questions: open an issue at
 
 # Calm Otter — Informativa sulla privacy
 
-*Ultimo aggiornamento: 14 dicembre 2026*
+*Ultimo aggiornamento: 20 dicembre 2026*
 
 **In breve: Calm Otter non raccoglie nulla. Tutto resta sul tuo telefono.**
 
@@ -120,6 +127,10 @@ memoria privata dell'app:
   cronologia" lo cancella.
 - **La password**, mai in chiaro: solo un hash PBKDF2-HMAC-SHA256 con sale,
   cifrato con una chiave custodita da Android Keystore.
+- **Il sassolino**, solo se ne associ uno: mai l'identificativo del tag NFC
+  in sé, solo un hash SHA-256 con sale, quanto basta per riconoscere lo
+  stesso tag. Dal tag non si legge né si scrive nient'altro. "Rimuovi" nelle
+  Impostazioni lo cancella.
 
 Niente di tutto questo viene mai inviato. Calm Otter non ha il permesso
 `INTERNET`: **non può** collegarsi a internet. Nessun account, nessun
@@ -165,6 +176,9 @@ link al Play Store, e sei tu a decidere se e dove mandarlo.
   telefoni nella stessa stanza e accordarsi sull'inizio. Si scambiano il
   nome del dispositivo, la durata, l'orario di inizio e l'attività
   proposta; la connessione si chiude quando la pausa comincia.
+- **NFC** (solo se associ un sassolino): durante una pausa il telefono
+  resta in ascolto del tuo tag per chiuderla prima; l'identificativo si
+  confronta con l'hash salvato e non viene mai salvato né inviato.
 - **Avvio all'accensione**: per ripristinare una pausa in corso e le pause
   programmate dopo un riavvio.
 - **Riproduzione multimediale in background** (solo se scegli un suono di
