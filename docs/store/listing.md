@@ -42,10 +42,18 @@ rejects keyword stuffing). The full description stays honest about the
 limits, and makes no claim the app doesn't keep: the app does show "N days
 in a row", so no "no streaks" promise.
 
-## Full description — Italiano (2364)
+Since 1.11.1 (2026-12-19) the line right after the opening one says there
+is no account and no internet, and the second phone screenshot shows the
+in-app Accessibility disclosure: on Play only about 1 visitor in 12
+installed, and the Accessibility permission is the scary part. True in the
+merged manifest: no `android.permission.INTERNET`.
+
+## Full description — Italiano (2476)
 
 ```
 Metti giù il telefono, di proposito.
+
+Niente account e niente internet: Calm Otter non ha nemmeno il permesso di usarlo, e tutto resta sul telefono.
 
 Calm Otter è una pausa vera dal telefono. Tocchi l'otter, scegli quanto, e per quel tempo le app si fermano e le notifiche tacciono. Per staccare la sera, concentrarti sullo studio o sul lavoro, o stare davvero con chi hai accanto.
 
@@ -80,10 +88,12 @@ ONESTÀ SUI LIMITI
 È un blocco "morbido": usa il servizio di accessibilità e Non disturbare, che si possono disattivare dalle impostazioni di Android. Il servizio di accessibilità serve solo a sapere quale app è in primo piano, per coprirla durante una pausa e, se li attivi, per contare il tempo a schermo acceso e mostrare la bolla. Non legge lo schermo né quello che scrivi.
 ```
 
-## Full description — English (2368)
+## Full description — English (2484)
 
 ```
 Put the phone down, on purpose.
+
+No account and no internet: Calm Otter doesn't even have permission to use it, and everything stays on your phone.
 
 Calm Otter is a real break from your phone. Tap the otter, choose how long, and for that time your apps stop and notifications go quiet. For switching off in the evening, focusing on study or work, or really being with the people around you.
 
@@ -118,10 +128,12 @@ HONEST ABOUT ITS LIMITS
 It's a "soft" block: it relies on the Accessibility service and Do Not Disturb, which can be switched off in Android settings. The Accessibility service is used only to know which app is in the foreground, to cover it during a pause and, if you turn them on, to count screen-on time and show the bubble. It doesn't read the screen or what you type.
 ```
 
-## Full description — Español (2511)
+## Full description — Español (2618)
 
 ```
 Deja el móvil, a propósito.
+
+Sin cuenta y sin internet: Calm Otter ni siquiera tiene permiso para usarlo, y todo se queda en el móvil.
 
 Calm Otter es una pausa de verdad del móvil. Tocas la nutria, eliges cuánto tiempo y, durante ese rato, las apps se detienen y las notificaciones callan. Para desconectar por la noche, concentrarte en el estudio o el trabajo, o estar de verdad con quien tienes al lado.
 
@@ -159,10 +171,12 @@ IDIOMA
 La app está en inglés, italiano y chino.
 ```
 
-## Full description — Français (2655)
+## Full description — Français (2776)
 
 ```
 Posez le téléphone, exprès.
+
+Sans compte et sans internet : Calm Otter n'a même pas l'autorisation de s'y connecter, et tout reste sur le téléphone.
 
 Calm Otter, c'est une vraie pause loin du téléphone. Touchez la loutre, choisissez la durée, et pendant ce temps les applis s'arrêtent et les notifications se taisent. Pour décrocher le soir, vous concentrer sur vos études ou votre travail, ou être vraiment avec les gens autour de vous.
 
@@ -200,10 +214,12 @@ LANGUE
 L'appli est en anglais, en italien et en chinois.
 ```
 
-## Full description — Deutsch (2751)
+## Full description — Deutsch (2863)
 
 ```
 Leg das Handy weg, mit Absicht.
+
+Kein Konto, kein Internet: Calm Otter hat nicht einmal die Berechtigung dafür, und alles bleibt auf dem Handy.
 
 Calm Otter ist eine echte Pause vom Handy. Tippe auf den Otter, wähle die Dauer, und so lange halten die Apps an und die Benachrichtigungen schweigen. Zum Abschalten am Abend, um dich aufs Lernen oder Arbeiten zu konzentrieren, oder um wirklich bei den Menschen um dich herum zu sein.
 
@@ -241,10 +257,12 @@ SPRACHE
 Die App ist auf Englisch, Italienisch und Chinesisch.
 ```
 
-## Full description — Português (Brasil) (2452)
+## Full description — Português (Brasil) (2556)
 
 ```
 Largue o celular, de propósito.
+
+Sem conta e sem internet: o Calm Otter nem tem permissão para usar a internet, e tudo fica no celular.
 
 Calm Otter é uma pausa de verdade do celular. Toque na lontra, escolha quanto tempo e, durante esse tempo, os apps param e as notificações ficam em silêncio. Para desligar à noite, focar nos estudos ou no trabalho, ou estar de verdade com quem está ao seu lado.
 
@@ -282,10 +300,12 @@ IDIOMA
 O app está em inglês, italiano e chinês.
 ```
 
-## Full description — 日本語 (1125)
+## Full description — 日本語 (1185)
 
 ```
 スマホを置こう、自分の意思で。
+
+アカウント不要、インターネットも使いません。Calm Otter にはその権限すらなく、すべてスマホの中に残ります。
 
 Calm Otter は、スマホから本当に離れるためのアプリです。カワウソをタップして時間を選ぶと、その間アプリは止まり、通知は静かになります。夜にオフになりたいとき、勉強や仕事に集中したいとき、そばにいる人と本当に向き合いたいときに。
 
@@ -323,10 +343,12 @@ Calm Otter は、スマホから本当に離れるためのアプリです。カ
 アプリは英語、イタリア語、中国語に対応しています。
 ```
 
-## Full description — 中文 (831)
+## Full description — 中文 (876)
 
 ```
 放下手机，出于你自己的选择。
+
+无需账号，也不联网：Calm Otter 甚至没有联网权限，所有内容都留在你的手机上。
 
 Calm Otter 让你真正从手机中抽身。点一下水獭，选好时长，在这段时间里应用会停下，通知会安静。适合晚上放松、专心学习或工作，或者真正陪伴身边的人。
 
