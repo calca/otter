@@ -1,0 +1,1 @@
+The pebble: pair any NFC tag (a sticker, a card, a keyring) and leave it somewhere else. To end a pause early, go and get it and hold it to the phone. The password, the wait and the emergency exit stay. Also, the pause page no longer scrolls on slightly shorter phones.
