@@ -22,6 +22,7 @@ class BlockSessionController(
     private val slowExit: SlowExitManager,
     nfcAvailable: Boolean,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val nfcKey: NfcKeyManager? = null,
 ) {
     /** Durata totale della pausa, letta una volta: non cambia mentre è in corso. */
     val totalMillis: Long = session.totalMillis()
@@ -95,6 +96,27 @@ class BlockSessionController(
         if (!canBeReleasedByNfc || parseGroupPauseUnlockToken(payload) != groupTag) return false
         session.endSession(reason = EndReason.NFC_RELEASE)
         return true
+    }
+
+    // --- Chiave NFC (specs/nfc-key/) ----------------------------------------
+
+    /**
+     * C'è una chiave associata e il telefono può leggerla: avvicinarla alla
+     * schermata della pausa la chiude. Letto una volta: la chiave non si
+     * cambia durante una pausa (le Impostazioni non si raggiungono).
+     */
+    val canUseNfcKey: Boolean = nfcAvailable && nfcKey?.hasKey() == true
+
+    /**
+     * Un tag avvicinato. Se è la chiave, la pausa finisce prima del tempo.
+     * @return null se non è la chiave (la pausa continua); altrimenti, come
+     * [unlockWithPassword], true se prima di uscire va offerto il rilascio
+     * degli altri.
+     */
+    fun unlockWithKey(tagId: ByteArray): Boolean? {
+        if (!canUseNfcKey || nfcKey?.matches(tagId) != true) return null
+        session.endSession(reason = EndReason.NFC_KEY)
+        return canReleaseOthers
     }
 
     // --- Uscita lenta (specs/slow-exit/) -------------------------------------

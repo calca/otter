@@ -148,4 +148,51 @@ class BlockSessionControllerTest {
         session.startSession(60)
         assertFalse(controller().isBreathing)
     }
+
+    // --- Chiave NFC (specs/nfc-key/) ------------------------------------------
+
+    private val keyId = byteArrayOf(0x04, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E, 0x6F)
+
+    private fun keyController(nfc: Boolean = true) = BlockSessionController(
+        session, SlowExitManager.getInstance(context), nfcAvailable = nfc,
+        nfcKey = NfcKeyManager.getInstance(context),
+    )
+
+    @Test
+    fun thePairedKeyEndsThePauseAndHistorySaysSo() {
+        NfcKeyManager.getInstance(context).pair(keyId)
+        session.startSession(60)
+        val c = keyController()
+        assertTrue(c.canUseNfcKey)
+        assertEquals(false, c.unlockWithKey(keyId.copyOf()))
+        assertFalse(session.isSessionActive())
+        assertEquals(EndReason.NFC_KEY, lastRecord().endReason)
+    }
+
+    @Test
+    fun anotherTagDoesNotEndThePause() {
+        NfcKeyManager.getInstance(context).pair(keyId)
+        session.startSession(60)
+        val c = keyController()
+        assertEquals(null, c.unlockWithKey(byteArrayOf(0x04, 0x00, 0x11)))
+        assertEquals(null, c.unlockWithKey(ByteArray(0)))
+        assertTrue(session.isSessionActive())
+    }
+
+    @Test
+    fun withoutAKeyOrWithoutNfcTheKeyIsNotAWayOut() {
+        session.startSession(60)
+        assertFalse(keyController().canUseNfcKey)
+        assertEquals(null, keyController().unlockWithKey(keyId))
+        NfcKeyManager.getInstance(context).pair(keyId)
+        assertFalse(keyController(nfc = false).canUseNfcKey)
+        assertTrue(session.isSessionActive())
+    }
+
+    @Test
+    fun theHostWhoEndsWithTheKeyIsOfferedToReleaseTheOthers() {
+        NfcKeyManager.getInstance(context).pair(keyId)
+        session.startSession(60, isGroupSession = true, companions = listOf("Marta"), groupTag = 7, isHost = true)
+        assertEquals(true, keyController().unlockWithKey(keyId))
+    }
 }

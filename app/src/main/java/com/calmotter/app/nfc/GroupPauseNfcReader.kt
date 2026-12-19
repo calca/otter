@@ -34,24 +34,31 @@ class GroupPauseNfcReader(private val activity: Activity) {
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return
         adapter.enableReaderMode(
             activity,
-            { tag: Tag ->
-                val isoDep = IsoDep.get(tag) ?: return@enableReaderMode
-                try {
-                    isoDep.connect()
-                    val response = isoDep.transceive(SELECT_AID_APDU)
-                    if (response.size > 2) {
-                        val marker = String(response, 0, response.size - 2, StandardCharsets.UTF_8)
-                        onMarkerRead(marker)
-                    }
-                } catch (e: IOException) {
-                    // Tag allontanato durante lo scambio — l'utente può semplicemente riavvicinarlo.
-                } finally {
-                    runCatching { isoDep.close() }
-                }
-            },
+            { tag: Tag -> readMarker(tag)?.let(onMarkerRead) },
             NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK,
             null,
         )
+    }
+
+    companion object {
+        /**
+         * Il marcatore esposto da un altro telefono con Calm Otter (HCE),
+         * o null se il tag non risponde come tale. Fa I/O bloccante: va
+         * chiamata dal thread della callback di `enableReaderMode`.
+         */
+        fun readMarker(tag: Tag): String? {
+            val isoDep = IsoDep.get(tag) ?: return null
+            return try {
+                isoDep.connect()
+                val response = isoDep.transceive(SELECT_AID_APDU)
+                if (response.size > 2) String(response, 0, response.size - 2, StandardCharsets.UTF_8) else null
+            } catch (e: IOException) {
+                // Tag allontanato durante lo scambio — l'utente può semplicemente riavvicinarlo.
+                null
+            } finally {
+                runCatching { isoDep.close() }
+            }
+        }
     }
 
     /**

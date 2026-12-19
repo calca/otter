@@ -61,6 +61,8 @@ object EndReason {
     const val NATURAL = "natural"
     const val PASSWORD = "password"
     const val NFC_RELEASE = "nfc_release"
+    /** La chiave NFC dell'utente (specs/nfc-key/), non il telefono di un altro. */
+    const val NFC_KEY = "nfc_key"
     const val SLOW_EXIT = "slow_exit"
     const val EMERGENCY = "emergency"
     const val UNKNOWN = "unknown"
