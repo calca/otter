@@ -1,0 +1,1 @@
+Togliere la password è più semplice: "Rimuovi password" apre un solo riquadro che spiega cosa cambia e chiede lì la password attuale. Gli errori non restano più a schermo dopo che hai corretto. In più, tutte le novità della 1.11 per tablet e pieghevoli.

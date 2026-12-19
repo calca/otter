@@ -67,8 +67,8 @@ android {
         applicationId = "com.calmotter.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 11100
-        versionName = "1.11.0"
+        versionCode = 11101
+        versionName = "1.11.1"
         ciBuildNumber?.let { versionCode = it }
         ciVersionName?.let { versionName = it }
     }
