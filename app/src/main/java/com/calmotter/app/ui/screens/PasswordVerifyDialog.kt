@@ -102,6 +102,9 @@ fun PasswordVerifyDialog(
     // fondo c'è "Emergenza? Chiudi subito". Il dialogo si chiude e il
     // chiamante chiede la conferma. Solo sullo sblocco della pausa.
     onEmergency: (() -> Unit)? = null,
+    // Un sassolino associato (specs/nfc-key/): prima riga delle altre strade.
+    // Non si tocca, si fa: il lettore è già attivo mentre il dialogo è aperto.
+    pebble: Boolean = false,
 ) {
     // Senza password (onboarding "Da solo") non c'è niente da verificare:
     // le Impostazioni e le altre pagine protette si aprono subito. Lo
@@ -125,6 +128,7 @@ fun PasswordVerifyDialog(
             onSlowExit = onSlowExit,
             slowExitMinutes = slowExitMinutes,
             onEmergency = onEmergency,
+            pebble = pebble,
         )
     }
 }
@@ -145,6 +149,7 @@ internal fun PasswordVerifyCard(
     onSlowExit: (() -> Unit)?,
     slowExitMinutes: Int,
     onEmergency: (() -> Unit)?,
+    pebble: Boolean = false,
 ) {
     var password by remember { mutableStateOf("") }
     var statusText by remember { mutableStateOf("") }
@@ -291,6 +296,7 @@ internal fun PasswordVerifyCard(
                     // Senza password le strade sono le uniche: niente
                     // "Altre strade", e l'attesa non parla di chi tiene la password.
                     alongsidePassword = hasPassword,
+                    pebble = pebble,
                 )
             }
             if (!hasPassword) {
@@ -319,6 +325,7 @@ private fun WaysOut(
     onSlowExit: (() -> Unit)?,
     onEmergency: (() -> Unit)?,
     alongsidePassword: Boolean = true,
+    pebble: Boolean = false,
 ) {
     if (alongsidePassword) {
         HorizontalDivider(
@@ -330,6 +337,20 @@ private fun WaysOut(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.muted(0.7f),
             modifier = Modifier.padding(bottom = 4.dp),
+        )
+    }
+    if (pebble) {
+        // Prima delle altre: è la strada pensata per uscire, non un ripiego.
+        // Senza tocco (onClick null): basta avvicinare il sassolino, e una
+        // riga che sembra un bottone ma non fa nulla confonderebbe. Per
+        // questo il titolo non è colorato come quelli toccabili.
+        WayOutRow(
+            icon = { Icon(painterResource(R.drawable.ic_nfc_key), contentDescription = null, modifier = Modifier.size(20.dp)) },
+            title = stringResource(R.string.nfc_key_way_title),
+            subtitle = stringResource(R.string.nfc_key_way_subtitle),
+            tint = MaterialTheme.colorScheme.primary,
+            container = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+            onClick = null,
         )
     }
     if (onSlowExit != null) {
@@ -361,14 +382,14 @@ private fun WayOutRow(
     subtitle: String,
     tint: Color,
     container: Color,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier.semantics(mergeDescendants = true) {})
             .heightIn(min = 56.dp)
             .padding(vertical = 8.dp, horizontal = 4.dp),
     ) {
@@ -383,7 +404,7 @@ private fun WayOutRow(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = tint,
+                color = if (onClick != null) tint else MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = subtitle,

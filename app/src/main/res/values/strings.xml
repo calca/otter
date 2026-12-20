@@ -655,7 +655,8 @@
     <string name="nfc_key_closed">Chiusa con il sassolino</string>
     <string name="nfc_key_pause_hint">Avvicina il sassolino per chiudere</string>
     <string name="nfc_key_not_this">Questo non è il tuo sassolino</string>
-    <string name="nfc_key_unlock_hint">…oppure avvicina il tuo sassolino al telefono</string>
+    <string name="nfc_key_way_title">Il sassolino</string>
+    <string name="nfc_key_way_subtitle">Avvicinalo al telefono: la pausa si chiude subito.</string>
     <string name="settings_nfc_key_label">Sassolino</string>
     <string name="settings_nfc_key_none">Nessuno</string>
     <string name="settings_nfc_key_set">Associato</string>

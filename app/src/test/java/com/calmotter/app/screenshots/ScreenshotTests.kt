@@ -244,6 +244,25 @@ class ScreenScreenshotTest(private val night: Boolean) {
         }
     }
 
+    /** Con un sassolino associato: il dialogo lo ricorda (specs/nfc-key/). */
+    @Test
+    fun unlockDialogPebble() = capture("unlock-dialog-pebble") {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            PasswordVerifyCard(
+                passwordManager = PasswordManager.getInstance(context),
+                title = "Unlock",
+                confirmLabel = "Unlock",
+                onDismiss = {},
+                onVerified = {},
+                message = null,
+                onSlowExit = {},
+                slowExitMinutes = 10,
+                onEmergency = {},
+                pebble = true,
+            )
+        }
+    }
+
     /** Lo stesso dialogo senza password (onboarding "Solo io"): solo le strade per uscire. */
     @Test
     fun unlockDialogSolo() {

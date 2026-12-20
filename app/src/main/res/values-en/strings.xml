@@ -651,7 +651,8 @@
     <string name="nfc_key_closed">Closed with your pebble</string>
     <string name="nfc_key_pause_hint">Hold your pebble near to end it</string>
     <string name="nfc_key_not_this">That\'s not your pebble</string>
-    <string name="nfc_key_unlock_hint">…or hold your pebble to the phone</string>
+    <string name="nfc_key_way_title">Your pebble</string>
+    <string name="nfc_key_way_subtitle">Hold it near the phone and the pause ends right away.</string>
     <string name="settings_nfc_key_label">Pebble</string>
     <string name="settings_nfc_key_none">None</string>
     <string name="settings_nfc_key_set">Paired</string>

@@ -56,3 +56,12 @@ the pause page said the pebble could be used.
   otter doesn't move, because the gap above the slot already subtracts the
   header. No tinted pill around it: a pill reads as a button. Golden:
   `block-pebble-sage-{light,dark}`.
+- **In the unlock dialog, a row among the ways out.** It used to be a
+  message above the password ("…oppure avvicina il tuo sassolino"), read
+  before the choice its "or" referred to; reported as confusing. Now
+  `PasswordVerifyDialog(pebble = true)` adds a first row to "Other ways
+  out": pebble icon, "Il sassolino", "Avvicinalo al telefono: la pausa si
+  chiude subito." It has no click (`WayOutRow(onClick = null)`, merged
+  semantics) and its title is `onSurface`, not tinted, so it doesn't read
+  as a button. `nfc_key_unlock_hint` is gone. Golden:
+  `unlock-dialog-pebble-sage-{light,dark}`.

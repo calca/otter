@@ -643,11 +643,11 @@ fun BlockScreen(
             onEmergency = { showEmergencyConfirm = true },
             // Il secondo modo va detto, altrimenti resta scopribile solo per
             // caso: il lettore NFC è già attivo mentre questo dialogo è aperto.
-            message = when {
-                controller.canUseNfcKey -> stringResource(R.string.nfc_key_unlock_hint)
-                controller.canBeReleasedByNfc -> stringResource(R.string.unlock_or_tap_hint)
-                else -> null
-            },
+            message = if (controller.canBeReleasedByNfc) stringResource(R.string.unlock_or_tap_hint) else null,
+            // Il sassolino sta fra le altre strade, come prima riga: un
+            // "…oppure avvicina il sassolino" sopra la password si leggeva
+            // prima della scelta a cui si riferiva (segnalato, 2026-12-20).
+            pebble = controller.canUseNfcKey,
             onVerified = {
                 showUnlockDialog = false
                 exitAfterEarlyEnd(controller.unlockWithPassword())

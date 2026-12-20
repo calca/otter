@@ -606,7 +606,8 @@
     <string name="nfc_key_closed">已用小石子结束</string>
     <string name="nfc_key_pause_hint">靠近小石子即可结束</string>
     <string name="nfc_key_not_this">这不是你的小石子</string>
-    <string name="nfc_key_unlock_hint">……或者将你的小石子靠近手机</string>
+    <string name="nfc_key_way_title">小石子</string>
+    <string name="nfc_key_way_subtitle">靠近手机，休息立即结束。</string>
     <string name="settings_nfc_key_label">小石子</string>
     <string name="settings_nfc_key_none">无</string>
     <string name="settings_nfc_key_set">已配对</string>
