@@ -603,6 +603,8 @@
     <string name="settings_slow_exit_dialog_body_solo">没有密码时，等待这段时间后可以提前结束暂停（紧急情况下可立即结束）。等待越长，暂停越牢靠。</string>
     <!-- Il sassolino, la chiave NFC (specs/nfc-key/) -->
     <string name="history_item_nfc_key">用小石子结束</string>
+    <string name="nfc_key_closed">已用小石子结束</string>
+    <string name="nfc_key_pause_hint">靠近小石子即可结束</string>
     <string name="nfc_key_not_this">这不是你的小石子</string>
     <string name="nfc_key_unlock_hint">……或者将你的小石子靠近手机</string>
     <string name="settings_nfc_key_label">小石子</string>

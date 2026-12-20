@@ -302,6 +302,25 @@ class ScreenScreenshotTest(private val night: Boolean) {
         }
     }
 
+    /** Con un sassolino associato, la pausa lo dice in alto (specs/nfc-key/). */
+    @Test
+    fun blockPebble() {
+        org.robolectric.Shadows.shadowOf(context.packageManager)
+            .setSystemFeature(android.content.pm.PackageManager.FEATURE_NFC, true)
+        com.calmotter.app.NfcKeyManager.getInstance(context).pair(byteArrayOf(1, 2, 3, 4))
+        SessionManager.getInstance(context).startSession(60)
+        capture("block-pebble") {
+            BlockScreen(
+                sessionManager = SessionManager.getInstance(context),
+                passwordManager = PasswordManager.getInstance(context),
+                phraseText = "“Look out the window. The world is still there.”",
+                onExpiredImmediately = {},
+                onExpiredNaturally = {},
+                onUnlocked = {},
+            )
+        }
+    }
+
     /** La Home con il fumetto del giorno sopra l'otter (specs/otter-daily-hint/). */
     @Test
     fun homeDailyHint() {

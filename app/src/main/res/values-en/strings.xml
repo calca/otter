@@ -648,6 +648,8 @@
     <string name="settings_slow_exit_dialog_body_solo">Without a password, a pause ends early after this wait (in an emergency, at once). The longer it is, the better the pause holds.</string>
     <!-- Il sassolino, la chiave NFC (specs/nfc-key/) -->
     <string name="history_item_nfc_key">Ended with your pebble</string>
+    <string name="nfc_key_closed">Closed with your pebble</string>
+    <string name="nfc_key_pause_hint">Hold your pebble near to end it</string>
     <string name="nfc_key_not_this">That\'s not your pebble</string>
     <string name="nfc_key_unlock_hint">…or hold your pebble to the phone</string>
     <string name="settings_nfc_key_label">Pebble</string>

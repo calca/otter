@@ -652,6 +652,8 @@
     <string name="settings_slow_exit_dialog_body_solo">Senza password, una pausa si chiude prima del tempo dopo questa attesa (in emergenza, subito). Più è lunga, più la pausa tiene.</string>
     <!-- Il sassolino, la chiave NFC (specs/nfc-key/) -->
     <string name="history_item_nfc_key">Chiusa con il sassolino</string>
+    <string name="nfc_key_closed">Chiusa con il sassolino</string>
+    <string name="nfc_key_pause_hint">Avvicina il sassolino per chiudere</string>
     <string name="nfc_key_not_this">Questo non è il tuo sassolino</string>
     <string name="nfc_key_unlock_hint">…oppure avvicina il tuo sassolino al telefono</string>
     <string name="settings_nfc_key_label">Sassolino</string>
