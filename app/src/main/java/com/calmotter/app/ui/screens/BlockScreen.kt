@@ -333,26 +333,27 @@ fun BlockScreen(
                     Text(stringResource(R.string.slow_exit_stay))
                 }
             } else if (!showUnlockDialog) {
-                Button(
-                    contentPadding = CtaPadding,
+                // Tonale, non pieno: in pausa la cosa più forte della pagina
+                // non dev'essere l'uscita. Stesso posto e stessa misura, come
+                // "Tempo insieme" in Home (critica di design, 2026-12-20).
+                CalmSecondaryButton(
+                    // Senza password ("Da solo") non c'è niente da sbloccare:
+                    // il bottone porta alle strade per uscire prima.
+                    text = stringResource(if (hasPassword) R.string.unlock else R.string.exit_early),
                     onClick = { showUnlockDialog = true },
+                    contentPadding = CtaPadding,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp, bottom = 24.dp)
                         .heightIn(min = 48.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    // Senza password ("Da solo") non c'è niente da sbloccare:
-                    // il bottone porta alle strade per uscire prima.
-                    Text(
-                        text = stringResource(if (hasPassword) R.string.unlock else R.string.exit_early),
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
+                )
             }
         },
     ) {

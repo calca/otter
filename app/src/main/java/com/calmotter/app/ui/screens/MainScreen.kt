@@ -413,7 +413,14 @@ fun MainScreen(
             Text(
                 // Il nome della mascotte in grassetto: è un nome proprio, non
                 // "l'otter" generico — stesso parser <b> dell'onboarding.
-                text = boldAnnotatedString(stringResource(R.string.home_start_hint)),
+                // Con la durata scelta: lega la pill al gesto e dice cosa
+                // succede toccando (critica di design, 2026-12-20).
+                text = boldAnnotatedString(
+                    stringResource(
+                        R.string.home_start_hint_for,
+                        durationWords(LocalContext.current, selectedDurationMinutes),
+                    )
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.muted(0.55f),
                 // La stessa frase è già il nome dell'otter per TalkBack (vedi

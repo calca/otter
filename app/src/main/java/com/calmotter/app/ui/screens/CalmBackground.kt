@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -238,7 +239,12 @@ fun CalmSecondaryButton(
         modifier = modifier,
         contentPadding = contentPadding,
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+            // Più tenue al buio: a 0.14 il testo `primary` di Still Water
+            // scuro scendeva a ~4.4:1 sulla tinta (misurato 2026-12-20, ora
+            // che anche "Sblocca" in pausa è tonale).
+            containerColor = MaterialTheme.colorScheme.primary.copy(
+                alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.09f else 0.14f,
+            ),
             contentColor = MaterialTheme.colorScheme.primary,
         ),
     ) {

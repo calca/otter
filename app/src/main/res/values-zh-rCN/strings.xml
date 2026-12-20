@@ -41,6 +41,8 @@
     <string name="passwords_dont_match">两次输入的密码不一致</string>
 
     <string name="home_start_hint">点按&lt;b&gt;水獭&lt;/b&gt;开始</string>
+    <!-- Sotto l'otter in Home: la durata scelta nella pill, in parole (durationWords). -->
+    <string name="home_start_hint_for">点按&lt;b&gt;水獭&lt;/b&gt;，休息&lt;b&gt;%1$s&lt;/b&gt;</string>
     <string name="otter_hint">想休息一下时，点我就好</string>
     <!-- Fumetto del giorno sopra l'otter (specs/otter-daily-hint/): inviti, mai rimproveri né conti dei giorni. -->
     <string name="otter_hint_schedules">总是忘记？我可以自己开始：点这里。</string>

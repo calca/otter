@@ -42,6 +42,8 @@
     <string name="passwords_dont_match">Le due password non coincidono</string>
 
     <string name="home_start_hint">Tocca &lt;b&gt;Otter&lt;/b&gt; per iniziare</string>
+    <!-- Sotto l'otter in Home: la durata scelta nella pill, in parole (durationWords). -->
+    <string name="home_start_hint_for">Tocca &lt;b&gt;Otter&lt;/b&gt; per &lt;b&gt;%1$s&lt;/b&gt;</string>
     <string name="otter_hint">Toccami quando vuoi una pausa</string>
     <!-- Fumetto del giorno sopra l'otter (specs/otter-daily-hint/): inviti, mai rimproveri né conti dei giorni. -->
     <string name="otter_hint_schedules">Ti dimentichi? Posso partire da solo: tocca qui.</string>
