@@ -17,6 +17,9 @@
   invited comparing days. The numbers under the other two cards were
   removed for the same reason.
 - **`WeekShareSheet.kt`**: `ModalBottomSheet` around `WeekShareChooser`.
+  Container and drag handle colours are set by hand (`surfaceContainerHigh`,
+  as in dialogs, and `muted`): the M3 defaults use roles `CalmOtterTheme`
+  does not set, and came out lilac on every palette.
   - Each thumbnail draws the real card at a fixed `Density(3f, fontScale
     1f)` (1080×1920 px), shrinks it with `graphicsLayer`, and records it in
     a `GraphicsLayer` (`drawWithContent { layer.record { … } }`).

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +77,15 @@ fun WeekShareSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        // Lo stesso fondo dei dialog: quello di serie (`surfaceContainerLow`) e
+        // la maniglia (`onSurfaceVariant`) sono ruoli che CalmOtterTheme non
+        // imposta, e uscivano nel lilla di Material su ogni palette.
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.muted(0.5f)) },
+    ) {
         WeekShareChooser(
             data = data,
             initialStyle = initialStyle,
