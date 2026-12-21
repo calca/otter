@@ -1,0 +1,1 @@
+Maintenance update: under the hood, Calm Otter now runs on the latest versions of its components. Also, "Share your week" now uses the colors of the theme you picked.
