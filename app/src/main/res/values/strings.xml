@@ -629,7 +629,6 @@
     <string name="onb_key_partner_body">La password la sa solo lei. Per uscire prima, chiedi a lei.</string>
     <string name="onb_key_solo">Solo io</string>
     <string name="onb_solo_note">Nessuno a cui chiedere? Va benissimo: Calm Otter funziona anche da solo, e la password potrai aggiungerla quando vuoi.</string>
-    <string name="unlock_solo_body">Non c\'è una password: per chiudere la pausa prima puoi aspettare, o in emergenza chiuderla subito.</string>
     <string name="exit_early">Esci prima</string>
     <string name="add_password">Aggiungi una password</string>
     <string name="add_password_info">Scegli una password, o falla scegliere a una persona di fiducia: da ora servirà per chiudere una pausa prima del tempo e per cambiare le impostazioni protette.</string>

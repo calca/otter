@@ -205,14 +205,10 @@ internal fun PasswordVerifyCard(
                 color = AlertDialogDefaults.titleContentColor,
                 modifier = Modifier.padding(bottom = 16.dp),
             )
-            if (!hasPassword) {
-                Text(
-                    text = stringResource(R.string.unlock_solo_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AlertDialogDefaults.textContentColor,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
-            }
+            // Senza password, niente frase introduttiva: le strade sotto si
+            // spiegano da sole, e "Non c'è una password: puoi aspettare, o in
+            // emergenza…" le ripeteva partendo da quello che manca (tolta il
+            // 2026-12-21, su richiesta).
             if (message != null) {
                 Text(
                     text = message,

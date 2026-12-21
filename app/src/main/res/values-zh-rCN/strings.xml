@@ -582,7 +582,6 @@
     <string name="onb_key_partner_body">只有对方知道密码。想提前结束，就去问对方。</string>
     <string name="onb_key_solo">只有我自己</string>
     <string name="onb_solo_note">没有合适的人？没关系：一个人也能用 Calm Otter，之后随时可以添加密码。</string>
-    <string name="unlock_solo_body">没有设置密码：想提前结束暂停，可以等待，紧急情况下也可以立即结束。</string>
     <string name="exit_early">提前结束</string>
     <string name="add_password">添加密码</string>
     <string name="add_password_info">设置一个密码，或让你信任的人来设：从现在起，提前结束暂停和更改受保护的设置都需要它。</string>

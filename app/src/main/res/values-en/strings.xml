@@ -625,7 +625,6 @@
     <string name="onb_key_partner_body">Only they know the password. To leave early, ask them.</string>
     <string name="onb_key_solo">Just me</string>
     <string name="onb_solo_note">No one to ask? That\'s fine: Calm Otter works just as well on your own, and you can add a password any time.</string>
-    <string name="unlock_solo_body">There\'s no password: to end the pause early you can wait, or in an emergency end it at once.</string>
     <string name="exit_early">Leave early</string>
     <string name="add_password">Add a password</string>
     <string name="add_password_info">Choose a password, or let someone you trust choose it: from now on it\'s needed to end a pause early and to change protected settings.</string>
