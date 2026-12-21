@@ -1,1 +1,1 @@
-The pebble: pair any NFC tag (a sticker, a card, a keyring) and leave it somewhere else. To end a pause early, go and get it and hold it to the phone. The password, the wait and the emergency exit stay. Also, the pause page no longer scrolls on slightly shorter phones.
+A calmer pause: "Unlock" is no longer the loudest thing on screen. The pebble is easier to find: at the top of the pause and among the ways out, and it ends the pause with a small moment instead of all at once. Home now says "Tap Otter for 1 hour", and Settings has clearer icons.
