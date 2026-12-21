@@ -32,7 +32,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -214,7 +214,7 @@ fun SettingsScreen(
                 SettingsActionRow(
                     label = stringResource(R.string.manage_allowed_apps),
                     onClick = { showManageAppsDialog = true },
-                    icon = { RowIcon(Icons.Default.List) },
+                    icon = { RowIcon(Icons.AutoMirrored.Filled.List) },
                 )
                 RowDivider()
                 // Uscita lenta (specs/slow-exit/): si cambia solo dopo la

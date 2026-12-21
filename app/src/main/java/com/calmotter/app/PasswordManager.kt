@@ -58,11 +58,12 @@ class PasswordManager internal constructor(context: Context) {
      * `init`). Da togliere, insieme alla dipendenza security-crypto, quando
      * nessuna installazione avrà più il file vecchio.
      */
+    @Suppress("DEPRECATION") // security-crypto serve solo a leggere il file vecchio.
     private fun migrateLegacy(context: Context) {
         val legacyRaw = context.getSharedPreferences(LEGACY_PREFS_FILE_NAME, Context.MODE_PRIVATE)
         if (legacyRaw.all.isEmpty()) return
         if (!prefs.contains(KEY_HASH)) {
-            runCatching {
+            ignoringErrors {
                 val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
                 val legacy = EncryptedSharedPreferences.create(
                     context,

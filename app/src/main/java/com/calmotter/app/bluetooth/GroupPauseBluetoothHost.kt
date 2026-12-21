@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothSocket
 import android.content.Context
 import androidx.compose.runtime.mutableStateListOf
 import com.calmotter.app.GROUP_PAUSE_PROTOCOL_VERSION
+import com.calmotter.app.ignoringErrors
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +72,7 @@ class GroupPauseBluetoothHost(private val context: Context) {
         val connected = synchronized(sockets) { sockets.toList() }
         if (connected.isEmpty()) return
         scope.launch {
-            for (socket in connected) runCatching { writeLine(socket.outputStream, line) }
+            for (socket in connected) ignoringErrors { writeLine(socket.outputStream, line) }
         }
     }
 
@@ -110,14 +111,14 @@ class GroupPauseBluetoothHost(private val context: Context) {
                 val line = readLine(socket.inputStream)
                 val hello = line?.let(::parseGroupPauseBtMessage) as? GroupPauseBtMessage.Hello
                 if (hello == null) {
-                    runCatching { socket.close() }
+                    ignoringErrors { socket.close() }
                     return@launch
                 }
                 // Un'altra versione dell'app: glielo si dice e si chiude,
                 // invece di scambiare messaggi che l'altro capirebbe male.
                 if (hello.version != GROUP_PAUSE_PROTOCOL_VERSION) {
-                    runCatching { writeLine(socket.outputStream, formatVersionMismatch()) }
-                    runCatching { socket.close() }
+                    ignoringErrors { writeLine(socket.outputStream, formatVersionMismatch()) }
+                    ignoringErrors { socket.close() }
                     return@launch
                 }
                 synchronized(sockets) { sockets.add(socket) }
@@ -128,7 +129,7 @@ class GroupPauseBluetoothHost(private val context: Context) {
                 // il partecipante resta comunque in lista: la ricetta verrà
                 // tentata lo stesso a "Avvia", e un errore qui non è una buona
                 // ragione per rifiutare qualcuno che si è già collegato.
-                runCatching {
+                ignoringErrors {
                     writeLine(socket.outputStream, formatLobbyInfo(lobbyHostName, lobbyDurationMinutes, lobbyActivityId))
                 }
             } catch (e: IOException) {
@@ -146,7 +147,7 @@ class GroupPauseBluetoothHost(private val context: Context) {
                 } catch (e: IOException) {
                     // Partecipante già disconnesso — il conto alla rovescia dell'host procede comunque.
                 } finally {
-                    runCatching { socket.close() }
+                    ignoringErrors { socket.close() }
                 }
             }
         }
@@ -155,12 +156,12 @@ class GroupPauseBluetoothHost(private val context: Context) {
 
     @SuppressLint("MissingPermission")
     fun stop() {
-        runCatching { serverSocket?.close() }
+        ignoringErrors { serverSocket?.close() }
         scope.cancel()
         val adapter = bluetoothAdapterOrNull(context)
         val previousName = originalAdapterName
         if (adapter != null && previousName != null) {
-            runCatching { adapter.name = previousName }
+            ignoringErrors { adapter.name = previousName }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.calmotter.app.ui.screens
 
+import android.content.ClipData
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -30,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,8 +52,9 @@ import com.calmotter.app.encode
 import com.calmotter.app.generateQrCodeBitmap
 import kotlin.random.Random
 import kotlinx.coroutines.delay
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.platform.LocalClipboardManager
+import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -410,7 +413,8 @@ private fun CopyGlyph(modifier: Modifier = Modifier, tint: Color = MaterialTheme
  */
 @Composable
 private fun GroupPauseShareHeader(code: String) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     var justCopied by remember { mutableStateOf(false) }
     LaunchedEffect(justCopied) {
         if (justCopied) {
@@ -510,7 +514,7 @@ private fun GroupPauseShareHeader(code: String) {
             .clickable(
                 onClickLabel = if (justCopied) copiedLabel else copyLabel,
                 onClick = {
-                    clipboard.setText(AnnotatedString(code))
+                    scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, code))) }
                     justCopied = true
                 },
             ),

@@ -16,6 +16,7 @@ import org.robolectric.Shadows.shadowOf
  * dell'uscita lenta. Sono indipendenti: annullarne uno non tocca l'altro.
  */
 @RunWith(RobolectricTestRunner::class)
+@Suppress("DEPRECATION") // ScheduledAlarm.operation: Robolectric non dà un'alternativa.
 class SessionAlarmsTest {
 
     private lateinit var context: Context
@@ -36,8 +37,8 @@ class SessionAlarmsTest {
         alarms.scheduleExpiry(end)
 
         val alarm = shadowOf(am).scheduledAlarms.single()
-        assertEquals(end, alarm.triggerAtTime)
-        assertEquals(AlarmManager.RTC_WAKEUP, alarm.type)
+        assertEquals(end, alarm.triggerAtMs)
+        assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
         // Arriva al receiver della scadenza, senza azione: è la fine naturale.
         val intent = shadowOf(alarm.operation).savedIntent
         assertEquals(SessionExpiryReceiver::class.java.name, intent.component?.className)
@@ -62,12 +63,12 @@ class SessionAlarmsTest {
         assertEquals(2, shadowOf(am).scheduledAlarms.size)
 
         alarms.cancelSlowExit()
-        assertEquals(end, shadowOf(am).scheduledAlarms.single().triggerAtTime)
+        assertEquals(end, shadowOf(am).scheduledAlarms.single().triggerAtMs)
 
         alarms.scheduleSlowExit(deadline)
         alarms.cancelExpiry()
         val left = shadowOf(am).scheduledAlarms.single()
-        assertEquals(deadline, left.triggerAtTime)
+        assertEquals(deadline, left.triggerAtMs)
         assertEquals(SessionExpiryReceiver.ACTION_SLOW_EXIT, shadowOf(left.operation).savedIntent.action)
     }
 }

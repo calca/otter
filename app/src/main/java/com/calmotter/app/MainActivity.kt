@@ -247,7 +247,7 @@ class MainActivity : BaseActivity() {
                                         startActivity(QuickTogetherActivity.readerIntent(this@MainActivity, durationMinutes))
                                     } else {
                                         Toast.makeText(this@MainActivity, R.string.quick_together_nfc_off, Toast.LENGTH_LONG).show()
-                                        runCatching { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
+                                        ignoringErrors { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
                                     }
                                 },
                                 onGroupPause = { durationMinutes ->

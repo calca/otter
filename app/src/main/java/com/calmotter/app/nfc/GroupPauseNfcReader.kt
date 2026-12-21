@@ -5,6 +5,7 @@ import com.calmotter.app.BuildConfig
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.IsoDep
+import com.calmotter.app.ignoringErrors
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 
@@ -56,7 +57,7 @@ class GroupPauseNfcReader(private val activity: Activity) {
                 // Tag allontanato durante lo scambio — l'utente può semplicemente riavvicinarlo.
                 null
             } finally {
-                runCatching { isoDep.close() }
+                ignoringErrors { isoDep.close() }
             }
         }
     }
@@ -106,7 +107,7 @@ class GroupPauseNfcReader(private val activity: Activity) {
                 } catch (e: IOException) {
                     // Telefoni allontanati durante lo scambio: si riavvicinano.
                 } finally {
-                    runCatching { isoDep.close() }
+                    ignoringErrors { isoDep.close() }
                 }
             },
             NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK,
@@ -116,7 +117,7 @@ class GroupPauseNfcReader(private val activity: Activity) {
 
     fun stop() {
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return
-        runCatching { adapter.disableReaderMode(activity) }
+        ignoringErrors { adapter.disableReaderMode(activity) }
     }
 }
 

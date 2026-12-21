@@ -105,24 +105,17 @@ vedi "CTA troppo brillanti" più sotto), sfondo `#0C1417`, velo `#263339`.
 `MaterialTheme`), giving every Material3 component in the app the
 Expressive motion scheme, shapes, and typography defaults automatically —
 one theme-level switch, not a per-screen/per-component change. This
-requires `material3` 1.5.0-alpha, pulled in via
-`androidx.compose:compose-bom-alpha:2026.09.00` in `app/build.gradle.kts`
-instead of the stable `compose-bom`. That in turn required bumping
-compileSdk/targetSdk to 37 (`compileSdkMinor = 1`), AGP to 9.4.0, and the
-Gradle wrapper to 9.7.0 — the alpha Compose artifacts compile against a
-newer Android API surface and require a newer AGP than the stable channel
-did.
+requires `material3` 1.5.0 or newer.
 
-**This is a deliberate alpha dependency, not an oversight.** As of this
-writing, stable `material3` (1.4.0) does **not** expose
-`MaterialExpressiveTheme` or `MotionScheme.expressive()`/`standard()` to
-app code — verified by decompiling the actual resolved jar: the methods
-exist in the bytecode but are Kotlin `internal`, inaccessible outside the
-material3 module. They only become public starting in the 1.5.0 alpha
-line. Revisit this once material3 1.5.0 (or whichever version stabilizes
-Expressive) ships stable, and consider moving back to the stable
-`compose-bom` (and re-evaluating whether the AGP/Gradle/compileSdk bump is
-still needed) at that point.
+Until 1.13 this was a deliberate alpha dependency
+(`androidx.compose:compose-bom-alpha:2026.09.00`, material3 1.5.0-alpha28):
+stable `material3` 1.4.0 did not expose `MaterialExpressiveTheme` or
+`MotionScheme.expressive()`/`standard()` to app code — verified by
+decompiling the resolved jar: the methods existed in the bytecode but were
+Kotlin `internal`. Getting there also bumped compileSdk/targetSdk to 37
+(`compileSdkMinor = 1`), AGP to 9.4.0 and the Gradle wrapper. On
+2026-12-21 (rc-1.16), with material3 1.5.0 stable, the app moved back to
+the stable `compose-bom` (2026.12.00).
 
 ## Applying a new theme without `recreate()`: `MainActivity`
 

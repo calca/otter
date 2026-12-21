@@ -108,7 +108,7 @@ class HistoryActivity : BaseActivity() {
                     goal = goal,
                     onEditGoal = { showGoalDialog = true },
                     initialTab = initialTab,
-                    onTabChange = { tab -> runCatching { uiPrefs.edit { putString(KEY_TAB, tab.name) } } },
+                    onTabChange = { tab -> ignoringErrors { uiPrefs.edit { putString(KEY_TAB, tab.name) } } },
                     onShareWeek = { showShareSheet = true },
                 )
 
@@ -118,7 +118,7 @@ class HistoryActivity : BaseActivity() {
                         data = weekCardDataOf(sessions, phrase),
                         initialStyle = WeekCardStyle.entries.firstOrNull { it.name == uiPrefs.getString(KEY_SHARE_CARD, null) }
                             ?: WeekCardStyle.RHYTHM,
-                        onStyleChange = { style -> runCatching { uiPrefs.edit { putString(KEY_SHARE_CARD, style.name) } } },
+                        onStyleChange = { style -> ignoringErrors { uiPrefs.edit { putString(KEY_SHARE_CARD, style.name) } } },
                         onShare = { bitmap -> showShareSheet = false; shareWeekImage(bitmap) },
                         onDismiss = { showShareSheet = false },
                     )

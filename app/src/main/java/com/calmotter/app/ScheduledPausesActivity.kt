@@ -131,7 +131,7 @@ class ScheduledPausesActivity : BaseActivity() {
     /** Apre "Sveglie e promemoria" per Calm Otter (Android 12+; prima non serve). */
     private fun requestExactAlarms() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        runCatching {
+        ignoringErrors {
             startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:$packageName".toUri()))
         }
     }

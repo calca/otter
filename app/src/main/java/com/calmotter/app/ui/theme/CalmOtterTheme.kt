@@ -117,9 +117,9 @@ private fun dialogContainerFor(primary: Color, surface: Color): Color =
  * Il contenuto è avvolto in [MaterialExpressiveTheme] (non il semplice
  * MaterialTheme): applica Material 3 Expressive — motion scheme a molla,
  * forme e tipografia "expressive" — a ogni componente M3 dell'app senza
- * doverlo impostare schermata per schermata. Richiede material3 1.5.0-alpha
- * (compose-bom-alpha in app/build.gradle.kts): in material3 1.4.0 stabile
- * MaterialExpressiveTheme e MotionScheme.expressive()/standard() sono
+ * doverlo impostare schermata per schermata. Richiede material3 >= 1.5.0
+ * (BOM Compose stabile in app/build.gradle.kts): in material3 1.4.0
+ * MaterialExpressiveTheme e MotionScheme.expressive()/standard() erano
  * `internal` in Kotlin, verificato decompilando il jar.
  */
 @Composable

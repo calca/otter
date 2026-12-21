@@ -56,7 +56,7 @@ class CalmOtterPaletteTest {
             val color = colorsIn(night)
             for (theme in AppTheme.entries) {
                 // getColor lancia se la risorsa non esiste.
-                paletteFor(theme).all.forEach { color(it) }
+                paletteFor(theme).all.forEach { val _ = color(it) }
             }
         }
     }
