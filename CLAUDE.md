@@ -78,8 +78,8 @@ Local builds have no such variable and always come out as `<last tag>+1` (1), so
 local APK will not install over a CI one — pass the variable by hand
 (`OTTER_BUILD_NUMBER=999 ./gradlew assembleBetaDebug`) when you need it to.
 
-Toolchain: Kotlin 2.4.20, AGP 9.4.0, Gradle 9.8.1, compileSdk/targetSdk 37
-(`compileSdkMinor = 1`, i.e. platform 37.1), KSP 2.3.12 (its versioning is
+Toolchain: Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, compileSdk/targetSdk 37
+(`compileSdkMinor = 1`, i.e. platform 37.1), KSP 2.3.16 (its versioning is
 decoupled from Kotlin's as of the 2.3.x line — no exact-match requirement
 like older KSP). The Compose Compiler is configured via the
 `org.jetbrains.kotlin.plugin.compose` Gradle plugin (required since Kotlin
