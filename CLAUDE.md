@@ -84,6 +84,9 @@ decoupled from Kotlin's as of the 2.3.x line — no exact-match requirement
 like older KSP). The Compose Compiler is configured via the
 `org.jetbrains.kotlin.plugin.compose` Gradle plugin (required since Kotlin
 2.0+; there's no `composeOptions.kotlinCompilerExtensionVersion` to set).
+Kotlin support itself is built into AGP (no `org.jetbrains.kotlin.android`
+plugin); its version is pinned by the `kotlin-gradle-plugin` classpath line
+in the root `build.gradle.kts`, to keep equal to the compose plugin's.
 Compose comes from the stable `androidx.compose:compose-bom:2026.12.00`
 (material3 1.5.0). It needs material3 1.5.0 or newer: in 1.4.0
 `MaterialExpressiveTheme` and `MotionScheme.expressive()`/`standard()` were
