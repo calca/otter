@@ -958,6 +958,28 @@ Reported as too complex. Three changes, chosen by the user:
 
 Theme stays as the 2×2 grid (the user kept it).
 
+### Design critique (2026-12-20): three small changes
+
+From a structured critique of Home, pause and Settings (proposals on a
+canvas, picked by the user):
+
+- **"Unlock" on the pause page is tonal** (`CalmSecondaryButton`, like
+  "Time together" on Home), not a filled primary button. Same place, same
+  48dp; on a pause page the strongest thing shouldn't be the way out. The
+  tonal tint is lighter in dark mode (alpha 0.09 instead of 0.14): at 0.14
+  Still Water dark measured ~4.4:1, now every palette is above 4.8:1.
+- **The Home hint names the duration**: `home_start_hint_for`, "Tap
+  **Otter** for **1 hour**" with `durationWords()`, so the selected pill
+  and the gesture read as one thing. The otter's TalkBack label keeps
+  `home_start_hint` (the pill already announces the duration).
+- **One icon, one meaning in Settings**: the bell meant Do Not Disturb,
+  the bubble and the Sunday note. Now a moon for Do Not Disturb
+  (`ic_moon`), overlapping windows for the bubble (`ic_bubble_layers`),
+  quotes for phrases (`ic_quote`), a speech bubble for the daily nudge
+  (`ic_speech`); the bell stays only on the Sunday note. The sprig and
+  two-otter marks drew at 32-40% alpha and looked disabled; every row icon
+  is now the same solid `primary` through `RowIcon(@DrawableRes)`.
+
 ## The otter — the app's main button — had no accessibility label
 
 Found during a full-project review (`TODO.md` "4.2"), not a report:

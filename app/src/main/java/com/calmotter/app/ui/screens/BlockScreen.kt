@@ -1,5 +1,10 @@
 package com.calmotter.app.ui.screens
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import android.widget.Toast
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.material3.OutlinedButton
@@ -177,6 +182,12 @@ fun BlockScreen(
     // [ReleaseOthersStep]) invece della schermata di blocco; la lambda è
     // l'uscita che era stata sospesa.
     var releaseThenExit by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    // Il sassolino ha chiuso la pausa: un momento prima di uscire (l'anello
+    // si scioglie, la riga del tempo lo dice), invece di sparire di colpo.
+    // La sessione è già chiusa; si ritarda solo l'uscita dalla schermata.
+    var pebbleClosing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     fun exitAfterEarlyEnd(offerRelease: Boolean) {
         if (offerRelease) releaseThenExit = onUnlocked else onUnlocked()
     }
@@ -213,6 +224,7 @@ fun BlockScreen(
         // Sessione chiusa altrove prima del termine (es. con la password da
         // un'altra schermata): non è una scadenza, quindi niente chiusura
         // dell'anello né momento di feedback — si esce in silenzio.
+        if (pebbleClosing) return@LaunchedEffect
         if (controller.endedEarlyElsewhere()) {
             onExpiredImmediately()
             return@LaunchedEffect
@@ -250,6 +262,7 @@ fun BlockScreen(
     // padding + intestazione della Home, tenuto allineato a mano) ma una
     // volta sola, per entrambe le schermate. `headerHeight` resta a zero:
     // un'intestazione questa schermata non ce l'ha.
+    val showPebbleHint = controller.canUseNfcKey && !pebbleClosing && slowExitDeadline == 0L
     OtterAnchoredScreen(
         horizontalPadding = PageMargin,
         scrollState = otterScrollState,
@@ -259,6 +272,14 @@ fun BlockScreen(
         // scorrevole sappia quanto spazio lasciare libero in fondo e non
         // farsi mai coprire dall'overlay.
         footerHeight = 84.dp,
+        // Con un sassolino associato, lo si dice in alto, nello spazio che
+        // in Home occupa l'intestazione: prima l'indicazione era solo dentro
+        // "Sblocca", e chi non lo apriva non sapeva di poterlo usare.
+        // L'otter non si sposta: lo slot resta dove lo mette otterCenterY.
+        headerHeight = if (showPebbleHint) HomeHeaderHeight else 0.dp,
+        header = {
+            if (showPebbleHint) PebbleHint(modifier = Modifier.align(Alignment.Center))
+        },
         otter = {
             // Stesso anello di avanzamento + otter fluttuante della Home
             // durante una sessione attiva (vedi PondOtter/ProgressRing in
@@ -332,27 +353,28 @@ fun BlockScreen(
                 ) {
                     Text(stringResource(R.string.slow_exit_stay))
                 }
-            } else if (!showUnlockDialog) {
-                Button(
-                    contentPadding = CtaPadding,
+            } else if (!showUnlockDialog && !pebbleClosing) {
+                // Tonale, non pieno: in pausa la cosa più forte della pagina
+                // non dev'essere l'uscita. Stesso posto e stessa misura, come
+                // "Tempo insieme" in Home (critica di design, 2026-12-20).
+                CalmSecondaryButton(
+                    // Senza password ("Da solo") non c'è niente da sbloccare:
+                    // il bottone porta alle strade per uscire prima.
+                    text = stringResource(if (hasPassword) R.string.unlock else R.string.exit_early),
                     onClick = { showUnlockDialog = true },
+                    contentPadding = CtaPadding,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp, bottom = 24.dp)
                         .heightIn(min = 48.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    // Senza password ("Da solo") non c'è niente da sbloccare:
-                    // il bottone porta alle strade per uscire prima.
-                    Text(
-                        text = stringResource(if (hasPassword) R.string.unlock else R.string.exit_early),
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
+                )
             }
         },
     ) {
@@ -428,7 +450,11 @@ fun BlockScreen(
         // (arrotondato per difetto ai 5 minuti) diceva "5 minuti" appena
         // iniziata. Al suo posto, con lo stesso stile, le parole del respiro.
         Text(
-            text = if (slowExitDeadline > 0L) stringResource(R.string.slow_exit_waiting) else breathingText ?: remainingText,
+            text = when {
+                pebbleClosing -> stringResource(R.string.nfc_key_closed)
+                slowExitDeadline > 0L -> stringResource(R.string.slow_exit_waiting)
+                else -> breathingText ?: remainingText
+            },
             color = MaterialTheme.colorScheme.primary,
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
@@ -563,6 +589,7 @@ fun BlockScreen(
     val listenForRelease = showUnlockDialog && controller.canBeReleasedByNfc
     if (listenForKey || listenForRelease) {
         val notTheKeyText = stringResource(R.string.nfc_key_not_this)
+        val haptics = LocalHapticFeedback.current
         DisposableEffect(listenForKey, listenForRelease) {
             val reader = NfcTagReader(activity!!)
             reader.start { tag ->
@@ -571,10 +598,18 @@ fun BlockScreen(
                 val marker = if (listenForRelease) GroupPauseNfcReader.readMarker(tag) else null
                 val tagId = tag.id ?: ByteArray(0)
                 mainHandler.post {
+                    if (pebbleClosing) return@post
                     if (listenForKey) {
                         controller.unlockWithKey(tagId)?.let { offerRelease ->
                             showUnlockDialog = false
-                            exitAfterEarlyEnd(offerRelease)
+                            pebbleClosing = true
+                            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                            scope.launch {
+                                releasingRing = true
+                                ringRelease.animateTo(1f, animationSpec = tween(700, easing = FastOutSlowInEasing))
+                                delay(900)
+                                exitAfterEarlyEnd(offerRelease)
+                            }
                             return@post
                         }
                     }
@@ -608,11 +643,11 @@ fun BlockScreen(
             onEmergency = { showEmergencyConfirm = true },
             // Il secondo modo va detto, altrimenti resta scopribile solo per
             // caso: il lettore NFC è già attivo mentre questo dialogo è aperto.
-            message = when {
-                controller.canUseNfcKey -> stringResource(R.string.nfc_key_unlock_hint)
-                controller.canBeReleasedByNfc -> stringResource(R.string.unlock_or_tap_hint)
-                else -> null
-            },
+            message = if (controller.canBeReleasedByNfc) stringResource(R.string.unlock_or_tap_hint) else null,
+            // Il sassolino sta fra le altre strade, come prima riga: un
+            // "…oppure avvicina il sassolino" sopra la password si leggeva
+            // prima della scelta a cui si riferiva (segnalato, 2026-12-20).
+            pebble = controller.canUseNfcKey,
             onVerified = {
                 showUnlockDialog = false
                 exitAfterEarlyEnd(controller.unlockWithPassword())
@@ -765,3 +800,29 @@ private fun BlockActionBadge(
 
 /** Quanto resta il benvenuto di una pausa automatica prima di sfumare nella frase. */
 private const val ArrivalWelcomeMillis = 8_000L
+
+/**
+ * "Avvicina il sassolino per chiudere", in cima alla pausa. Solo icona e
+ * testo, senza pastiglia: una pastiglia tinta si legge come un bottone e
+ * invita a toccarla (già successo con lo stato, vedi sopra).
+ */
+@Composable
+private fun PebbleHint(modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.padding(horizontal = PageMargin),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_nfc_key),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = stringResource(R.string.nfc_key_pause_hint),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.muted(0.75f),
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
+}

@@ -41,6 +41,8 @@
     <string name="passwords_dont_match">两次输入的密码不一致</string>
 
     <string name="home_start_hint">点按&lt;b&gt;水獭&lt;/b&gt;开始</string>
+    <!-- Sotto l'otter in Home: la durata scelta nella pill, in parole (durationWords). -->
+    <string name="home_start_hint_for">点按&lt;b&gt;水獭&lt;/b&gt;，休息&lt;b&gt;%1$s&lt;/b&gt;</string>
     <string name="otter_hint">想休息一下时，点我就好</string>
     <!-- Fumetto del giorno sopra l'otter (specs/otter-daily-hint/): inviti, mai rimproveri né conti dei giorni. -->
     <string name="otter_hint_schedules">总是忘记？我可以自己开始：点这里。</string>
@@ -580,7 +582,6 @@
     <string name="onb_key_partner_body">只有对方知道密码。想提前结束，就去问对方。</string>
     <string name="onb_key_solo">只有我自己</string>
     <string name="onb_solo_note">没有合适的人？没关系：一个人也能用 Calm Otter，之后随时可以添加密码。</string>
-    <string name="unlock_solo_body">没有设置密码：想提前结束暂停，可以等待，紧急情况下也可以立即结束。</string>
     <string name="exit_early">提前结束</string>
     <string name="add_password">添加密码</string>
     <string name="add_password_info">设置一个密码，或让你信任的人来设：从现在起，提前结束暂停和更改受保护的设置都需要它。</string>
@@ -601,8 +602,11 @@
     <string name="settings_slow_exit_dialog_body_solo">没有密码时，等待这段时间后可以提前结束暂停（紧急情况下可立即结束）。等待越长，暂停越牢靠。</string>
     <!-- Il sassolino, la chiave NFC (specs/nfc-key/) -->
     <string name="history_item_nfc_key">用小石子结束</string>
+    <string name="nfc_key_closed">已用小石子结束</string>
+    <string name="nfc_key_pause_hint">靠近小石子即可结束</string>
     <string name="nfc_key_not_this">这不是你的小石子</string>
-    <string name="nfc_key_unlock_hint">……或者将你的小石子靠近手机</string>
+    <string name="nfc_key_way_title">小石子</string>
+    <string name="nfc_key_way_subtitle">靠近手机，休息立即结束。</string>
     <string name="settings_nfc_key_label">小石子</string>
     <string name="settings_nfc_key_none">无</string>
     <string name="settings_nfc_key_set">已配对</string>

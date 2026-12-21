@@ -693,9 +693,12 @@ readable in the clear (`PasswordManagerTest.nothingIsStoredInTheClear`).
 - `PasswordVerifyDialog`: with no password and no ways out (every use but
   the pause unlock) it calls `onDismiss(); onVerified()` from a
   `LaunchedEffect` and draws nothing. `PasswordVerifyCard` with no password
-  drops the field and the Cancel/Unlock row, shows `unlock_solo_body`, the
+  drops the field and the Cancel/Unlock row and shows, under the title, the
   ways out without the "Other ways" header (slow exit subtitle
-  `slow_exit_row_subtitle_solo`), then "Stay in the pause".
+  `slow_exit_row_subtitle_solo`), then "Stay in the pause". There was an
+  intro sentence (`unlock_solo_body`, "There's no password: to end the pause
+  early you can wait, or…"); removed on 2026-12-21 because it repeated the
+  rows below, starting from what's missing.
 - `ChangePasswordScreen`/`Activity`: no "current password" field and the
   title/button "Add a password" when none is set.
   With a password, "Remove password" (error-coloured `TextButton` under the

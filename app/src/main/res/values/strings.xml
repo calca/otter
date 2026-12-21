@@ -42,6 +42,8 @@
     <string name="passwords_dont_match">Le due password non coincidono</string>
 
     <string name="home_start_hint">Tocca &lt;b&gt;Otter&lt;/b&gt; per iniziare</string>
+    <!-- Sotto l'otter in Home: la durata scelta nella pill, in parole (durationWords). -->
+    <string name="home_start_hint_for">Tocca &lt;b&gt;Otter&lt;/b&gt; per &lt;b&gt;%1$s&lt;/b&gt;</string>
     <string name="otter_hint">Toccami quando vuoi una pausa</string>
     <!-- Fumetto del giorno sopra l'otter (specs/otter-daily-hint/): inviti, mai rimproveri né conti dei giorni. -->
     <string name="otter_hint_schedules">Ti dimentichi? Posso partire da solo: tocca qui.</string>
@@ -627,7 +629,6 @@
     <string name="onb_key_partner_body">La password la sa solo lei. Per uscire prima, chiedi a lei.</string>
     <string name="onb_key_solo">Solo io</string>
     <string name="onb_solo_note">Nessuno a cui chiedere? Va benissimo: Calm Otter funziona anche da solo, e la password potrai aggiungerla quando vuoi.</string>
-    <string name="unlock_solo_body">Non c\'è una password: per chiudere la pausa prima puoi aspettare, o in emergenza chiuderla subito.</string>
     <string name="exit_early">Esci prima</string>
     <string name="add_password">Aggiungi una password</string>
     <string name="add_password_info">Scegli una password, o falla scegliere a una persona di fiducia: da ora servirà per chiudere una pausa prima del tempo e per cambiare le impostazioni protette.</string>
@@ -650,8 +651,11 @@
     <string name="settings_slow_exit_dialog_body_solo">Senza password, una pausa si chiude prima del tempo dopo questa attesa (in emergenza, subito). Più è lunga, più la pausa tiene.</string>
     <!-- Il sassolino, la chiave NFC (specs/nfc-key/) -->
     <string name="history_item_nfc_key">Chiusa con il sassolino</string>
+    <string name="nfc_key_closed">Chiusa con il sassolino</string>
+    <string name="nfc_key_pause_hint">Avvicina il sassolino per chiudere</string>
     <string name="nfc_key_not_this">Questo non è il tuo sassolino</string>
-    <string name="nfc_key_unlock_hint">…oppure avvicina il tuo sassolino al telefono</string>
+    <string name="nfc_key_way_title">Il sassolino</string>
+    <string name="nfc_key_way_subtitle">Avvicinalo al telefono: la pausa si chiude subito.</string>
     <string name="settings_nfc_key_label">Sassolino</string>
     <string name="settings_nfc_key_none">Nessuno</string>
     <string name="settings_nfc_key_set">Associato</string>

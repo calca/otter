@@ -32,3 +32,36 @@
 `NfcKeyManagerTest` (pair/match, empty ID, survives a restart, raw ID
 never stored), `BlockSessionControllerTest` (key ends with `nfc_key`, other
 tag or no key/NFC does nothing, host is offered the release).
+
+## After the first real use (2026-12-20, 1.13)
+
+Tried on a phone, two complaints: the exit was too abrupt, and nothing on
+the pause page said the pebble could be used.
+
+- **A closing moment.** A matching tag sets `pebbleClosing`: a confirm
+  haptic, the ring dissolves like a natural end (`RingReleaseBurst`, 700ms),
+  the time line reads "Chiusa con il sassolino" (`nfc_key_closed`), and
+  "Unlock" is hidden; after a further 900ms the screen leaves through
+  `exitAfterEarlyEnd` as before (so a group host still gets the release
+  step). The session is already ended when the moment starts: it only
+  delays leaving the screen. The countdown's `LaunchedEffect` returns early
+  while `pebbleClosing`, so it can't race the moment with
+  `onExpiredImmediately`. Plain `remember`, not saveable: if the Activity
+  is recreated mid-moment the screen simply sees the session ended and
+  leaves.
+- **A hint on the pause page.** With a pebble paired (and no slow exit
+  running) the top of the page, where Home has its header, shows the pebble
+  icon and "Avvicina il sassolino per chiudere" (`nfc_key_pause_hint`).
+  `BlockScreen` passes `headerHeight = HomeHeaderHeight` only then; the
+  otter doesn't move, because the gap above the slot already subtracts the
+  header. No tinted pill around it: a pill reads as a button. Golden:
+  `block-pebble-sage-{light,dark}`.
+- **In the unlock dialog, a row among the ways out.** It used to be a
+  message above the password ("…oppure avvicina il tuo sassolino"), read
+  before the choice its "or" referred to; reported as confusing. Now
+  `PasswordVerifyDialog(pebble = true)` adds a first row to "Other ways
+  out": pebble icon, "Il sassolino", "Avvicinalo al telefono: la pausa si
+  chiude subito." It has no click (`WayOutRow(onClick = null)`, merged
+  semantics) and its title is `onSurface`, not tinted, so it doesn't read
+  as a button. `nfc_key_unlock_hint` is gone. Golden:
+  `unlock-dialog-pebble-sage-{light,dark}`.

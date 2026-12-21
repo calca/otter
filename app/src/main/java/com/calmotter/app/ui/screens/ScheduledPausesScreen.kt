@@ -2,6 +2,7 @@ package com.calmotter.app.ui.screens
 
 import com.calmotter.app.durationWords
 import androidx.compose.ui.platform.LocalContext
+import androidx.annotation.DrawableRes
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -499,6 +500,15 @@ internal fun CardDivider() = HorizontalDivider(color = MaterialTheme.colorScheme
 @Composable
 internal fun RowIcon(icon: ImageVector) = Icon(
     imageVector = icon,
+    contentDescription = null,
+    tint = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.size(18.dp),
+)
+
+/** Come sopra, per le icone disegnate a mano in `res/drawable`. */
+@Composable
+internal fun RowIcon(@DrawableRes icon: Int) = Icon(
+    painter = painterResource(icon),
     contentDescription = null,
     tint = MaterialTheme.colorScheme.primary,
     modifier = Modifier.size(18.dp),

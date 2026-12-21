@@ -244,6 +244,25 @@ class ScreenScreenshotTest(private val night: Boolean) {
         }
     }
 
+    /** Con un sassolino associato: il dialogo lo ricorda (specs/nfc-key/). */
+    @Test
+    fun unlockDialogPebble() = capture("unlock-dialog-pebble") {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            PasswordVerifyCard(
+                passwordManager = PasswordManager.getInstance(context),
+                title = "Unlock",
+                confirmLabel = "Unlock",
+                onDismiss = {},
+                onVerified = {},
+                message = null,
+                onSlowExit = {},
+                slowExitMinutes = 10,
+                onEmergency = {},
+                pebble = true,
+            )
+        }
+    }
+
     /** Lo stesso dialogo senza password (onboarding "Solo io"): solo le strade per uscire. */
     @Test
     fun unlockDialogSolo() {
@@ -291,6 +310,25 @@ class ScreenScreenshotTest(private val night: Boolean) {
     fun blockScheduled() {
         SessionManager.getInstance(context).startSession(60, origin = PauseOrigin.SCHEDULED, originDetail = 21 * 60)
         capture("block-scheduled") {
+            BlockScreen(
+                sessionManager = SessionManager.getInstance(context),
+                passwordManager = PasswordManager.getInstance(context),
+                phraseText = "“Look out the window. The world is still there.”",
+                onExpiredImmediately = {},
+                onExpiredNaturally = {},
+                onUnlocked = {},
+            )
+        }
+    }
+
+    /** Con un sassolino associato, la pausa lo dice in alto (specs/nfc-key/). */
+    @Test
+    fun blockPebble() {
+        org.robolectric.Shadows.shadowOf(context.packageManager)
+            .setSystemFeature(android.content.pm.PackageManager.FEATURE_NFC, true)
+        com.calmotter.app.NfcKeyManager.getInstance(context).pair(byteArrayOf(1, 2, 3, 4))
+        SessionManager.getInstance(context).startSession(60)
+        capture("block-pebble") {
             BlockScreen(
                 sessionManager = SessionManager.getInstance(context),
                 passwordManager = PasswordManager.getInstance(context),

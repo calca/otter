@@ -45,9 +45,7 @@ import com.calmotter.app.SlowExitManager
 import com.calmotter.app.NfcKeyManager
 import com.calmotter.app.nfc.NfcTagReader
 import com.calmotter.app.OtterHint
-import com.calmotter.app.ui.mascot.OtterTapMark
 import com.calmotter.app.WeeklySummary
-import com.calmotter.app.ui.mascot.SprigMark
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -266,7 +264,7 @@ fun SettingsScreen(
                 RowDivider()
                 var bubbleOn by remember { mutableStateOf(BubbleSettings.isEnabled(context)) }
                 SettingsSwitchRow(
-                    icon = { RowIcon(Icons.Default.Notifications) },
+                    icon = { RowIcon(R.drawable.ic_bubble_layers) },
                     label = stringResource(R.string.bubble_toggle_label),
                     subtitle = stringResource(R.string.bubble_toggle_hint),
                     checked = bubbleOn,
@@ -277,7 +275,7 @@ fun SettingsScreen(
                 )
                 RowDivider()
                 SettingsSwitchRow(
-                    icon = { SprigMark(markSize = 16.dp) },
+                    icon = { RowIcon(R.drawable.ic_quote) },
                     label = stringResource(R.string.phrases_toggle_label),
                     checked = phrasesEnabled,
                     onCheckedChange = { checked ->
@@ -384,7 +382,7 @@ fun SettingsScreen(
                 )
                 RowDivider()
                 SettingsSwitchRow(
-                    icon = { OtterTapMark(markSize = 18.dp) },
+                    icon = { RowIcon(R.drawable.ic_speech) },
                     label = stringResource(R.string.otter_daily_hint_toggle_label),
                     checked = dailyHint,
                     onCheckedChange = {
