@@ -187,14 +187,12 @@ dependencies {
     implementation("androidx.room:room-ktx:2.8.5")
     ksp("androidx.room:room-compiler:2.8.5")
 
-    // Jetpack Compose. compose-bom-alpha porta material3 1.5.0-alpha28:
-    // in material3 1.4.0 stabile MaterialExpressiveTheme e
-    // MotionScheme.expressive()/standard() sono `internal` in Kotlin
-    // (verificato decompilando il jar) — diventano pubblici solo da qui.
-    // Nessuna release stabile di material3 le espone ancora: dipendenza
-    // volutamente su canale alpha, può cambiare firma tra un aggiornamento
-    // e l'altro — vedi ui/theme/CalmOtterTheme.kt.
-    val composeBom = platform("androidx.compose:compose-bom-alpha:2026.09.00")
+    // Jetpack Compose, BOM stabile. Serve material3 >= 1.5.0: in 1.4.0
+    // MaterialExpressiveTheme e MotionScheme.expressive()/standard() erano
+    // `internal` in Kotlin (verificato decompilando il jar). Fino alla 1.13
+    // si usava compose-bom-alpha per averle; da material3 1.5.0 stabile
+    // (BOM 2026.12.00) non serve più — vedi ui/theme/CalmOtterTheme.kt.
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 

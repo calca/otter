@@ -84,12 +84,11 @@ decoupled from Kotlin's as of the 2.3.x line — no exact-match requirement
 like older KSP). The Compose Compiler is configured via the
 `org.jetbrains.kotlin.plugin.compose` Gradle plugin (required since Kotlin
 2.0+; there's no `composeOptions.kotlinCompilerExtensionVersion` to set).
-Compose comes from `androidx.compose:compose-bom-alpha:2026.09.00` —
-**an alpha channel BOM, not the stable one, on purpose**: stable `material3`
-(1.4.0) has `MaterialExpressiveTheme` and `MotionScheme.expressive()`/
-`standard()` marked Kotlin-`internal` (verified by decompiling the actual
-jar), so Material 3 Expressive isn't reachable from app code until 1.5.0,
-still alpha. Robolectric is pinned to run its own SDK shadow at 35
+Compose comes from the stable `androidx.compose:compose-bom:2026.12.00`
+(material3 1.5.0). It needs material3 1.5.0 or newer: in 1.4.0
+`MaterialExpressiveTheme` and `MotionScheme.expressive()`/`standard()` were
+Kotlin-`internal` (verified by decompiling the jar), which is why releases
+up to 1.13 used `compose-bom-alpha`; don't go back below 1.5.0. Robolectric is pinned to run its own SDK shadow at 35
 (`app/src/test/resources/robolectric.properties`) rather than the real
 targetSdk 37, because Robolectric's SDK-36+ shadows require Java 21 and
 this project builds with Java 17.
@@ -117,8 +116,8 @@ code; don't "clean it up".
 
 `CalmOtterTheme` wraps content in `MaterialExpressiveTheme` (Material 3
 Expressive — spring-based motion, expressive shapes/typography by default).
-See the toolchain paragraph above for why that requires an alpha Compose
-BOM, and `specs/multi-theme-system/design.md` for which `MaterialTheme`
+See the toolchain paragraph above for why that requires material3 1.5.0+,
+and `specs/multi-theme-system/design.md` for which `MaterialTheme`
 color roles are actually customized per palette — `surfaceVariant` and
 `primaryContainer` are **not** (they silently fall back to M3's stock
 default, ignoring the palette entirely); this has already
