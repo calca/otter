@@ -469,6 +469,10 @@ private fun rememberRipplePulse(periodMillis: Int = 2200, stepsPerSecond: Int = 
  * del campo, quindi il lettore di schermo continua ad annunciarlo anche a
  * campo pieno.
  */
+// `VisualTransformation` è deprecata in favore di `SecureTextField`, che però
+// vuole un `TextFieldState`: `rememberTextFieldState` lo salva nel Bundle, dove
+// una password in chiaro non deve finire (vedi CLAUDE.md, StateRestorationTest).
+@Suppress("DEPRECATION")
 @Composable
 fun CalmTextField(
     value: String,

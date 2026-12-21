@@ -12,6 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.calmotter.app.ignoringErrors
 
 /**
  * Tiene i tocchi NFC dentro Calm Otter mentre il telefono fa da "carta"
@@ -46,20 +47,20 @@ fun NfcTapGuard(enabled: Boolean, swallowTags: Boolean = false) {
         val service = ComponentName(activity, GroupPauseHceService::class.java)
 
         fun engage() {
-            runCatching { CardEmulation.getInstance(adapter).setPreferredService(activity, service) }
+            ignoringErrors { CardEmulation.getInstance(adapter).setPreferredService(activity, service) }
             if (swallowTags) {
                 val intent = Intent(activity, activity.javaClass)
                     .setAction(ACTION_IGNORED_TAG)
                     .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
                 val pending = PendingIntent.getActivity(activity, 0, intent, flags)
-                runCatching { adapter.enableForegroundDispatch(activity, pending, null, null) }
+                ignoringErrors { adapter.enableForegroundDispatch(activity, pending, null, null) }
             }
         }
 
         fun release() {
-            runCatching { CardEmulation.getInstance(adapter).unsetPreferredService(activity) }
-            if (swallowTags) runCatching { adapter.disableForegroundDispatch(activity) }
+            ignoringErrors { CardEmulation.getInstance(adapter).unsetPreferredService(activity) }
+            if (swallowTags) ignoringErrors { adapter.disableForegroundDispatch(activity) }
         }
 
         val observer = LifecycleEventObserver { _, event ->

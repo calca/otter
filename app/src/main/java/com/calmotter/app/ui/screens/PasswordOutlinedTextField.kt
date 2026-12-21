@@ -50,6 +50,7 @@ import com.calmotter.app.R
  * `quadraticTo`) è stato scartato perché visibilmente non allineato al
  * linguaggio visivo Material.
  */
+@Suppress("DEPRECATION") // PasswordVisualTransformation: il perché è su [CalmTextField].
 @Composable
 fun PasswordOutlinedTextField(
     value: String,

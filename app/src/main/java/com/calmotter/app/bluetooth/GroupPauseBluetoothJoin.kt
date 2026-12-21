@@ -11,6 +11,7 @@ import android.content.IntentFilter
 import android.os.Build
 import androidx.compose.runtime.mutableStateListOf
 import androidx.core.content.ContextCompat
+import com.calmotter.app.ignoringErrors
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,7 @@ class GroupPauseBluetoothJoin(private val context: Context) {
         // registrava un secondo `BroadcastReceiver` sovrascrivendo il
         // riferimento al primo, che restava attivo ma irraggiungibile —
         // non un crash, ma una perdita silenziosa a ogni retry.
-        receiver?.let { runCatching { context.unregisterReceiver(it) } }
+        receiver?.let { ignoringErrors { context.unregisterReceiver(it) } }
         discovered.clear()
         val adapter = bluetoothAdapterOrNull(context) ?: return
 
@@ -72,7 +73,7 @@ class GroupPauseBluetoothJoin(private val context: Context) {
                     discovered.add(DiscoveredBtDevice(device, name))
                 }
                 if (autoConnectToNameMarker != null && name == autoConnectToNameMarker) {
-                    runCatching { adapter.cancelDiscovery() }
+                    ignoringErrors { adapter.cancelDiscovery() }
                     onAutoMatch(device)
                 }
             }
@@ -101,7 +102,7 @@ class GroupPauseBluetoothJoin(private val context: Context) {
     ) {
         scope.launch {
             try {
-                bluetoothAdapterOrNull(context)?.let { runCatching { it.cancelDiscovery() } }
+                bluetoothAdapterOrNull(context)?.let { ignoringErrors { it.cancelDiscovery() } }
                 val newSocket = device.createInsecureRfcommSocketToServiceRecord(GROUP_PAUSE_SERVICE_UUID)
                 newSocket.connect()
                 socket = newSocket
@@ -148,10 +149,10 @@ class GroupPauseBluetoothJoin(private val context: Context) {
     // il commento sul `DisposableEffect` lì.
     @SuppressLint("MissingPermission")
     fun stop() {
-        runCatching { bluetoothAdapterOrNull(context)?.cancelDiscovery() }
-        receiver?.let { runCatching { context.unregisterReceiver(it) } }
+        ignoringErrors { bluetoothAdapterOrNull(context)?.cancelDiscovery() }
+        receiver?.let { ignoringErrors { context.unregisterReceiver(it) } }
         receiver = null
-        runCatching { socket?.close() }
+        ignoringErrors { socket?.close() }
         scope.cancel()
     }
 }

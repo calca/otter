@@ -166,6 +166,7 @@ class PasswordManagerTest {
 
     // ── Migrazione da EncryptedSharedPreferences ─────────────────────────
 
+    @Suppress("DEPRECATION")
     private fun writeLegacy(block: SharedPreferences.Editor.() -> Unit) {
         val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         EncryptedSharedPreferences.create(

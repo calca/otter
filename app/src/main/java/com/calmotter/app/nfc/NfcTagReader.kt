@@ -3,6 +3,7 @@ package com.calmotter.app.nfc
 import android.app.Activity
 import android.nfc.NfcAdapter
 import android.nfc.Tag
+import com.calmotter.app.ignoringErrors
 
 /**
  * Lettore NFC per qualunque tag (specs/nfc-key/): la chiave può essere un
@@ -29,7 +30,7 @@ class NfcTagReader(private val activity: Activity) {
 
     fun stop() {
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return
-        runCatching { adapter.disableReaderMode(activity) }
+        ignoringErrors { adapter.disableReaderMode(activity) }
     }
 
     companion object {

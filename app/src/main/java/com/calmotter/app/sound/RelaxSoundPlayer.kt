@@ -9,6 +9,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import com.calmotter.app.ignoringErrors
 
 /**
  * Suona un [RelaxSound] per tutta la durata della pausa. Appartiene al
@@ -107,17 +108,17 @@ class RelaxSoundPlayer(private val context: Context) {
     fun setPaused(value: Boolean) {
         if (!running || paused == value) return
         paused = value
-        runCatching { if (value) track?.pause() else track?.play() }
+        ignoringErrors { if (value) track?.pause() else track?.play() }
     }
 
     fun stop() {
         if (!running && track == null) return
         running = false
-        runCatching { context.unregisterReceiver(noisyReceiver) }
+        ignoringErrors { context.unregisterReceiver(noisyReceiver) }
         worker?.interrupt()
         worker?.join(500)
         worker = null
-        track?.let { runCatching { it.stop() }; it.release() }
+        track?.let { ignoringErrors { it.stop() }; it.release() }
         track = null
         focus?.let { audio.abandonAudioFocusRequest(it) }
         focus = null

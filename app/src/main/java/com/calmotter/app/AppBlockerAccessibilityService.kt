@@ -399,9 +399,12 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 // quella della schermata vera e l'otter del ponte finiva 42px
                 // più in basso (misurato: maschera a 1284-1409 invece di
                 // 1242-1367), cioè un salto visibile al cambio.
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                // INSET_DECOR è deprecato da Android 11, ma serve ancora sotto
+                // (minSdk 26): da lì in su decide `fitInsetsTypes`, qui sotto.
+                @Suppress("DEPRECATION")
+                (WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR,
+                    WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR),
                 PixelFormat.OPAQUE
             ).apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -507,7 +510,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         usageWatcher?.stop()
         usageWatcher = null
         moveBreathClock(null)
-        runCatching { unregisterReceiver(breathScreenReceiver) }
+        ignoringErrors { unregisterReceiver(breathScreenReceiver) }
         mainHandler.removeCallbacks(bubbleTick)
         bubble?.hide()
         bubble = null

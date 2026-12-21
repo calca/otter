@@ -88,7 +88,7 @@ internal class UsageWatcher(private val context: Context, private val handler: H
     fun stop() {
         handler.removeCallbacks(tick)
         handler.removeCallbacks(idleCheck)
-        runCatching { context.unregisterReceiver(screenReceiver) }
+        ignoringErrors { context.unregisterReceiver(screenReceiver) }
         // Accessibilità spenta: non si conta più (spec, User Story 3).
         counter.screenOff(System.currentTimeMillis())
         save()

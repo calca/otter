@@ -120,7 +120,7 @@ internal class PauseDnd(private val context: Context, private val prefs: SharedP
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!nm.isNotificationPolicyAccessGranted) return false
         if (nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_PRIORITY &&
-            (nm.notificationPolicy as NotificationManager.Policy?)?.priorityCategories == pausePolicy().priorityCategories
+            nm.notificationPolicy?.priorityCategories == pausePolicy().priorityCategories
         ) return false
         apply()
         return true
