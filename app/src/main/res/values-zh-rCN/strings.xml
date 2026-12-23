@@ -435,8 +435,10 @@
     <string name="schedule_lock_prompt">保护定时暂停需要输入密码。</string>
     <string name="schedule_locked_label">受密码保护</string>
     <string name="schedule_locked_hint">一份约定：关闭、缩短或删除它都需要密码。</string>
-    <!-- Sonno e risveglio (specs/sleep-pauses/): le due pause fisse in cima alle programmate. -->
+    <!-- Sonno e risveglio (specs/sleep-pauses/): le due pause fisse, in una pagina loro. -->
     <string name="sleep_section_label">睡眠与起床</string>
+    <string name="sleep_intro">两个现成的暂停，用在最容易拿起手机的时刻。</string>
+    <string name="sleep_settings_off">关闭</string>
     <string name="sleep_bedtime_title">睡前</string>
     <string name="sleep_wake_title">起床时</string>
     <string name="sleep_bedtime_heads_up">睡前暂停将于 %1$s 开始</string>
@@ -445,7 +447,6 @@
     <string name="sleep_wake_fallback_label">备用时间</string>
     <string name="sleep_wake_hint">在早晨闹钟响后一分钟开始。如果 Calm Otter 看不到闹钟，就在这个时间开始。</string>
     <string name="sleep_wake_locked_hint">受密码保护时，总是在这个时间开始，不跟随闹钟。</string>
-    <string name="schedule_custom_label">你的暂停</string>
     <string name="settings_schedule_label">定时暂停</string>
     <plurals name="settings_schedule_count">
         <item quantity="other">%1$d 个已启用</item>

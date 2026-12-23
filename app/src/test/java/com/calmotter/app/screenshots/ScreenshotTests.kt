@@ -53,6 +53,7 @@ import com.calmotter.app.ui.screens.MainScreen
 import com.calmotter.app.ui.screens.QuickTogetherReaderScreen
 import com.calmotter.app.ui.screens.ScheduleEditorScreen
 import com.calmotter.app.ui.screens.ScheduledPausesScreen
+import com.calmotter.app.ui.screens.SleepPausesScreen
 import com.calmotter.app.ui.screens.UsagePauseScreen
 import com.calmotter.app.ui.screens.BreathBeforeScreen
 import com.calmotter.app.ui.screens.BreathBeforeSettingsScreen
@@ -506,10 +507,10 @@ class ScreenScreenshotTest(private val night: Boolean) {
         )
     }
 
-    /** Sonno e risveglio (specs/sleep-pauses/), senza altre pause. */
+    /** Sonno e risveglio (specs/sleep-pauses/). */
     @Test
     fun sleepPauses() = capture("sleep-pauses") {
-        ScheduledPausesScreen(
+        SleepPausesScreen(
             schedules = listOf(com.calmotter.app.defaultSleepPause(com.calmotter.app.PauseKind.WAKE).copy(id = 1, enabled = true)),
             // Una sveglia alle 7:30 ora locale: il giorno non si vede.
             clockAlarm = java.time.LocalDate.of(2026, 10, 1).atTime(7, 30).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),

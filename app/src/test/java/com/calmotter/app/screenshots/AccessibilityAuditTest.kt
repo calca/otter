@@ -34,6 +34,7 @@ import com.calmotter.app.ui.screens.MainScreen
 import com.calmotter.app.ui.screens.QuickTogetherReaderScreen
 import com.calmotter.app.ui.screens.ScheduleEditorScreen
 import com.calmotter.app.ui.screens.ScheduledPausesScreen
+import com.calmotter.app.ui.screens.SleepPausesScreen
 import com.calmotter.app.ui.screens.InfoScreen
 import com.calmotter.app.ui.screens.SettingsScreen
 import com.calmotter.app.ui.screens.UsagePauseScreen
@@ -197,6 +198,8 @@ class AccessibilityAuditTest(private val night: Boolean) {
             onEdit = {},
         )
     }
+
+    @Test fun sleepPauses() = audit("sleep-pauses") { SleepPausesScreen(schedules = emptyList(), onToggle = {}, onEdit = {}) }
 
     @Test fun scheduleEditor() = audit("schedule-editor") {
         ScheduleEditorScreen(

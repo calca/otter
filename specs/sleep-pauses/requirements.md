@@ -16,8 +16,8 @@ without building them myself.
 
 ### Acceptance Criteria
 
-1. The Scheduled pauses page SHALL show "Sleep and wake-up" above the
-   pauses the user created, with two fixed rows, both off at first: "Before
+1. Settings SHALL have a "Sleep and wake-up" row, first under "Automatic",
+   showing how many of the two are on. It opens a page with two fixed rows, both off at first: "Before
    sleep" (22:30, 1 hour, every day) and "On waking up" (30 minutes, every
    day, fallback 7:00).
 2. There SHALL be one of each: they can be edited and switched off, not

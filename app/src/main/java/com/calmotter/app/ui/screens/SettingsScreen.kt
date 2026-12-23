@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import com.calmotter.app.AllowedAppsManager
 import com.calmotter.app.AppTheme
 import com.calmotter.app.PasswordManager
+import com.calmotter.app.PauseKind
 import com.calmotter.app.PhraseManager
 import com.calmotter.app.R
 import com.calmotter.app.BubbleSettings
@@ -119,6 +120,7 @@ fun SettingsScreen(
     onPickTheme: (AppTheme) -> Unit,
     onManageAppsVerified: () -> Unit,
     onScheduledPauses: () -> Unit = {},
+    onSleepPauses: () -> Unit = {},
     onUsagePause: () -> Unit = {},
     onBreathBefore: () -> Unit = {},
     onChangePassword: () -> Unit,
@@ -287,9 +289,11 @@ fun SettingsScreen(
         }
 
         SectionLabel(stringResource(R.string.settings_auto_label))
-        val activeSchedules = remember(resumeSignal) {
-            ScheduleManager.getInstance(context).all().count { it.enabled }
+        val enabledSchedules = remember(resumeSignal) {
+            ScheduleManager.getInstance(context).all().filter { it.enabled }
         }
+        val activeSchedules = enabledSchedules.count { it.kind == PauseKind.CUSTOM }
+        val activeSleep = enabledSchedules.size - activeSchedules
         // La nota della domenica sera (specs/weekly-summary/): niente
         // password, è solo una notifica. Se le notifiche dell'app sono
         // spente lo dice, senza chiedere il permesso solo per questo.
@@ -303,6 +307,19 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                // Sonno e risveglio (specs/sleep-pauses/): una riga sua, in
+                // cima. Dentro "Pause programmate" non si trovava.
+                SettingsActionRow(
+                    label = stringResource(R.string.sleep_section_label),
+                    value = if (activeSleep == 0) {
+                        stringResource(R.string.sleep_settings_off)
+                    } else {
+                        pluralStringResource(R.plurals.settings_schedule_count, activeSleep, activeSleep)
+                    },
+                    onClick = onSleepPauses,
+                    icon = { RowIcon(R.drawable.ic_moon) },
+                )
+                RowDivider()
                 SettingsActionRow(
                     label = stringResource(R.string.settings_schedule_label),
                     value = if (activeSchedules == 0) {

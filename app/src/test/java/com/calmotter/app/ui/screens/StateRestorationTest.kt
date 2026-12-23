@@ -13,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmotter.app.R
 import com.calmotter.app.ScheduledPausesActivity
+import com.calmotter.app.SleepPausesActivity
 import com.calmotter.app.installFakeAndroidKeyStore
 import org.junit.Before
 import org.junit.Rule
@@ -90,6 +91,21 @@ class ScheduledPausesRecreationTest {
             scenario.recreate()
 
             compose.onNodeWithText(context.getString(R.string.save)).assertExists()
+        }
+    }
+
+    /** Lo stesso per "Sonno e risveglio", la cui pausa può non essere ancora salvata. */
+    @Test
+    fun theOpenSleepEditorSurvivesRecreation() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        ActivityScenario.launch(SleepPausesActivity::class.java).use { scenario ->
+            compose.onNodeWithText(context.getString(R.string.schedule_add)).assertDoesNotExist()
+            compose.onNodeWithText(context.getString(R.string.sleep_wake_title)).performClick()
+            compose.onNodeWithText(context.getString(R.string.sleep_wake_hint)).assertExists()
+
+            scenario.recreate()
+
+            compose.onNodeWithText(context.getString(R.string.sleep_wake_hint)).assertExists()
         }
     }
 }

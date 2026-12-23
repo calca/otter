@@ -61,6 +61,7 @@ class SettingsActivity : BaseActivity() {
                     onPickTheme = { theme -> pickTheme(theme) },
                     onManageAppsVerified = { startActivity(Intent(this, ProfilesActivity::class.java)) },
                     onScheduledPauses = { startActivity(Intent(this, ScheduledPausesActivity::class.java)) },
+                    onSleepPauses = { startActivity(Intent(this, SleepPausesActivity::class.java)) },
                     onUsagePause = { startActivity(Intent(this, UsagePauseActivity::class.java)) },
                     onBreathBefore = { startActivity(Intent(this, BreathBeforeSettingsActivity::class.java)) },
                     onChangePassword = { startActivity(Intent(this, ChangePasswordActivity::class.java)) },

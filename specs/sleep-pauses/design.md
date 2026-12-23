@@ -13,6 +13,15 @@ touches it. `BEDTIME` is an ordinary fixed-time schedule with another name.
 For `WAKE`, `startMinuteOfDay` is the fallback and `drawnAt` the planned
 start.
 
+## Where it lives
+
+A Settings row of its own and `SleepPausesActivity`, a subclass of
+`ScheduledPausesActivity` (`sleepOnly`) that shows `SleepPausesScreen`:
+saving, password rules and editor are shared. In 1.14.0-rc1 the two rows sat
+at the top of Scheduled pauses, where nobody would look for them (user
+feedback). The Scheduled pauses page and its count in Settings now cover
+only the pauses the user created.
+
 ## Reading the alarm
 
 `nextClockAlarm()` uses `AlarmManager.getNextAlarmClock()`: no permission,

@@ -123,8 +123,6 @@ fun ScheduledPausesScreen(
     // ScheduleAlarms). Mai obbligatorio: un invito, solo se c'è una pausa.
     exactAlarmsAllowed: Boolean = true,
     onAllowExactAlarms: () -> Unit = {},
-    // La prossima sveglia, se la si vede: "Al risveglio" la segue.
-    clockAlarm: Long? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val custom = schedules.filter { it.kind == PauseKind.CUSTOM }
@@ -145,45 +143,7 @@ fun ScheduledPausesScreen(
                 color = MaterialTheme.colorScheme.muted(0.75f),
                 modifier = Modifier.padding(bottom = 16.dp),
             )
-            if (schedules.isNotEmpty() && !exactAlarmsAllowed) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.schedule_exact_notice),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                    )
-                    TextButton(
-                        onClick = onAllowExactAlarms,
-                        modifier = Modifier.offset(x = (-12).dp),
-                    ) {
-                        Text(stringResource(R.string.schedule_exact_action))
-                    }
-                }
-            }
-        }
-            // Sonno e risveglio (specs/sleep-pauses/): due righe fisse in una
-            // card sola, con luna e sole, separate dalle pause create a mano.
-            SectionLabel(stringResource(R.string.sleep_section_label), topPadding = 0.dp)
-            EditorCard {
-                Column {
-                    listOf(PauseKind.BEDTIME, PauseKind.WAKE).forEachIndexed { index, kind ->
-                        val pause = schedules.firstOrNull { it.kind == kind } ?: defaultSleepPause(kind)
-                        if (index > 0) CardDivider()
-                        SleepPauseRow(
-                            pause = pause,
-                            clockAlarm = clockAlarm,
-                            locale = locale,
-                            onToggle = { onToggle(pause.copy(enabled = it)) },
-                            onEdit = { onEdit(pause) },
-                        )
-                    }
-                }
-            }
-            SectionLabel(stringResource(R.string.schedule_custom_label))
+            if (custom.isNotEmpty() && !exactAlarmsAllowed) ExactAlarmsNotice(onAllowExactAlarms)
             if (custom.isEmpty()) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -258,6 +218,79 @@ fun ScheduledPausesScreen(
                 .heightIn(min = 52.dp),
         ) {
             Text(stringResource(R.string.schedule_add))
+        }
+    }
+}
+
+/**
+ * "Sonno e risveglio" (specs/sleep-pauses/): le due pause fisse, con luna e
+ * sole. Niente "Aggiungi": ce n'è una per tipo. Toccarne una apre
+ * [ScheduleEditorScreen].
+ */
+@Composable
+fun SleepPausesScreen(
+    schedules: List<ScheduledPause>,
+    onToggle: (ScheduledPause) -> Unit,
+    onEdit: (ScheduledPause) -> Unit,
+    exactAlarmsAllowed: Boolean = true,
+    onAllowExactAlarms: () -> Unit = {},
+    // La prossima sveglia, se la si vede: "Al risveglio" la segue.
+    clockAlarm: Long? = null,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val pauses = listOf(PauseKind.BEDTIME, PauseKind.WAKE).map { kind ->
+        schedules.firstOrNull { it.kind == kind } ?: defaultSleepPause(kind)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .pageWidth()
+            .padding(horizontal = PageMargin, vertical = 16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.sleep_intro),
+            color = MaterialTheme.colorScheme.muted(0.75f),
+            modifier = Modifier.padding(bottom = 16.dp),
+        )
+        if (pauses.any { it.enabled } && !exactAlarmsAllowed) ExactAlarmsNotice(onAllowExactAlarms)
+        EditorCard {
+            Column {
+                pauses.forEachIndexed { index, pause ->
+                    if (index > 0) CardDivider()
+                    SleepPauseRow(
+                        pause = pause,
+                        clockAlarm = clockAlarm,
+                        locale = locale,
+                        onToggle = { onToggle(pause.copy(enabled = it)) },
+                        onEdit = { onEdit(pause) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Invito a concedere "Sveglie e promemoria", in cima alle due pagine. */
+@Composable
+private fun ExactAlarmsNotice(onAllow: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.schedule_exact_notice),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+            )
+            TextButton(
+                onClick = onAllow,
+                modifier = Modifier.offset(x = (-12).dp),
+            ) {
+                Text(stringResource(R.string.schedule_exact_action))
+            }
         }
     }
 }
