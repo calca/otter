@@ -19,6 +19,7 @@ class BlockPolicyTest {
         defaultDialer = "com.google.android.dialer",
         ownPackage = own,
         keyboards = setOf("com.google.android.inputmethod.latin"),
+        alarmApps = setOf("com.google.android.deskclock"),
     )
     private val userPackages = setOf("com.example.maps")
 
@@ -54,6 +55,19 @@ class BlockPolicyTest {
         assertFalse(block(BlockPolicy.SYSTEM_UI_PACKAGE))
         assertFalse(block(BlockPolicy.ANDROID_PACKAGE))
         assertFalse(block(own))
+    }
+
+    /** La schermata della sveglia che suona finiva sotto il blocco: non si poteva spegnere da lì. */
+    @Test
+    fun alarmAppsAreNeverBlocked() {
+        assertFalse(block("com.google.android.deskclock"))
+        assertFalse(
+            block(
+                "com.google.android.deskclock",
+                mode = AllowedAppsMode.BLOCKLIST,
+                packages = setOf("com.google.android.deskclock"),
+            ),
+        )
     }
 
     /** Segnalato: su Samsung una telefonata durante la pausa finiva sotto il blocco. */

@@ -28,7 +28,7 @@ devices keep their list for free).
 `AppBlockerAccessibilityService` reads the session's profile (`mode` +
 `packages`) and passes both to `BlockPolicy.shouldBlock()`, which also takes
 the always-exempt set from `BlockPolicy.exemptPackages()` (dialer, SystemUI,
-android, own package, in-call, keyboards — unconditional in both modes).
+android, own package, in-call, keyboards, alarm apps — unconditional in both modes).
 `BlockPolicyTest` covers the rules for both modes.
 
 ## Mode: allowlist vs blocklist (issue #2, "Not Allowed Apps")

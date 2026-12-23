@@ -51,6 +51,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Le app sveglia: restano sempre permesse durante una pausa. -->
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
+        </intent>
     </queries>
 
     <!-- Solo in verticale: il layout (otter ancorato, CTA in fondo) non è

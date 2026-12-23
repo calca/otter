@@ -469,6 +469,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             defaultDialer = telecomManager?.defaultDialerPackage, // app Telefono di default del dispositivo
             ownPackage = packageName,                            // questa stessa app, per mostrare il blocco
             keyboards = keyboardPackages(),
+            alarmApps = alarmAppPackages(this),
         )
     }
 

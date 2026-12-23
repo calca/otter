@@ -25,7 +25,7 @@ just you, your phone, and a bit of quiet.
    four hours; the app remembers the one you chose last. Or start it from
    the home-screen widget or the "Calm Otter" Quick Settings tile, which
    is there even when you're already deep in another app. Every app but
-   Phone gets covered
+   Phone and your alarm clock gets covered
    by a calm full-screen countdown, notifications go quiet — calls, alarms
    and whatever you're listening to still get through — and the pause is
    backed by a system alarm, so it ends on time even if you never touch
