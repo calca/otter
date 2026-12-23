@@ -1,0 +1,1 @@
+New: "Sleep and wake-up", in Settings. Two ready-made pauses, off until you want them: one before sleep, at a time you pick, and one that starts a minute after your morning alarm. You can tell them by the moon and the sun, in History too. Also, during a pause the screen of a ringing alarm is no longer covered.
