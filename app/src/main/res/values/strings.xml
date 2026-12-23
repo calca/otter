@@ -129,6 +129,10 @@
     <string name="pause_welcome_usage">Lo schermo è acceso da un po\': prendiamoci una pausa.</string>
     <string name="pause_origin_breath">Al posto di un\'app</string>
     <string name="pause_welcome_breath">Hai scelto la pausa. Dieci minuti, solo per te.</string>
+    <string name="pause_origin_bedtime">Prima di dormire</string>
+    <string name="pause_origin_wake">Buongiorno</string>
+    <string name="pause_welcome_bedtime">La giornata è finita. Il resto può aspettare.</string>
+    <string name="pause_welcome_wake">Prima tu, poi il telefono.</string>
     <string name="pause_not_started_title">La pausa non è partita</string>
     <string name="pause_not_started_text">Servono due permessi: tocca per sistemarli.</string>
 
@@ -470,6 +474,17 @@
     <string name="schedule_lock_prompt">Proteggere la pausa programmata richiede la password.</string>
     <string name="schedule_locked_label">Protetta da password</string>
     <string name="schedule_locked_hint">Un patto: per spegnerla, accorciarla o eliminarla servirà la password.</string>
+    <!-- Sonno e risveglio (specs/sleep-pauses/): le due pause fisse in cima alle programmate. -->
+    <string name="sleep_section_label">Sonno e risveglio</string>
+    <string name="sleep_bedtime_title">Prima di dormire</string>
+    <string name="sleep_wake_title">Al risveglio</string>
+    <string name="sleep_bedtime_heads_up">Alle %1$s, prima di dormire</string>
+    <string name="sleep_wake_after_alarm">Dopo la sveglia delle %1$s</string>
+    <string name="sleep_wake_no_alarm">Dopo la sveglia, o alle %1$s</string>
+    <string name="sleep_wake_fallback_label">Ora di riserva</string>
+    <string name="sleep_wake_hint">Parte un minuto dopo la sveglia del mattino. Se Calm Otter non la vede, parte a quest\'ora.</string>
+    <string name="sleep_wake_locked_hint">Protetta da password, parte sempre a quest\'ora: non segue la sveglia.</string>
+    <string name="schedule_custom_label">Le tue pause</string>
     <string name="settings_schedule_label">Pause programmate</string>
     <plurals name="settings_schedule_count">
         <item quantity="one">%1$d attiva</item>

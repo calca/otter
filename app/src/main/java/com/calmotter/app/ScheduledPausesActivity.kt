@@ -35,6 +35,8 @@ class ScheduledPausesActivity : BaseActivity() {
 
     private lateinit var manager: ScheduleManager
     private var schedules by mutableStateOf<List<ScheduledPause>>(emptyList())
+    /** L'ora della prossima sveglia, per la riga "Al risveglio"; riletta a ogni ripresa. */
+    private var clockAlarm by mutableStateOf<Long?>(null)
     /** La pausa aperta nella pagina di modifica; null = si vede l'elenco. */
     private var editing by mutableStateOf<ScheduledPause?>(null)
     /** Modifica in attesa della password; null = nessuna. */
@@ -50,6 +52,7 @@ class ScheduledPausesActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_EDITING_ID, editing?.id ?: NOT_EDITING)
+        outState.putString(STATE_EDITING_KIND, editing?.kind?.name)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,7 +67,10 @@ class ScheduledPausesActivity : BaseActivity() {
         // cambiati li ripristina l'editor stesso (rememberSaveable).
         editing = when (val id = savedInstanceState?.getInt(STATE_EDITING_ID, NOT_EDITING) ?: NOT_EDITING) {
             NOT_EDITING -> null
-            0 -> newScheduledPause()
+            0 -> when (val kind = PauseKind.entries.firstOrNull { it.name == savedInstanceState?.getString(STATE_EDITING_KIND) }) {
+                null, PauseKind.CUSTOM -> newScheduledPause()
+                else -> manager.sleepPause(kind)
+            }
             else -> manager.byId(id)
         }
         val passwordManager = PasswordManager.getInstance(applicationContext)
@@ -73,11 +79,13 @@ class ScheduledPausesActivity : BaseActivity() {
         setContent {
             CalmOtterTheme(appTheme = ThemeManager.getTheme(this)) {
                 val current = editing
-                LaunchedEffect(current?.id, current == null) {
+                LaunchedEffect(current?.id, current?.kind) {
                     invalidateOptionsMenu()
                     supportActionBar?.title = getString(
                         when {
                             current == null -> R.string.schedule_title
+                            current.kind == PauseKind.BEDTIME -> R.string.sleep_bedtime_title
+                            current.kind == PauseKind.WAKE -> R.string.sleep_wake_title
                             current.id == 0 -> R.string.schedule_new_title
                             else -> R.string.schedule_edit_title
                         }
@@ -86,6 +94,7 @@ class ScheduledPausesActivity : BaseActivity() {
                 if (current == null) {
                     ScheduledPausesScreen(
                         schedules = schedules,
+                        clockAlarm = clockAlarm,
                         onToggle = ::saveGuarded,
                         onEdit = { editing = it },
                         exactAlarmsAllowed = exactAlarmsAllowed,
@@ -126,6 +135,7 @@ class ScheduledPausesActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         exactAlarmsAllowed = ScheduleAlarms.canBeExact(this)
+        clockAlarm = nextClockAlarm(this)
     }
 
     /** Apre "Sveglie e promemoria" per Calm Otter (Android 12+; prima non serve). */
@@ -162,6 +172,7 @@ class ScheduledPausesActivity : BaseActivity() {
      */
     private fun skipNextUntil(schedule: ScheduledPause): Long? {
         val now = System.currentTimeMillis()
+        if (schedule.kind == PauseKind.WAKE) return nextWakeStart(schedule, nextClockAlarm(this), now)?.let { endOfDay(it) }
         if (!schedule.isSurprise) return nextOccurrence(schedule, now)
         val stored = manager.byId(schedule.id) ?: schedule
         val next = stored.drawnAt.takeIf { it > now } ?: nextSurpriseStart(stored, now) ?: return null
@@ -185,7 +196,7 @@ class ScheduledPausesActivity : BaseActivity() {
 
     /**
      * Il cestino in barra, solo nella pagina di modifica di una pausa che
-     * esiste già: lontano da "Salva" (fisso in fondo), come nella sveglia di
+     * esiste già e che ha creato l'utente ("Sonno e risveglio" si spegne): lontano da "Salva" (fisso in fondo), come nella sveglia di
      * Android. Il titolo fa da tooltip e da etichetta per TalkBack.
      */
     @SuppressLint("AlwaysShowAction")
@@ -197,7 +208,7 @@ class ScheduledPausesActivity : BaseActivity() {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(MENU_DELETE)?.isVisible = editing.let { it != null && it.id != 0 }
+        menu.findItem(MENU_DELETE)?.isVisible = editing.let { it != null && it.id != 0 && it.kind == PauseKind.CUSTOM }
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -217,6 +228,7 @@ class ScheduledPausesActivity : BaseActivity() {
     private companion object {
         const val MENU_DELETE = 1
         const val STATE_EDITING_ID = "editing_id"
+        const val STATE_EDITING_KIND = "editing_kind"
         const val NOT_EDITING = -1
     }
 }

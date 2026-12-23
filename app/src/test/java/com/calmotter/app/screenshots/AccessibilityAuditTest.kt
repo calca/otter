@@ -207,6 +207,15 @@ class AccessibilityAuditTest(private val night: Boolean) {
         )
     }
 
+    @Test fun wakeEditor() = audit("wake-editor") {
+        ScheduleEditorScreen(
+            original = com.calmotter.app.defaultSleepPause(com.calmotter.app.PauseKind.WAKE).copy(id = 1, enabled = true),
+            profiles = AllowedAppsManager.getInstance(context).profiles(),
+            onSave = {},
+            onSkipNext = {},
+        )
+    }
+
     @Test fun usagePause() = audit("usage-pause") {
         UsagePauseScreen(
             rule = UsagePauseRule(enabled = true),

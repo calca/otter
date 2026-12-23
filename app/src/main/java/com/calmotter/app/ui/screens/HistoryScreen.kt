@@ -502,6 +502,23 @@ private fun SessionRow(session: SessionRecord) {
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }
+                // Prima di dormire, al risveglio (specs/sleep-pauses/): icona e nome.
+                val origin = PauseOrigin.fromName(session.origin)
+                if (origin.iconRes != 0) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                        Icon(
+                            painter = painterResource(origin.iconRes),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(end = 6.dp).size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(if (origin == PauseOrigin.WAKE) R.string.sleep_wake_title else R.string.sleep_bedtime_title),
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
                 // Il momento di chiusura (specs/closing-moment/): la risposta e
                 // la nota, se ci sono. Senza nessuna delle due la riga resta
                 // com'era.

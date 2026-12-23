@@ -321,6 +321,22 @@ class ScreenScreenshotTest(private val night: Boolean) {
         }
     }
 
+    /** "Prima di dormire": luna, nome e benvenuto suoi (specs/sleep-pauses/). */
+    @Test
+    fun blockBedtime() {
+        SessionManager.getInstance(context).startSession(60, origin = PauseOrigin.BEDTIME)
+        capture("block-bedtime") {
+            BlockScreen(
+                sessionManager = SessionManager.getInstance(context),
+                passwordManager = PasswordManager.getInstance(context),
+                phraseText = "“Look out the window. The world is still there.”",
+                onExpiredImmediately = {},
+                onExpiredNaturally = {},
+                onUnlocked = {},
+            )
+        }
+    }
+
     /** Con un sassolino associato, la pausa lo dice in alto (specs/nfc-key/). */
     @Test
     fun blockPebble() {
@@ -487,6 +503,28 @@ class ScreenScreenshotTest(private val night: Boolean) {
             ),
             onToggle = {},
             onEdit = {},
+        )
+    }
+
+    /** Sonno e risveglio (specs/sleep-pauses/), senza altre pause. */
+    @Test
+    fun sleepPauses() = capture("sleep-pauses") {
+        ScheduledPausesScreen(
+            schedules = listOf(com.calmotter.app.defaultSleepPause(com.calmotter.app.PauseKind.WAKE).copy(id = 1, enabled = true)),
+            // Una sveglia alle 7:30 ora locale: il giorno non si vede.
+            clockAlarm = java.time.LocalDate.of(2026, 10, 1).atTime(7, 30).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            onToggle = {},
+            onEdit = {},
+        )
+    }
+
+    @Test
+    fun wakeEditor() = capture("wake-editor") {
+        ScheduleEditorScreen(
+            original = com.calmotter.app.defaultSleepPause(com.calmotter.app.PauseKind.WAKE).copy(id = 1, enabled = true),
+            profiles = AllowedAppsManager.getInstance(context).profiles(),
+            onSave = {},
+            onSkipNext = {},
         )
     }
 

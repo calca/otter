@@ -1,6 +1,6 @@
 # Calm Otter — Privacy Policy
 
-*Last updated: 20 December 2026*
+*Last updated: 23 December 2026*
 
 **Short version: Calm Otter collects nothing. Everything stays on your phone.**
 
@@ -16,6 +16,10 @@ private storage:
   note after a pause.
 - **Your settings**: theme, durations, the lists of apps that stay, scheduled
   pauses, and the other switches in Settings.
+- **"On waking up"**, only if you turn it on: when the pause will next
+  start, worked out from the time of your next alarm. Android gives the app
+  only that one time and which app set it, not your list of alarms; the
+  Scheduled pauses page also reads it to show it to you.
 - **"A breath before"**, only if you turn it on: the apps you chose and, for
   those apps only, how many times you opened each today and until when an
   app you opened won't ask again; if you give each app a few free minutes a

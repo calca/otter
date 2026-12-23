@@ -23,7 +23,9 @@ made and not like a malfunction.
    SHALL name its origin **in place of** "In pausa", on one line (never a
    second line): "Pausa delle 21:00" (scheduled, the time as set),
    "Pausa a sorpresa" (surprise, no time — as in its heads-up),
-   "Pausa dopo 45 min di schermo" (after long use, the rule's minutes).
+   "Pausa dopo 45 min di schermo" (after long use, the rule's minutes),
+   "Prima di dormire" / "Buongiorno" (specs/sleep-pauses/, with a moon or a
+   sun in place of the dot).
 2. A pause started by hand (Home, widget, tile, together) SHALL keep
    "In pausa".
 3. The ongoing pause notification SHALL use the same text as its title,

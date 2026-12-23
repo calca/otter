@@ -385,12 +385,23 @@ fun BlockScreen(
         // un'azione. Una sola etichetta: il mockup ne aveva due, che
         // dicevano la stessa cosa.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-            )
+            // Luna o sole al posto del punto nelle due pause del sonno.
+            val originIcon = remember { sessionManager.origin().iconRes }
+            if (originIcon != 0) {
+                Icon(
+                    painter = painterResource(originIcon),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                )
+            }
             Spacer(modifier = Modifier.width(8.dp))
             // Una pausa partita da sola dice da dove al posto di "In pausa"
             // ("Pausa delle 21:00"): una riga sola, non due (richiesto).

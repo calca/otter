@@ -154,7 +154,7 @@ class SessionForegroundService : Service() {
         )
 
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_tile_otter)
+            .setSmallIcon(sessionManager.origin().iconRes.takeIf { it != 0 } ?: R.drawable.ic_tile_otter)
             .setContentTitle(title)
             .setContentText(contentText)
             .setProgress(100, progress, false)
