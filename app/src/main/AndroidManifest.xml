@@ -51,6 +51,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Le app sveglia: restano sempre permesse durante una pausa. -->
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
+        </intent>
     </queries>
 
     <!-- Solo in verticale: il layout (otter ancorato, CTA in fondo) non è
@@ -136,6 +140,14 @@
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity"
             android:name=".ScheduledPausesActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CalmOtter.WithActionBar" />
+
+        <!-- Sonno e risveglio (specs/sleep-pauses/). -->
+        <activity
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity"
+            android:name=".SleepPausesActivity"
             android:exported="false"
             android:theme="@style/Theme.CalmOtter.WithActionBar" />
 
@@ -276,6 +288,10 @@
                      ancora ricevere. -->
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <!-- La prossima sveglia è cambiata: "Al risveglio" la segue
+                     (specs/sleep-pauses/). Il sistema la manda anche alle
+                     app in background. -->
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
                 <!-- Permesso "Sveglie e promemoria" concesso: riarma esatti. -->
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>

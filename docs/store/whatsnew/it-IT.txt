@@ -1,1 +1,1 @@
-Aggiornamento di manutenzione: sotto il cofano Calm Otter usa le versioni più recenti dei suoi componenti. In più, "Condividi la settimana" ora ha i colori del tema che hai scelto.
+Novità: "Sonno e risveglio", in Impostazioni. Due pause già pronte, da accendere se vuoi: una prima di dormire, all'ora che scegli, e una che parte un minuto dopo la sveglia del mattino. Le riconosci dalla luna e dal sole, anche in Cronologia. In più, durante una pausa la schermata della sveglia che suona non viene più coperta.

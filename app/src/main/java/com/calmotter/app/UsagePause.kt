@@ -155,7 +155,8 @@ fun millisToNextQuietChange(at: Long, zone: ZoneId = ZoneId.systemDefault()): Lo
 /** La prossima pausa programmata (a ora fissa o a sorpresa già estratta), dopo [now]; null se nessuna. */
 fun nextScheduledStart(schedules: List<ScheduledPause>, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long? =
     schedules.filter { it.enabled }.mapNotNull { s ->
-        if (s.isSurprise) s.drawnAt.takeIf { it > now && it > s.skipUntil } else nextOccurrence(s, now, zone)
+        // A sorpresa e al risveglio la partenza è già calcolata e salvata.
+        if (s.isSurprise || s.kind == PauseKind.WAKE) s.drawnAt.takeIf { it > now && it > s.skipUntil } else nextOccurrence(s, now, zone)
     }.minOrNull()
 
 /**

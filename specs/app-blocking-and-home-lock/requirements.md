@@ -17,7 +17,8 @@ so the user can't just use another app instead.
 
 1. WHEN a session is active AND the foreground app changes to a package
    that is not the device's default dialer, not `com.android.systemui`, not
-   `android`, not Calm Otter itself, and not in the allowed-apps list THEN
+   `android`, not Calm Otter itself, not an alarm app (the user must be able to
+   stop a ringing alarm), and not in the allowed-apps list THEN
    the system SHALL bring `BlockOverlayActivity` to the foreground.
 2. WHEN no session is active THEN the system SHALL NOT intervene on any
    foreground-app change.

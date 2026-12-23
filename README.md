@@ -25,7 +25,7 @@ just you, your phone, and a bit of quiet.
    four hours; the app remembers the one you chose last. Or start it from
    the home-screen widget or the "Calm Otter" Quick Settings tile, which
    is there even when you're already deep in another app. Every app but
-   Phone gets covered
+   Phone and your alarm clock gets covered
    by a calm full-screen countdown, notifications go quiet — calls, alarms
    and whatever you're listening to still get through — and the pause is
    backed by a system alarm, so it ends on time even if you never touch
@@ -84,6 +84,9 @@ notification carries the same name.
   says hello once — "A little quiet?", "Ten minutes for you?" — then lets
   you be. No counts of missed days, no notifications. If you have no
   scheduled pauses, it sometimes reminds you it can start by itself.
+- **Sleep and wake-up** — two ready-made pauses, off until you want them:
+  one before sleep, at a time you pick, and one that starts a minute after
+  your morning alarm, or at a fallback time if there is none.
 - **A Sunday evening note.** Once a week, "Your week: 7 pauses, 4 h 30 in
   all." Never streaks, goals or comparisons, and nothing at all if there
   were no pauses. One switch in Settings turns it off.

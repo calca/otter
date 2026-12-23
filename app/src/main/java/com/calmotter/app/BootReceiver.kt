@@ -1,5 +1,6 @@
 package com.calmotter.app
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -28,6 +29,8 @@ class BootReceiver : BroadcastReceiver() {
             // nota della domenica) vanno ricalcolati. Nient'altro da fare.
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
             ACTION_EXACT_ALARM_PERMISSION_CHANGED -> AppScheduler.reconcile(context)
+            // La prossima sveglia è cambiata: "Al risveglio" la segue.
+            AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> ScheduleAlarms.armWake(context)
             Intent.ACTION_BOOT_COMPLETED, "android.intent.action.QUICKBOOT_POWERON" -> onBoot(context)
         }
     }

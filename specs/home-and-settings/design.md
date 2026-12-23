@@ -1150,6 +1150,7 @@ Automatic · Password · Permissions · About**.
 - **Automatic** (`settings_auto_label`, "In automatico"): what Calm Otter
   does on its own, without a tap on the otter. Scheduled pauses, After
   long use, Sunday evening note.
+  Since 2026-12-23 the first row is "Sleep and wake-up" (specs/sleep-pauses/).
 - **Home app** moved into the Permissions card (`PermissionStatusCard`'s
   `extra` slot): a system setting the block relies on, like Accessibility
   and Do Not Disturb, not an option of the pause.

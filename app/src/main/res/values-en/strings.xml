@@ -123,6 +123,10 @@
     <string name="pause_welcome_usage">The screen has been on for a while: let\'s take a break.</string>
     <string name="pause_origin_breath">Instead of an app</string>
     <string name="pause_welcome_breath">You chose the pause. Ten minutes, just for you.</string>
+    <string name="pause_origin_bedtime">Before sleep</string>
+    <string name="pause_origin_wake">Good morning</string>
+    <string name="pause_welcome_bedtime">The day is done. The rest can wait.</string>
+    <string name="pause_welcome_wake">You first, then the phone.</string>
     <string name="pause_not_started_title">The pause didn\'t start</string>
     <string name="pause_not_started_text">Two permissions are needed: tap to fix them.</string>
 
@@ -466,6 +470,18 @@
     <string name="schedule_lock_prompt">Protecting the scheduled pause needs the password.</string>
     <string name="schedule_locked_label">Protected by password</string>
     <string name="schedule_locked_hint">A pact: switching it off, shortening or deleting it will need the password.</string>
+    <!-- Sonno e risveglio (specs/sleep-pauses/): le due pause fisse, in una pagina loro. -->
+    <string name="sleep_section_label">Sleep and wake-up</string>
+    <string name="sleep_intro">Two ready-made pauses for when your phone calls the loudest.</string>
+    <string name="sleep_settings_off">Off</string>
+    <string name="sleep_bedtime_title">Before sleep</string>
+    <string name="sleep_wake_title">On waking up</string>
+    <string name="sleep_bedtime_heads_up">Before sleep, at %1$s</string>
+    <string name="sleep_wake_after_alarm">After your %1$s alarm</string>
+    <string name="sleep_wake_no_alarm">After your alarm, or at %1$s</string>
+    <string name="sleep_wake_fallback_label">Fallback time</string>
+    <string name="sleep_wake_hint">Starts one minute after your morning alarm. If Calm Otter can\'t see it, it starts at this time.</string>
+    <string name="sleep_wake_locked_hint">Protected by password, it always starts at this time: it doesn\'t follow the alarm.</string>
     <string name="settings_schedule_label">Scheduled pauses</string>
     <plurals name="settings_schedule_count">
         <item quantity="one">%1$d active</item>

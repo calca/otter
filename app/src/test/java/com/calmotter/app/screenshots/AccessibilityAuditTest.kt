@@ -34,6 +34,7 @@ import com.calmotter.app.ui.screens.MainScreen
 import com.calmotter.app.ui.screens.QuickTogetherReaderScreen
 import com.calmotter.app.ui.screens.ScheduleEditorScreen
 import com.calmotter.app.ui.screens.ScheduledPausesScreen
+import com.calmotter.app.ui.screens.SleepPausesScreen
 import com.calmotter.app.ui.screens.InfoScreen
 import com.calmotter.app.ui.screens.SettingsScreen
 import com.calmotter.app.ui.screens.UsagePauseScreen
@@ -198,9 +199,20 @@ class AccessibilityAuditTest(private val night: Boolean) {
         )
     }
 
+    @Test fun sleepPauses() = audit("sleep-pauses") { SleepPausesScreen(schedules = emptyList(), onToggle = {}, onEdit = {}) }
+
     @Test fun scheduleEditor() = audit("schedule-editor") {
         ScheduleEditorScreen(
             original = ScheduledPause(id = 1, days = 0b0011111, startMinuteOfDay = 21 * 60, durationMinutes = 60),
+            profiles = AllowedAppsManager.getInstance(context).profiles(),
+            onSave = {},
+            onSkipNext = {},
+        )
+    }
+
+    @Test fun wakeEditor() = audit("wake-editor") {
+        ScheduleEditorScreen(
+            original = com.calmotter.app.defaultSleepPause(com.calmotter.app.PauseKind.WAKE).copy(id = 1, enabled = true),
             profiles = AllowedAppsManager.getInstance(context).profiles(),
             onSave = {},
             onSkipNext = {},

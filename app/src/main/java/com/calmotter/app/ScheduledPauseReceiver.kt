@@ -40,13 +40,32 @@ object ScheduleAlarms {
         ScheduleManager.getInstance(context).all().forEach { arm(context, it) }
     }
 
-    fun arm(context: Context, schedule: ScheduledPause) {
+    /** La prossima sveglia è cambiata: si sposta solo "Al risveglio" (specs/sleep-pauses/). */
+    fun armWake(context: Context) {
+        ScheduleManager.getInstance(context).all().filter { it.kind == PauseKind.WAKE }.forEach { arm(context, it) }
+    }
+
+    /** [afterStart]: la partenza prevista è appena arrivata, si passa alla successiva. */
+    fun arm(context: Context, schedule: ScheduledPause, afterStart: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (schedule.kind == PauseKind.WAKE && schedule.enabled && !afterStart && isWakeStartImminent(schedule, now)) {
+            // Rimessa com'era, non saltata: dopo un riavvio l'allarme non c'è più.
+            set(
+                context.getSystemService(Context.ALARM_SERVICE) as AlarmManager, schedule.drawnAt,
+                pendingIntent(context, schedule.id, schedule.drawnAt, ScheduledPauseReceiver.ACTION_START),
+            )
+            return
+        }
         cancel(context, schedule.id)
         if (!schedule.enabled) return
-        val now = System.currentTimeMillis()
-        val at = (if (schedule.isSurprise) surpriseStart(context, schedule, now) else nextOccurrence(schedule, now)) ?: return
+        val at = when {
+            schedule.kind == PauseKind.WAKE -> wakeStart(context, schedule, now)
+            schedule.isSurprise -> surpriseStart(context, schedule, now)
+            else -> nextOccurrence(schedule, now)
+        } ?: return
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        if (at - HEADS_UP_MILLIS > now) {
+        // Al risveglio niente preavviso: arriverebbe mentre si dorme.
+        if (schedule.kind != PauseKind.WAKE && at - HEADS_UP_MILLIS > now) {
             set(am, at - HEADS_UP_MILLIS, pendingIntent(context, schedule.id, at, ScheduledPauseReceiver.ACTION_HEADS_UP))
         }
         set(am, at, pendingIntent(context, schedule.id, at, ScheduledPauseReceiver.ACTION_START))
@@ -64,6 +83,14 @@ object ScheduleAlarms {
         val manager = ScheduleManager.getInstance(context)
         manager.byId(schedule.id)?.let { manager.save(it.copy(drawnAt = drawn)) }
         return drawn
+    }
+
+    /** La partenza di "Al risveglio", salvata per riconoscerla quando arriva ([isWakeStartImminent]). */
+    private fun wakeStart(context: Context, schedule: ScheduledPause, now: Long): Long? {
+        val at = nextWakeStart(schedule, nextClockAlarm(context), now) ?: return null
+        val manager = ScheduleManager.getInstance(context)
+        manager.byId(schedule.id)?.let { manager.save(it.copy(drawnAt = at)) }
+        return at
     }
 
     /** `true` se gli allarmi possono essere esatti (permesso "Sveglie e promemoria"). */
@@ -113,7 +140,10 @@ class ScheduledPauseReceiver : BroadcastReceiver() {
                         context.getString(R.string.schedule_surprise_heads_up) to
                             context.getString(R.string.schedule_surprise_heads_up_text, duration)
                     } else {
-                        context.getString(R.string.schedule_heads_up, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at))) to
+                        context.getString(
+                            if (schedule.kind == PauseKind.BEDTIME) R.string.sleep_bedtime_heads_up else R.string.schedule_heads_up,
+                            DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at)),
+                        ) to
                             context.getString(R.string.schedule_heads_up_text, duration)
                     }
                     AppBlockerAccessibilityService.onPauseUpcoming(at)
@@ -140,11 +170,20 @@ class ScheduledPauseReceiver : BroadcastReceiver() {
                         // Nessuno l'ha scelta adesso: non cambia la durata proposta in Home.
                         rememberDuration = false,
                         profileId = schedule.profileId,
-                        origin = if (schedule.isSurprise) PauseOrigin.SURPRISE else PauseOrigin.SCHEDULED,
+                        origin = when {
+                            schedule.kind == PauseKind.BEDTIME -> PauseOrigin.BEDTIME
+                            schedule.kind == PauseKind.WAKE -> PauseOrigin.WAKE
+                            schedule.isSurprise -> PauseOrigin.SURPRISE
+                            else -> PauseOrigin.SCHEDULED
+                        },
                         originDetail = schedule.startMinuteOfDay,
                     )
                 }
-                manager.byId(schedule.id)?.let { ScheduleAlarms.arm(context, it) }
+                // Al risveglio, una sola pausa al giorno (vedi nextWakeStart).
+                if (schedule.kind == PauseKind.WAKE) {
+                    manager.byId(schedule.id)?.let { manager.save(it.copy(skipUntil = endOfDay(at))) }
+                }
+                manager.byId(schedule.id)?.let { ScheduleAlarms.arm(context, it, afterStart = true) }
             }
         }
     }

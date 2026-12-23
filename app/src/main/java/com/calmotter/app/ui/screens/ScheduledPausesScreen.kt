@@ -80,11 +80,17 @@ import com.calmotter.app.AllowedAppsProfile
 import com.calmotter.app.DEFAULT_SESSION_DURATION_MINUTES
 import com.calmotter.app.R
 import com.calmotter.app.SESSION_DURATION_OPTIONS
+import com.calmotter.app.PauseKind
 import com.calmotter.app.ScheduledPause
+import com.calmotter.app.defaultSleepPause
+import com.calmotter.app.followsAlarm
 import com.calmotter.app.durationPillLabel
 import com.calmotter.app.surpriseWindowFrom
 import com.calmotter.app.ui.mascot.OtterZenMark
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -119,6 +125,7 @@ fun ScheduledPausesScreen(
     onAllowExactAlarms: () -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
+    val custom = schedules.filter { it.kind == PauseKind.CUSTOM }
 
     // "Aggiungi" fisso in fondo (regola della CTA), l'elenco scorre sopra.
     // Introduzione di una riga: la regola della protezione la spiega la
@@ -136,30 +143,11 @@ fun ScheduledPausesScreen(
                 color = MaterialTheme.colorScheme.muted(0.75f),
                 modifier = Modifier.padding(bottom = 16.dp),
             )
-            if (schedules.isNotEmpty() && !exactAlarmsAllowed) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.schedule_exact_notice),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                    )
-                    TextButton(
-                        onClick = onAllowExactAlarms,
-                        modifier = Modifier.offset(x = (-12).dp),
-                    ) {
-                        Text(stringResource(R.string.schedule_exact_action))
-                    }
-                }
-            }
-        }
-        if (schedules.isEmpty()) {
+            if (custom.isNotEmpty() && !exactAlarmsAllowed) ExactAlarmsNotice(onAllowExactAlarms)
+            if (custom.isEmpty()) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth().padding(top = 48.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                 ) {
                     OtterZenMark(markSize = 96.dp)
                     Text(
@@ -170,7 +158,7 @@ fun ScheduledPausesScreen(
                     )
                 }
             }
-            schedules.forEach { schedule ->
+            custom.forEach { schedule ->
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
@@ -235,6 +223,133 @@ fun ScheduledPausesScreen(
 }
 
 /**
+ * "Sonno e risveglio" (specs/sleep-pauses/): le due pause fisse, con luna e
+ * sole. Niente "Aggiungi": ce n'è una per tipo. Toccarne una apre
+ * [ScheduleEditorScreen].
+ */
+@Composable
+fun SleepPausesScreen(
+    schedules: List<ScheduledPause>,
+    onToggle: (ScheduledPause) -> Unit,
+    onEdit: (ScheduledPause) -> Unit,
+    exactAlarmsAllowed: Boolean = true,
+    onAllowExactAlarms: () -> Unit = {},
+    // La prossima sveglia, se la si vede: "Al risveglio" la segue.
+    clockAlarm: Long? = null,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val pauses = listOf(PauseKind.BEDTIME, PauseKind.WAKE).map { kind ->
+        schedules.firstOrNull { it.kind == kind } ?: defaultSleepPause(kind)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .pageWidth()
+            .padding(horizontal = PageMargin, vertical = 16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.sleep_intro),
+            color = MaterialTheme.colorScheme.muted(0.75f),
+            modifier = Modifier.padding(bottom = 16.dp),
+        )
+        if (pauses.any { it.enabled } && !exactAlarmsAllowed) ExactAlarmsNotice(onAllowExactAlarms)
+        EditorCard {
+            Column {
+                pauses.forEachIndexed { index, pause ->
+                    if (index > 0) CardDivider()
+                    SleepPauseRow(
+                        pause = pause,
+                        clockAlarm = clockAlarm,
+                        locale = locale,
+                        onToggle = { onToggle(pause.copy(enabled = it)) },
+                        onEdit = { onEdit(pause) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Invito a concedere "Sveglie e promemoria", in cima alle due pagine. */
+@Composable
+private fun ExactAlarmsNotice(onAllow: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.schedule_exact_notice),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+            )
+            TextButton(
+                onClick = onAllow,
+                modifier = Modifier.offset(x = (-12).dp),
+            ) {
+                Text(stringResource(R.string.schedule_exact_action))
+            }
+        }
+    }
+}
+
+/** Una delle due pause di "Sonno e risveglio": icona, nome, quando parte, interruttore. */
+@Composable
+private fun SleepPauseRow(
+    pause: ScheduledPause,
+    clockAlarm: Long?,
+    locale: Locale,
+    onToggle: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+) {
+    val wake = pause.kind == PauseKind.WAKE
+    val title = stringResource(if (wake) R.string.sleep_wake_title else R.string.sleep_bedtime_title)
+    val duration = durationWords(LocalContext.current, pause.durationMinutes)
+    val followed = clockAlarm?.takeIf { wake && followsAlarm(pause, it) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clickable(onClick = onEdit).padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        SettingsRowIcon { RowIcon(if (wake) R.drawable.ic_wake else R.drawable.ic_moon) }
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                if (pause.locked) {
+                    Icon(
+                        Icons.Filled.Lock,
+                        contentDescription = stringResource(R.string.schedule_locked_label),
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        modifier = Modifier.padding(start = 8.dp).size(16.dp),
+                    )
+                }
+            }
+            Text(
+                text = when {
+                    followed != null -> stringResource(R.string.sleep_wake_after_alarm, clockLabel(followed))
+                    wake && !pause.locked -> stringResource(R.string.sleep_wake_no_alarm, timeLabel(pause.startMinuteOfDay))
+                    else -> timeLabel(pause.startMinuteOfDay)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.muted(0.75f),
+            )
+            Text(
+                text = daysLabel(pause.days, locale) + " · " + duration,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.muted(0.75f),
+            )
+        }
+        Switch(
+            checked = pause.enabled,
+            onCheckedChange = onToggle,
+            colors = settingsSwitchColors(),
+            modifier = Modifier.semantics { contentDescription = title },
+        )
+    }
+}
+
+/**
  * Nuova pausa programmata o modifica di una esistente, a tutta pagina, sul
  * modello della sveglia di Android: in cima l'ora grande (apre il
  * TimePickerDialog di Material) con sotto il riepilogo in una riga, poi
@@ -270,6 +385,14 @@ fun ScheduleEditorScreen(
     var locked by rememberSaveable { mutableStateOf(original.locked) }
     var pickingProfile by rememberSaveable { mutableStateOf(false) }
     val isNew = original.id == 0
+    val wake = original.kind == PauseKind.WAKE
+    val timeTitle = stringResource(
+        when {
+            surprise -> R.string.schedule_window_from_label
+            wake && !locked -> R.string.sleep_wake_fallback_label
+            else -> R.string.schedule_time_label
+        }
+    )
 
     Column(
         modifier = Modifier
@@ -287,9 +410,19 @@ fun ScheduleEditorScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
             ) {
+                // Al risveglio l'ora grande è solo la riserva: va detto,
+                // altrimenti sembra l'ora in cui parte.
+                if (wake && !locked) {
+                    Text(
+                        text = timeTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.muted(0.7f),
+                        modifier = Modifier.padding(bottom = 8.dp).clearAndSetSemantics {},
+                    )
+                }
                 BigTime(
                     minute = if (surprise) window.first else minute,
-                    description = stringResource(if (surprise) R.string.schedule_window_from_label else R.string.schedule_time_label),
+                    description = timeTitle,
                     onClick = { pickingTime = true },
                 )
                 Text(
@@ -305,6 +438,15 @@ fun ScheduleEditorScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 10.dp),
                 )
+                if (wake) {
+                    Text(
+                        text = stringResource(if (locked) R.string.sleep_wake_locked_hint else R.string.sleep_wake_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.muted(0.65f),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 10.dp).padding(horizontal = CenteredTextInset),
+                    )
+                }
             }
 
             // Due blocchi, come le card di Impostazioni: "quando" (giorni e
@@ -318,42 +460,45 @@ fun ScheduleEditorScreen(
                     Spacer(Modifier.height(16.dp))
                     CardDivider()
                     DurationStepper(duration = duration, onChange = { duration = it })
-                    CardDivider()
-                    // A sorpresa (specs/surprise-pauses/): un interruttore
-                    // come "Protetta da password", non due pillole in cima
-                    // (scartate nella review: pesavano più dell'ora stessa).
-                    // Acceso, in cima l'ora diventa una fascia.
-                    val toggleSurprise = { on: Boolean -> surprise = on }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .toggleable(value = surprise, role = Role.Switch, onValueChange = toggleSurprise)
-                            .padding(vertical = 14.dp),
-                    ) {
-                        SettingsRowIcon {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_surprise),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
-                            )
+                    // Sonno e risveglio hanno già il loro momento: niente sorpresa.
+                    if (original.kind == PauseKind.CUSTOM) {
+                        CardDivider()
+                        // A sorpresa (specs/surprise-pauses/): un interruttore
+                        // come "Protetta da password", non due pillole in cima
+                        // (scartate nella review: pesavano più dell'ora stessa).
+                        // Acceso, in cima l'ora diventa una fascia.
+                        val toggleSurprise = { on: Boolean -> surprise = on }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .toggleable(value = surprise, role = Role.Switch, onValueChange = toggleSurprise)
+                                .padding(vertical = 14.dp),
+                        ) {
+                            SettingsRowIcon {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_surprise),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(stringResource(R.string.schedule_surprise_label), color = MaterialTheme.colorScheme.onSurface)
+                                Text(
+                                    text = stringResource(R.string.schedule_surprise_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.muted(0.65f),
+                                )
+                            }
+                            Switch(
+                checked = surprise,
+                onCheckedChange = null,
+                colors = settingsSwitchColors(),
+                // Senza azione propria perderebbe i 48dp e la riga si accorcerebbe.
+                modifier = Modifier.minimumInteractiveComponentSize(),
+            )
                         }
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(stringResource(R.string.schedule_surprise_label), color = MaterialTheme.colorScheme.onSurface)
-                            Text(
-                                text = stringResource(R.string.schedule_surprise_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.muted(0.65f),
-                            )
-                        }
-                        Switch(
-            checked = surprise,
-            onCheckedChange = null,
-            colors = settingsSwitchColors(),
-            // Senza azione propria perderebbe i 48dp e la riga si accorcerebbe.
-            modifier = Modifier.minimumInteractiveComponentSize(),
-        )
                     }
                 }
             }
@@ -445,7 +590,7 @@ fun ScheduleEditorScreen(
     }
     if (pickingTime) {
         TimeDialog(
-            title = stringResource(if (surprise) R.string.schedule_window_from_label else R.string.schedule_time_label),
+            title = timeTitle,
             initialMinute = if (surprise) window.first else minute,
             onDismiss = { pickingTime = false },
             onConfirm = { minute = it; pickingTime = false },
@@ -640,6 +785,9 @@ private fun calmTimePickerColors(): TimePickerColors {
         timeSelectorContentColor = scheme.onSurface,
     )
 }
+
+private fun clockLabel(millis: Long): String =
+    ZonedDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault()).let { timeLabel(it.hour * 60 + it.minute) }
 
 private fun timeLabel(minuteOfDay: Int): String = "%02d:%02d".format(minuteOfDay / 60, minuteOfDay % 60)
 

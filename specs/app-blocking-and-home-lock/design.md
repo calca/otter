@@ -26,7 +26,8 @@
 Always-exempt set, recomputed per event (not cached) by
 `BlockPolicy.exemptPackages()`: `TelecomManager.defaultDialerPackage`,
 `com.android.systemui`, `android`, Calm Otter's own package, every
-**enabled keyboard** (`InputMethodManager.enabledInputMethodList`). If
+**enabled keyboard** (`InputMethodManager.enabledInputMethodList`), every
+**alarm app** (`alarmAppPackages()`, see "A ringing alarm" at the end). If
 `sessionManager.isSessionActive()` is false, the service returns
 immediately without even computing the exempt set (cheap common case).
 
@@ -1307,3 +1308,15 @@ call via `adb emu gsm call`, answered: the in-call activity stays on top,
 the block comes back when the call ends). **Verified on a real Samsung
 (2026-10-04):** a call during a pause is no longer covered.
 
+## A ringing alarm is never covered
+
+Found on the emulator (2026-12-23): with the phone locked, an alarm going
+off during a pause opened its full-screen page and, 0.8 s later, the block
+screen went over it. The sound kept playing (DND lets alarms through) and
+the only way to stop it was the notification. `alarmAppPackages()`
+(`AlarmApps.kt`) asks the system which apps handle `ACTION_SET_ALARM`
+(needs the `<queries>` entry) and adds them to the always-exempt set, in
+both modes. Samsung's Clock is also listed by package name, unverified on a
+real one. The price: the clock app can be opened during a pause. Exempting
+it only while an alarm sounds was discarded: a vibrate-only alarm plays
+nothing, and the page can open before the sound starts.

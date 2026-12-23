@@ -32,6 +32,7 @@ everything described is live in `main` today.
 - [`weekly-summary/`](weekly-summary/requirements.md) — one quiet note on Sunday evening
 - [`history-by-month/`](history-by-month/requirements.md) — History grouped by month, older months on request
 - [`nfc-quick-together/`](nfc-quick-together/requirements.md) — "One tap": one tap by one person starts a pause together, the recipe carried over NFC, no Bluetooth
+- [`sleep-pauses/`](sleep-pauses/requirements.md) — two fixed pauses, "Before sleep" at a chosen time and "On waking up" a minute after the morning alarm, with their own name, icon and welcome
 - [`surprise-pauses/`](surprise-pauses/requirements.md) — a scheduled pause that starts at a random moment inside a window
 - [`usage-pause/`](usage-pause/requirements.md) — a pause that starts by itself after a stretch of continuous use
 - [`breath-before/`](breath-before/requirements.md) — outside a pause, opening an app the person picked shows one breath first, then "Let it go" / "Open" / "Pause for 10 minutes"; off by default, no new permission

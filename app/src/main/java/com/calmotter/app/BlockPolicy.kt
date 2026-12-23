@@ -40,16 +40,19 @@ object BlockPolicy {
      * L'insieme dei pacchetti sempre esenti, in qualunque modalità: dialer
      * predefinito, schermate di chiamata note ([IN_CALL_PACKAGES]), systemUI,
      * dialog di sistema, questa stessa app (per mostrare il blocco), le
-     * tastiere abilitate. Non include la lista scelta dall'utente: il suo
+     * tastiere abilitate, le app sveglia ([alarmApps]: la loro schermata a
+     * tutto schermo finiva sotto il blocco mentre suonava, lasciando solo la
+     * notifica per spegnerla). Non include la lista scelta dall'utente: il suo
      * significato dipende dalla modalità del profilo (vedi [shouldBlock]).
      */
     fun exemptPackages(
         defaultDialer: String?,
         ownPackage: String,
         keyboards: Set<String>,
+        alarmApps: Set<String> = emptySet(),
     ): Set<String> =
         setOfNotNull(defaultDialer, SYSTEM_UI_PACKAGE, ANDROID_PACKAGE, ownPackage) +
-            IN_CALL_PACKAGES + keyboards
+            IN_CALL_PACKAGES + keyboards + alarmApps
 
     /**
      * `true` se la finestra appena comparsa va coperta con il blocco.

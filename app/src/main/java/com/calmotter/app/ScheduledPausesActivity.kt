@@ -20,6 +20,7 @@ import com.calmotter.app.ui.screens.PasswordVerifyDialog
 import com.calmotter.app.ui.screens.ScheduleEditorScreen
 import com.calmotter.app.ui.screens.newScheduledPause
 import com.calmotter.app.ui.screens.ScheduledPausesScreen
+import com.calmotter.app.ui.screens.SleepPausesScreen
 import com.calmotter.app.ui.theme.CalmOtterTheme
 
 /**
@@ -29,12 +30,18 @@ import com.calmotter.app.ui.theme.CalmOtterTheme
  * eliminarla o saltarne la prossima, passa dalla password (le regole in
  * [passwordNeededToSave]).
  */
-class ScheduledPausesActivity : BaseActivity() {
+open class ScheduledPausesActivity : BaseActivity() {
+
+    /** Vero in [SleepPausesActivity]: solo le due pause fisse, non quelle create a mano. */
+    protected open val sleepOnly = false
+    private val pageTitle get() = if (sleepOnly) R.string.sleep_section_label else R.string.schedule_title
 
     override val themeVariant = ThemeVariant.WITH_ACTION_BAR
 
     private lateinit var manager: ScheduleManager
     private var schedules by mutableStateOf<List<ScheduledPause>>(emptyList())
+    /** L'ora della prossima sveglia, per la riga "Al risveglio"; riletta a ogni ripresa. */
+    private var clockAlarm by mutableStateOf<Long?>(null)
     /** La pausa aperta nella pagina di modifica; null = si vede l'elenco. */
     private var editing by mutableStateOf<ScheduledPause?>(null)
     /** Modifica in attesa della password; null = nessuna. */
@@ -50,12 +57,13 @@ class ScheduledPausesActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_EDITING_ID, editing?.id ?: NOT_EDITING)
+        outState.putString(STATE_EDITING_KIND, editing?.kind?.name)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         supportActionBar?.apply {
-            title = getString(R.string.schedule_title)
+            title = getString(pageTitle)
             setDisplayHomeAsUpEnabled(true)
         }
         manager = ScheduleManager.getInstance(applicationContext)
@@ -64,7 +72,10 @@ class ScheduledPausesActivity : BaseActivity() {
         // cambiati li ripristina l'editor stesso (rememberSaveable).
         editing = when (val id = savedInstanceState?.getInt(STATE_EDITING_ID, NOT_EDITING) ?: NOT_EDITING) {
             NOT_EDITING -> null
-            0 -> newScheduledPause()
+            0 -> when (val kind = PauseKind.entries.firstOrNull { it.name == savedInstanceState?.getString(STATE_EDITING_KIND) }) {
+                null, PauseKind.CUSTOM -> newScheduledPause()
+                else -> manager.sleepPause(kind)
+            }
             else -> manager.byId(id)
         }
         val passwordManager = PasswordManager.getInstance(applicationContext)
@@ -73,17 +84,28 @@ class ScheduledPausesActivity : BaseActivity() {
         setContent {
             CalmOtterTheme(appTheme = ThemeManager.getTheme(this)) {
                 val current = editing
-                LaunchedEffect(current?.id, current == null) {
+                LaunchedEffect(current?.id, current?.kind) {
                     invalidateOptionsMenu()
                     supportActionBar?.title = getString(
                         when {
-                            current == null -> R.string.schedule_title
+                            current == null -> pageTitle
+                            current.kind == PauseKind.BEDTIME -> R.string.sleep_bedtime_title
+                            current.kind == PauseKind.WAKE -> R.string.sleep_wake_title
                             current.id == 0 -> R.string.schedule_new_title
                             else -> R.string.schedule_edit_title
                         }
                     )
                 }
-                if (current == null) {
+                if (current == null && sleepOnly) {
+                    SleepPausesScreen(
+                        schedules = schedules,
+                        clockAlarm = clockAlarm,
+                        onToggle = ::saveGuarded,
+                        onEdit = { editing = it },
+                        exactAlarmsAllowed = exactAlarmsAllowed,
+                        onAllowExactAlarms = ::requestExactAlarms,
+                    )
+                } else if (current == null) {
                     ScheduledPausesScreen(
                         schedules = schedules,
                         onToggle = ::saveGuarded,
@@ -112,7 +134,7 @@ class ScheduledPausesActivity : BaseActivity() {
                 pending?.let { action ->
                     PasswordVerifyDialog(
                         passwordManager = passwordManager,
-                        title = stringResource(R.string.schedule_title),
+                        title = stringResource(pageTitle),
                         message = stringResource(pendingMessage),
                         confirmLabel = stringResource(R.string.confirm),
                         onDismiss = { pending = null },
@@ -126,6 +148,7 @@ class ScheduledPausesActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         exactAlarmsAllowed = ScheduleAlarms.canBeExact(this)
+        clockAlarm = nextClockAlarm(this)
     }
 
     /** Apre "Sveglie e promemoria" per Calm Otter (Android 12+; prima non serve). */
@@ -162,6 +185,7 @@ class ScheduledPausesActivity : BaseActivity() {
      */
     private fun skipNextUntil(schedule: ScheduledPause): Long? {
         val now = System.currentTimeMillis()
+        if (schedule.kind == PauseKind.WAKE) return nextWakeStart(schedule, nextClockAlarm(this), now)?.let { endOfDay(it) }
         if (!schedule.isSurprise) return nextOccurrence(schedule, now)
         val stored = manager.byId(schedule.id) ?: schedule
         val next = stored.drawnAt.takeIf { it > now } ?: nextSurpriseStart(stored, now) ?: return null
@@ -185,8 +209,8 @@ class ScheduledPausesActivity : BaseActivity() {
 
     /**
      * Il cestino in barra, solo nella pagina di modifica di una pausa che
-     * esiste già: lontano da "Salva" (fisso in fondo), come nella sveglia di
-     * Android. Il titolo fa da tooltip e da etichetta per TalkBack.
+     * esiste già e che ha creato l'utente ("Sonno e risveglio" si spegne):
+     * lontano da "Salva" (fisso in fondo), come nella sveglia di Android. Il titolo fa da tooltip e da etichetta per TalkBack.
      */
     @SuppressLint("AlwaysShowAction")
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -197,7 +221,7 @@ class ScheduledPausesActivity : BaseActivity() {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(MENU_DELETE)?.isVisible = editing.let { it != null && it.id != 0 }
+        menu.findItem(MENU_DELETE)?.isVisible = editing.let { it != null && it.id != 0 && it.kind == PauseKind.CUSTOM }
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -217,6 +241,16 @@ class ScheduledPausesActivity : BaseActivity() {
     private companion object {
         const val MENU_DELETE = 1
         const val STATE_EDITING_ID = "editing_id"
+        const val STATE_EDITING_KIND = "editing_kind"
         const val NOT_EDITING = -1
     }
+}
+
+/**
+ * "Sonno e risveglio" (specs/sleep-pauses/): una pagina sua, da una riga di
+ * Impostazioni. Dentro "Pause programmate" non la trovava nessuno. Salvataggio,
+ * password e pagina di modifica sono gli stessi.
+ */
+class SleepPausesActivity : ScheduledPausesActivity() {
+    override val sleepOnly = true
 }

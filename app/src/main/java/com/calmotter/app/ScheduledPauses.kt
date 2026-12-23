@@ -21,6 +21,11 @@ import kotlin.random.Random
  * fra [startMinuteOfDay] e [windowEndMinuteOfDay], finendo dentro la
  * finestra. [drawnAt] è l'estrazione già fatta: si conserva finché non viene
  * usata, così riaprire l'app non è un modo per spostare la pausa.
+ *
+ * **Sonno e risveglio** (specs/sleep-pauses/): [kind] distingue le due pause
+ * fisse, una sola per tipo, da quelle create dall'utente. Per
+ * [PauseKind.WAKE] [startMinuteOfDay] è l'ora di riserva e [drawnAt] la
+ * partenza prevista, vedi [nextWakeStart].
  */
 data class ScheduledPause(
     val id: Int,
@@ -33,6 +38,7 @@ data class ScheduledPause(
     val locked: Boolean = false,
     val windowEndMinuteOfDay: Int = -1,
     val drawnAt: Long = 0L,
+    val kind: PauseKind = PauseKind.CUSTOM,
 ) {
     val isSurprise: Boolean get() = windowEndMinuteOfDay >= 0
 
@@ -66,7 +72,9 @@ data class ScheduledPause(
     /** true se rispetto a [old] cambia qualcosa da cui dipende l'estrazione: va rifatta. */
     fun drawChangedFrom(old: ScheduledPause): Boolean =
         days != old.days || durationMinutes != old.durationMinutes ||
-            startMinuteOfDay != old.startMinuteOfDay || windowEndMinuteOfDay != old.windowEndMinuteOfDay
+            startMinuteOfDay != old.startMinuteOfDay || windowEndMinuteOfDay != old.windowEndMinuteOfDay ||
+            // Protetta non segue più la sveglia: la partenza prevista cambia.
+            (kind == PauseKind.WAKE && locked != old.locked)
 }
 
 /**
@@ -202,6 +210,9 @@ class ScheduleManager internal constructor(context: Context) {
 
     fun byId(id: Int): ScheduledPause? = all().firstOrNull { it.id == id }
 
+    /** La pausa di questo tipo fisso, o quella proposta (id 0, spenta) se non è mai stata toccata. */
+    fun sleepPause(kind: PauseKind): ScheduledPause = all().firstOrNull { it.kind == kind } ?: defaultSleepPause(kind)
+
     /** Aggiunge (id 0) o sostituisce; restituisce la versione salvata. */
     fun save(schedule: ScheduledPause): ScheduledPause {
         val current = all()
@@ -219,7 +230,7 @@ class ScheduleManager internal constructor(context: Context) {
     private fun encode(s: ScheduledPause) =
         listOf(
             s.id, s.days, s.startMinuteOfDay, s.durationMinutes, if (s.enabled) 1 else 0, s.profileId, s.skipUntil,
-            if (s.locked) 1 else 0, s.windowEndMinuteOfDay, s.drawnAt,
+            if (s.locked) 1 else 0, s.windowEndMinuteOfDay, s.drawnAt, s.kind.name,
         ).joinToString("|")
 
     private fun decode(line: String): ScheduledPause? {
@@ -227,13 +238,15 @@ class ScheduleManager internal constructor(context: Context) {
         // 7 campi: salvate prima che esistesse "protetta" (locked), che vale
         // false — così le pause già sul telefono di prova non si perdono.
         // 8 campi: prima delle pause a sorpresa, quindi a ora fissa.
-        if (p.size != 7 && p.size != 8 && p.size != 10) return null
+        // 10 campi: prima di "sonno e risveglio", quindi creata dall'utente.
+        if (p.size != 7 && p.size != 8 && p.size != 10 && p.size != 11) return null
         return runCatching {
             ScheduledPause(
                 id = p[0].toInt(), days = p[1].toInt(), startMinuteOfDay = p[2].toInt(),
                 durationMinutes = p[3].toInt(), enabled = p[4] == "1", profileId = p[5].toInt(),
                 skipUntil = p[6].toLong(), locked = p.getOrNull(7) == "1",
                 windowEndMinuteOfDay = p.getOrNull(8)?.toInt() ?: -1, drawnAt = p.getOrNull(9)?.toLong() ?: 0L,
+                kind = p.getOrNull(10)?.let { PauseKind.valueOf(it) } ?: PauseKind.CUSTOM,
             )
         }.getOrNull()
     }
