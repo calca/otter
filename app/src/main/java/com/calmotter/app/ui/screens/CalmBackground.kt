@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -209,6 +210,17 @@ fun CalmCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 }
 
 /**
+ * La tinta tenue sotto un testo `primary`: bottoni secondari e modo scelto in
+ * Home. Più tenue al buio: a 0.14 il testo `primary` di Still Water scuro
+ * scendeva a ~4.4:1 sulla tinta (misurato 2026-12-20, ora che anche "Sblocca"
+ * in pausa è tonale).
+ */
+@Composable
+internal fun calmTonalColor(): Color = MaterialTheme.colorScheme.primary.copy(
+    alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.09f else 0.14f,
+)
+
+/**
  * Azione secondaria "invitante": un `FilledTonalButton` tinta di palette,
  * per le scorciatoie che prima erano `TextButton` nudi e si leggevano come
  * testo invece che come qualcosa da toccare (segnalato: "le CTA secondarie
@@ -241,12 +253,7 @@ fun CalmSecondaryButton(
         modifier = modifier,
         contentPadding = contentPadding,
         colors = ButtonDefaults.filledTonalButtonColors(
-            // Più tenue al buio: a 0.14 il testo `primary` di Still Water
-            // scuro scendeva a ~4.4:1 sulla tinta (misurato 2026-12-20, ora
-            // che anche "Sblocca" in pausa è tonale).
-            containerColor = MaterialTheme.colorScheme.primary.copy(
-                alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.09f else 0.14f,
-            ),
+            containerColor = calmTonalColor(),
             contentColor = MaterialTheme.colorScheme.primary,
         ),
     ) {

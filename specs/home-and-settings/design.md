@@ -1182,11 +1182,13 @@ phone-to-phone screen, or the chooser without NFC.
 - **Always opens on Pause** (`MainActivity.homeMode`: reset by a new launch
   and at the end of a pause, kept across recreation), so the usual gesture
   never starts something else. Back goes to Pause first.
-- A detached, rounded track, not M3's `NavigationBar`; the chosen segment is
-  background-colored, so the selected duration stays the only filled
-  element. Its center is where "Unlock" appears.
-- Labels stop growing at font scale 1.5, like system bars; above 1.15 the
-  icon sits on top.
+- Flat (1.15.0-rc5, asked for after a rounded track in rc4): no background,
+  the name only on the chosen mode, in a tonal pill (`calmTonalColor()`);
+  the others are icons, with their name for TalkBack. The selected duration
+  stays the only filled element. Three fixed, symmetric slots, so nothing moves when
+  choosing. Its center is where "Unlock" appears.
+- The label stops growing at font scale 1.5, like system bars; above 1.15
+  it sits under the icon.
 
 ## Portrait only
 

@@ -1,18 +1,23 @@
 package com.calmotter.app.ui.screens
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -26,14 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -56,9 +60,11 @@ enum class HomeMode(@param:StringRes val label: Int) {
 /**
  * La barra in fondo alla Home: non le sezioni dell'app, ma i modi di fare una
  * pausa. Otter resta fermo e il suo tocco avvia quello scelto; cambia solo
- * ciò che sta sotto. Staccata dai bordi e tonda come le pillole, non la
- * `NavigationBar` di M3 a tutta larghezza. Il segmento scelto non è pieno di
- * `primary`: quello resta alla durata.
+ * ciò che sta sotto.
+ *
+ * Piatta: nessun fondo, il nome solo sul modo scelto, in una pillola tenue;
+ * gli altri sono icone (il nome lo legge TalkBack). Tre posti fissi e
+ * simmetrici, così "Pausa" resta sotto Otter e niente si sposta scegliendo.
  */
 @Composable
 internal fun HomeModeBar(
@@ -69,33 +75,12 @@ internal fun HomeModeBar(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val position by animateFloatAsState(selected.ordinal.toFloat(), tween(260), label = "homeMode")
-    val track = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
-    val thumb = MaterialTheme.colorScheme.background
-    // Tre voci in una riga: oltre 1.5 non ci stanno, come nelle barre di
-    // sistema, che il testo lo ingrandiscono fino a un certo punto.
+    // Oltre 1.5 il nome non sta nel suo terzo: come nelle barre di sistema, il
+    // testo cresce fino a un certo punto.
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.5f)),
     ) {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(CircleShape)
-                .drawBehind {
-                    drawRect(track)
-                    val inset = 4.dp.toPx()
-                    val width = (size.width - inset * 2) / HomeMode.entries.size
-                    val height = size.height - inset * 2
-                    drawRoundRect(
-                        color = thumb,
-                        topLeft = Offset(inset + width * position, inset),
-                        size = Size(width, height),
-                        cornerRadius = CornerRadius(height / 2),
-                    )
-                }
-                .padding(4.dp)
-                .selectableGroup(),
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth().selectableGroup()) {
             HomeMode.entries.forEach { mode ->
                 ModeItem(
                     mode = mode,
@@ -103,7 +88,8 @@ internal fun HomeModeBar(
                     hasNfc = hasNfc,
                     stacked = density.fontScale > STACKED_FONT_SCALE,
                     onClick = { onSelect(mode) },
-                    modifier = Modifier.weight(1f),
+                    // I due lati uguali fra loro e un po' più larghi: "Together" è il nome più lungo.
+                    modifier = Modifier.weight(if (mode == HomeMode.PAUSE) 1f else 1.15f),
                 )
             }
         }
@@ -119,27 +105,36 @@ private fun ModeItem(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
-    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.muted(0.65f)
+    val name = stringResource(mode.label)
+    val color by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.muted(0.65f),
+        tween(MODE_MILLIS), label = "modeColor",
+    )
+    val tonal = calmTonalColor()
+    val pill by animateColorAsState(if (selected) tonal else tonal.copy(alpha = 0f), tween(MODE_MILLIS), label = "modePill")
     val icon: @Composable () -> Unit = {
         when (mode) {
             // Non l'otter: ce n'è già uno grande al centro.
-            HomeMode.PAUSE -> Icon(painterResource(R.drawable.ic_pause), contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-            HomeMode.WAVES -> Icon(painterResource(R.drawable.ic_waves), contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-            // Non sotto i 20dp: i polpastrelli si impastano in una macchia.
+            HomeMode.PAUSE -> Icon(painterResource(R.drawable.ic_pause), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+            HomeMode.WAVES -> Icon(painterResource(R.drawable.ic_waves), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+            // Più grande: sotto i 20dp i polpastrelli si impastano in una macchia.
             HomeMode.TOGETHER -> if (hasNfc) {
-                OtterTapMark(markSize = 20.dp, backAlpha = 0.75f, modifier = Modifier.alpha(if (selected) 1f else 0.65f))
+                OtterTapMark(markSize = 24.dp, backAlpha = 0.75f, modifier = Modifier.alpha(if (selected) 1f else 0.65f))
             } else {
-                TogetherMark(markSize = 20.dp, tint = color)
+                TogetherMark(markSize = 24.dp, tint = color)
             }
         }
     }
-    val label: @Composable () -> Unit = {
+    val label: @Composable (Modifier) -> Unit = {
         Text(
-            text = stringResource(mode.label),
+            text = name,
             maxLines = 1,
+            softWrap = false,
             fontSize = 14.sp,
             color = color,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            fontWeight = FontWeight.SemiBold,
+            // Il nome sta sul bottone, scelto o no: qui sarebbe letto due volte.
+            modifier = it.clearAndSetSemantics {},
         )
     }
     Box(
@@ -147,22 +142,31 @@ private fun ModeItem(
         modifier = modifier
             .clip(CircleShape)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .semantics { contentDescription = name }
             .heightIn(min = 48.dp),
     ) {
-        // Con il testo grande l'icona va sopra: di fianco non ci sta.
+        val shape = Modifier.clip(CircleShape).background(pill).heightIn(min = 48.dp)
+        // Con il testo grande il nome va sotto l'icona: di fianco non ci sta.
         if (stacked) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 8.dp)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = shape.padding(horizontal = 8.dp, vertical = 8.dp),
+            ) {
                 icon()
-                label()
+                AnimatedVisibility(selected, enter = fadeIn(tween(MODE_MILLIS)) + expandVertically(), exit = fadeOut(tween(MODE_MILLIS)) + shrinkVertically()) {
+                    label(Modifier)
+                }
             }
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = shape.padding(horizontal = 10.dp)) {
                 icon()
-                Spacer(Modifier.width(6.dp))
-                label()
+                AnimatedVisibility(selected, enter = fadeIn(tween(MODE_MILLIS)) + expandHorizontally(), exit = fadeOut(tween(MODE_MILLIS)) + shrinkHorizontally()) {
+                    label(Modifier.padding(start = 6.dp))
+                }
             }
         }
     }
 }
 
 private const val STACKED_FONT_SCALE = 1.15f
+private const val MODE_MILLIS = 200

@@ -295,7 +295,7 @@ fun MainScreen(
                 selected = mode,
                 onSelect = onModeChange,
                 hasNfc = hasNfc,
-                modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
+                modifier = Modifier.padding(top = 12.dp, bottom = 24.dp),
             )
         },
         background = { otterCenterY, otterScale ->
