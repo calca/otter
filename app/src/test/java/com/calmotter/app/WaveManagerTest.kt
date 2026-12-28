@@ -202,6 +202,15 @@ class WaveManagerTest {
     }
 
     @Test
+    fun movingTheClockBackDoesNotStretchTheFreeMinutes() {
+        waves.start()
+        finishWave()
+        breakEnded(-120 * 60_000L)
+        AppScheduler.reconcile(context)
+        assertEquals(5, minutesLeft(waves.breakEndMillis(), System.currentTimeMillis()))
+    }
+
+    @Test
     fun aLateAlarmIsRecoveredWhenTheAppOpens() {
         waves.start()
         finishWave()

@@ -34,6 +34,8 @@ ashore: the alarm and the block screen both report the same expiry.
 
 ## Edge cases
 
+- **Clock moved back**: `reconcile()` caps the free minutes at the chosen
+  ones.
 - **Slow exit requested, wave ends first**: the round ends; the person had
   asked to leave.
 - **Block screen left open behind across two waves**: it reads its state

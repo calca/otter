@@ -248,6 +248,9 @@ class WaveManager internal constructor(private val context: Context) {
         if (currentWave() == 0) return
         // Chiude da sola un'onda scaduta, e può quindi portarci a riva.
         if (session.isSessionActive()) return
+        // Orologio spostato indietro: i minuti liberi restano al massimo quelli scelti.
+        val latest = System.currentTimeMillis() + prefs.getInt(KEY_BREAK_MINUTES, WavePlan().breakMinutes) * 60_000L
+        if (breakEndMillis() > latest) prefs.edit { putLong(KEY_BREAK_END, latest) }
         val breakEnd = breakEndMillis()
         when {
             breakEnd == 0L -> clearRound() // un giro senza onda né riva non esiste
