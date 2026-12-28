@@ -43,6 +43,10 @@
     <string name="home_start_hint">Tap &lt;b&gt;Otter&lt;/b&gt; to start</string>
     <!-- Sotto l'otter in Home: la durata scelta nella pill, in parole (durationWords). -->
     <string name="home_start_hint_for">Tap &lt;b&gt;Otter&lt;/b&gt; for &lt;b&gt;%1$s&lt;/b&gt;</string>
+    <!-- La barra in fondo alla Home: i modi di fare una pausa (il terzo è waves_name) -->
+    <string name="home_mode_pause">Pause</string>
+    <string name="home_mode_together">Together</string>
+    <string name="home_start_hint_together">Tap &lt;b&gt;Otter&lt;/b&gt; for &lt;b&gt;%1$s together&lt;/b&gt;</string>
     <string name="otter_hint">Tap me whenever you want a pause</string>
     <!-- Fumetto del giorno sopra l'otter (specs/otter-daily-hint/): inviti, mai rimproveri né conti dei giorni. -->
     <string name="otter_hint_schedules">Forgetting? I can start by myself: tap here.</string>
@@ -705,7 +709,11 @@
     </plurals>
     <string name="waves_phone_free">The phone is all yours.</string>
     <string name="waves_next_at">Wave %2$d of %3$d starts at %1$s.</string>
-    <string name="waves_start">Start</string>
+    <string name="waves_plan">%1$s of %2$s</string>
+    <plurals name="waves_home_line">
+        <item quantity="one">%d free minute between waves</item>
+        <item quantity="other">%d free minutes between waves</item>
+    </plurals>
     <string name="waves_start_now">Start now</string>
     <string name="waves_stop">Stop here</string>
     <string name="waves_stop_prompt">Skipping the remaining waves takes the password, like leaving a pause.</string>

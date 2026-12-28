@@ -1169,6 +1169,24 @@ and a coach-mark overlay were considered and dropped as louder than needed.
 Screenshot tests capture Home at 1 s, before the bubble appears. Since 2026-10-17 a daily bubble follows the first one (see
 `specs/otter-daily-hint/`).
 
+## The mode bar (2026-12-28)
+
+`HomeModeBar`, at the bottom of Home: **Pause, Waves, Together**. Not the
+sections of the app (History and Settings stay in the header) but the ways
+to take a pause: the otter never moves and tapping it always starts the
+chosen one; only what sits below it changes (durations, or the waves line).
+It replaces the "Time together" button. In "Together" the tap opens the
+phone-to-phone screen, or the chooser without NFC.
+
+- **Always opens on Pause** (`MainActivity.homeMode`: reset by a new launch
+  and at the end of a pause, kept across recreation), so the usual gesture
+  never starts something else. Back goes to Pause first.
+- A detached, rounded track, not M3's `NavigationBar`; the chosen segment is
+  background-colored, so the selected duration stays the only filled
+  element. Its center is where "Unlock" appears.
+- Labels stop growing at font scale 1.5, like system bars; above 1.15 the
+  icon sits on top.
+
 ## Portrait only
 
 Every activity declares `android:screenOrientation="portrait"` (with

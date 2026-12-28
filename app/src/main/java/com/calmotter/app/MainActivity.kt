@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import com.calmotter.app.ui.screens.AshoreScreen
 import com.calmotter.app.ui.screens.BlockScreen
 import com.calmotter.app.ui.screens.HistoryTab
+import com.calmotter.app.ui.screens.HomeMode
 import com.calmotter.app.ui.screens.MainScreen
 import com.calmotter.app.ui.screens.rememberOtterFloatOffset
 import com.calmotter.app.ui.theme.CalmOtterTheme
@@ -105,6 +106,11 @@ class MainActivity : BaseActivity() {
     private lateinit var waveManager: WaveManager
     private var wavePlan by mutableStateOf(WavePlan())
 
+    // Il modo scelto nella barra della Home. Non si ricorda fra un'apertura e
+    // l'altra: si riparte da PAUSE, così il gesto abituale (apri, tocca
+    // Otter) non avvia mai le onde per sbaglio.
+    private var homeMode by mutableStateOf(HomeMode.PAUSE)
+
     // La durata scelta in Home, in minuti: l'ultima usata (vedi
     // [LastDuration]). Campo dell'Activity e non stato locale della
     // composizione, perché va riletta a ogni rientro: può essere cambiata
@@ -133,6 +139,7 @@ class MainActivity : BaseActivity() {
         // nuovo il dialogo anche dopo che è stato chiuso.
         showPermissionDialog = savedInstanceState?.getBoolean(STATE_PERMISSION_DIALOG)
             ?: intent.getBooleanExtra(EXTRA_SHOW_PERMISSIONS, false)
+        savedInstanceState?.getString(STATE_HOME_MODE)?.let { homeMode = HomeMode.valueOf(it) }
 
         passwordManager = PasswordManager.getInstance(applicationContext)
         sessionManager = SessionManager.getInstance(applicationContext)
@@ -203,20 +210,22 @@ class MainActivity : BaseActivity() {
                 // veniva passato affatto da qui: restava il default `{}` a
                 // vuoto, quindi su un'installazione pulita senza permessi
                 // toccare "Tempo insieme" non faceva letteralmente nulla.
-                val startOrPromptPermissions: (start: () -> Unit) -> Unit = { start ->
+                val startOrPromptPermissions: (action: () -> Unit) -> Unit = { action ->
                     val ok = BuildConfig.DEBUG || (
                         isAccessibilityServiceEnabled(this@MainActivity) &&
                             isDndAccessGranted(this@MainActivity)
                         )
                     if (ok) {
-                        start()
-                        enterBlockScreen()
+                        action()
                     } else {
                         showPermissionDialog = true
                     }
                 }
 
-                val startPause = { startOrPromptPermissions { sessionManager.startSession(selectedDurationMinutes) } }
+                val hasNfc = remember { NfcAdapter.getDefaultAdapter(this@MainActivity) != null }
+                val onOtterTap = {
+                    startOrPromptPermissions(if (homeMode == HomeMode.TOGETHER) ::openTogether else ::startPause)
+                }
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     Crossfade(
@@ -288,21 +297,9 @@ class MainActivity : BaseActivity() {
                                 onHistorySessions = { startActivity(HistoryActivity.intent(this@MainActivity, HistoryTab.Sessions)) },
                                 onSettings = { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) },
                                 onScheduledPauses = { startActivity(Intent(this@MainActivity, ScheduledPausesActivity::class.java)) },
-                                onQuickTogether = if (NfcAdapter.getDefaultAdapter(this@MainActivity) == null) null else { durationMinutes ->
-                                    // NFC spento: le impostazioni dell'NFC, con due parole sul perché.
-                                    if (NfcAdapter.getDefaultAdapter(this@MainActivity)?.isEnabled == true) {
-                                        startActivity(QuickTogetherActivity.readerIntent(this@MainActivity, durationMinutes))
-                                    } else {
-                                        Toast.makeText(this@MainActivity, R.string.quick_together_nfc_off, Toast.LENGTH_LONG).show()
-                                        ignoringErrors { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
-                                    }
-                                },
-                                onGroupPause = { durationMinutes ->
-                                    startActivity(
-                                        Intent(this@MainActivity, GroupPauseChooserActivity::class.java)
-                                            .putExtra(GroupPauseChooserActivity.EXTRA_DURATION_MINUTES, durationMinutes)
-                                    )
-                                },
+                                mode = homeMode,
+                                onModeChange = { homeMode = it },
+                                hasNfc = hasNfc,
                                 drawOtter = false,
                                 otterFloatOffset = otterFloatOffset,
                                 otterScrollState = homeScroll,
@@ -316,11 +313,10 @@ class MainActivity : BaseActivity() {
                                     wavePlan = it
                                     waveManager.savePlan(it)
                                 },
-                                onStartWaves = { startOrPromptPermissions { waveManager.start() } },
                                 onAllowExactAlarms = { openExactAlarmSettings() },
                                 showPermissionDialog = showPermissionDialog,
                                 onDismissPermissionDialog = { showPermissionDialog = false },
-                                onOtterTap = startPause,
+                                onOtterTap = onOtterTap,
                             )
                         }
                     }
@@ -355,7 +351,7 @@ class MainActivity : BaseActivity() {
                             // startOrPromptPermissions qui sopra: stessa
                             // lambda usata dal fallback del bottone Tempo
                             // Insieme.
-                            onStart = startPause,
+                            onStart = onOtterTap,
                             modifier = Modifier
                                 .padding(top = centerY - OtterHaloSize / 2)
                                 .graphicsLayer {
@@ -373,6 +369,7 @@ class MainActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_PERMISSION_DIALOG, showPermissionDialog)
+        outState.putString(STATE_HOME_MODE, homeMode.name)
     }
 
     // launchMode="singleTask" (AndroidManifest.xml): un nuovo Intent (il
@@ -382,6 +379,7 @@ class MainActivity : BaseActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        homeMode = HomeMode.PAUSE
         handleIntent(intent)
         if (intent.getBooleanExtra(EXTRA_SHOW_PERMISSIONS, false)) showPermissionDialog = true
     }
@@ -399,6 +397,34 @@ class MainActivity : BaseActivity() {
      */
     private fun handleIntent(@Suppress("UNUSED_PARAMETER") intent: Intent?) {
         if (sessionManager.isSessionActive()) enterBlockScreen() else exitBlockScreen()
+    }
+
+    /** Il tocco su Otter in "Pausa" e "Onde". */
+    private fun startPause() {
+        if (homeMode == HomeMode.WAVES) waveManager.start() else sessionManager.startSession(selectedDurationMinutes)
+        enterBlockScreen()
+    }
+
+    /**
+     * Il tocco su Otter in "Insieme". Con l'NFC apre il tocco fra i telefoni,
+     * il modo più rapido; QR, codice e Bluetooth si raggiungono da lì. Senza
+     * NFC, direttamente la scelta. La durata scelta in Home fa da valore
+     * iniziale.
+     */
+    private fun openTogether() {
+        val nfc = NfcAdapter.getDefaultAdapter(this)
+        when {
+            nfc == null -> startActivity(
+                Intent(this, GroupPauseChooserActivity::class.java)
+                    .putExtra(GroupPauseChooserActivity.EXTRA_DURATION_MINUTES, selectedDurationMinutes)
+            )
+            nfc.isEnabled -> startActivity(QuickTogetherActivity.readerIntent(this, selectedDurationMinutes))
+            else -> {
+                // NFC spento: le sue impostazioni, con due parole sul perché.
+                Toast.makeText(this, R.string.quick_together_nfc_off, Toast.LENGTH_LONG).show()
+                ignoringErrors { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
+            }
+        }
     }
 
     /** Dalla schermata "a riva": l'onda è partita, o il giro è finito. */
@@ -421,6 +447,8 @@ class MainActivity : BaseActivity() {
     }
 
     private fun exitBlockScreen() {
+        // Finita una pausa si riparte da quella di sempre.
+        if (pane != Pane.HOME) homeMode = HomeMode.PAUSE
         pane = if (waveManager.isAshore()) Pane.ASHORE else Pane.HOME
         if (pane == Pane.ASHORE) shownBreakEnd = waveManager.breakEndMillis()
         blockBackPressedCallback.isEnabled = false
@@ -487,5 +515,6 @@ class MainActivity : BaseActivity() {
         /** Dal widget, con i permessi mancanti: apre la Home sulla spiegazione. */
         const val EXTRA_SHOW_PERMISSIONS = "com.calmotter.app.extra.SHOW_PERMISSIONS"
         private const val STATE_PERMISSION_DIALOG = "permission_dialog"
+        private const val STATE_HOME_MODE = "home_mode"
     }
 }

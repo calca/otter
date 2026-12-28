@@ -110,7 +110,7 @@ internal fun WaveDots(done: Int, current: Int, count: Int, modifier: Modifier = 
     }
 }
 
-/** Il foglio che regola e avvia le onde, dal bottone "Onde" in Home. */
+/** Il foglio che regola le onde, dalla riga sotto Otter in Home. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WavePlanSheet(
@@ -118,7 +118,6 @@ internal fun WavePlanSheet(
     onPlanChange: (WavePlan) -> Unit,
     exactAlarmsAllowed: Boolean,
     onAllowExactAlarms: () -> Unit,
-    onStart: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -138,14 +137,7 @@ internal fun WavePlanSheet(
             onPlanChange = onPlanChange,
             exactAlarmsAllowed = exactAlarmsAllowed,
             onAllowExactAlarms = onAllowExactAlarms,
-            // Prima si chiude il foglio, poi parte la pausa: insieme, la
-            // schermata cambierebbe sotto un foglio ancora aperto.
-            onStart = {
-                scope.launch {
-                    sheetState.hide()
-                    onStart()
-                }
-            },
+            onDone = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
             modifier = Modifier.navigationBarsPadding(),
         )
     }
@@ -158,13 +150,13 @@ fun WavePlanChooser(
     onPlanChange: (WavePlan) -> Unit,
     exactAlarmsAllowed: Boolean,
     onAllowExactAlarms: () -> Unit,
-    onStart: () -> Unit,
+    onDone: () -> Unit,
     modifier: Modifier = Modifier,
     now: Long = System.currentTimeMillis(),
 ) {
     val context = LocalContext.current
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = PageMargin).padding(bottom = 16.dp)) {
-        // Le scelte scorrono (testo grande, finestra bassa), "Inizia" resta in fondo.
+        // Le scelte scorrono (testo grande, finestra bassa), "Fatto" resta in fondo.
         Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             Text(
                 stringResource(R.string.waves_name),
@@ -211,10 +203,10 @@ fun WavePlanChooser(
             }
         }
         Button(
-            onClick = onStart,
+            onClick = onDone,
             contentPadding = CtaPadding,
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.waves_start)) }
+        ) { Text(stringResource(R.string.closing_done)) }
     }
 }
 

@@ -48,5 +48,5 @@ ashore: the alarm and the block screen both report the same expiry.
 
 ## Tests
 
-`WaveManagerTest`; screenshots `home`, `waves-chooser`, `block-wave`,
+`WaveManagerTest`; screenshots `home-waves`, `waves-chooser`, `block-wave`,
 `ashore`, `closing-waves`, `history-waves`; `AccessibilityAuditTest`.

@@ -1,6 +1,7 @@
 package com.calmotter.app.screenshots
 
 import com.calmotter.app.ui.screens.AshoreScreen
+import com.calmotter.app.ui.screens.HomeMode
 import com.calmotter.app.ui.screens.WavePlanChooser
 import com.calmotter.app.WaveManager
 import com.calmotter.app.WavePlan
@@ -156,8 +157,7 @@ class PaletteScreenshotTest(private val theme: AppTheme, private val night: Bool
             onGrantDnd = {},
             onHistory = {},
             onSettings = {},
-            // Come su un telefono con l'NFC: i due bottoni in fondo.
-            onQuickTogether = {},
+            hasNfc = true,
             selectedDurationMinutes = 60,
             onSelectDuration = {},
             showPermissionDialog = false,
@@ -329,10 +329,50 @@ class ScreenScreenshotTest(private val night: Boolean) {
 
     // --- Onde (specs/waves/) ---
 
+    @Test fun homeWaves() = capture("home-waves") {
+        MainScreen(
+            resumeSignal = 0,
+            sessionManager = SessionManager.getInstance(context),
+            sessionHistoryManager = SessionHistoryManager.getInstance(context),
+            isAccessibilityServiceEnabled = { true },
+            isDndAccessGranted = { true },
+            onGrantAccessibility = {},
+            onGrantDnd = {},
+            onHistory = {},
+            onSettings = {},
+            mode = HomeMode.WAVES,
+            hasNfc = true,
+            selectedDurationMinutes = 60,
+            onSelectDuration = {},
+            showPermissionDialog = false,
+            onDismissPermissionDialog = {},
+        )
+    }
+
+    @Test fun homeTogether() = capture("home-together") {
+        MainScreen(
+            resumeSignal = 0,
+            sessionManager = SessionManager.getInstance(context),
+            sessionHistoryManager = SessionHistoryManager.getInstance(context),
+            isAccessibilityServiceEnabled = { true },
+            isDndAccessGranted = { true },
+            onGrantAccessibility = {},
+            onGrantDnd = {},
+            onHistory = {},
+            onSettings = {},
+            mode = HomeMode.TOGETHER,
+            hasNfc = true,
+            selectedDurationMinutes = 60,
+            onSelectDuration = {},
+            showPermissionDialog = false,
+            onDismissPermissionDialog = {},
+        )
+    }
+
     @Test
     fun wavesChooser() = capture("waves-chooser") {
         WavePlanChooser(
-            plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onStart = {}, now = NOW,
+            plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onDone = {}, now = NOW,
         )
     }
 
@@ -460,7 +500,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
                         onGrantDnd = {},
                         onHistory = {},
                         onSettings = {},
-                        onQuickTogether = {},
+                        hasNfc = true,
                         selectedDurationMinutes = 60,
                         onSelectDuration = {},
                         showPermissionDialog = false,
@@ -489,7 +529,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
                 onGrantDnd = {},
                 onHistory = {},
                 onSettings = {},
-                onQuickTogether = {},
+                hasNfc = true,
                 selectedDurationMinutes = 60,
                 onSelectDuration = {},
                 showPermissionDialog = false,

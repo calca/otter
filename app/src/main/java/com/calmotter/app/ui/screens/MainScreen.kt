@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import com.calmotter.app.OtterHint
 import com.calmotter.app.ScheduleManager
-import com.calmotter.app.ui.mascot.OtterTapMark
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,7 +62,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calmotter.app.AllowedAppsManager
-import com.calmotter.app.BuildConfig
 import com.calmotter.app.ClosingMomentActivity
 import com.calmotter.app.R
 import com.calmotter.app.SESSION_DURATION_OPTIONS
@@ -74,8 +72,13 @@ import com.calmotter.app.durationPillLabel
 import com.calmotter.app.ScheduleAlarms
 import com.calmotter.app.WavePlan
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.res.painterResource
-import com.calmotter.app.ui.mascot.TogetherMark
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
+import com.calmotter.app.wavePlanWords
 
 // Indice 1 = 30 min, indice 2 = 60 min, ... fino a 4 ore, a passi di 30 minuti
 // (stessa tabella usata da MainActivity prima della migrazione a Compose;
@@ -171,14 +174,12 @@ fun MainScreen(
     onSettings: () -> Unit,
     // Dal fumetto del giorno che ricorda le pause programmate (OtterHint).
     onScheduledPauses: () -> Unit = {},
-    // Riceve la durata scelta qui in Home (vedi selectedDurationMinutes sotto),
-    // in minuti: il flow di creazione la usa come valore iniziale del proprio
-    // selettore, invece di ripartire sempre da un default indipendente — vedi
-    // GroupPauseBluetoothLobbyHostScreen.
-    onGroupPause: (durationMinutes: Int) -> Unit = {},
-    // "Avvicina i telefoni" (specs/nfc-quick-together/); null = il telefono
-    // non ha l'NFC, e il bottone non compare.
-    onQuickTogether: ((durationMinutes: Int) -> Unit)? = null,
+    // La barra in fondo: il modo di fare una pausa che il tocco su Otter
+    // avvia. Issato in MainActivity, che di quel tocco si occupa.
+    mode: HomeMode = HomeMode.PAUSE,
+    onModeChange: (HomeMode) -> Unit = {},
+    // Il telefono ha l'NFC: cambia solo l'icona di "Insieme".
+    hasNfc: Boolean = false,
     // **false quando l'otter lo disegna il chiamante**, sopra la dissolvenza
     // fra questa schermata e quella di blocco (vedi [PersistentOtter]): qui
     // lo slot resta riservato ma vuoto, così il contenuto attorno si dispone
@@ -198,10 +199,9 @@ fun MainScreen(
     // mostra quando non può avviare nulla.
     selectedDurationMinutes: Int,
     onSelectDuration: (minutes: Int) -> Unit,
-    // "Onde" (specs/waves/): il bottone in fondo, con il foglio che le regola e le avvia.
+    // "Onde" (specs/waves/): quelle che partono, regolate nel foglio.
     wavePlan: WavePlan = WavePlan(),
     onWavePlanChange: (WavePlan) -> Unit = {},
-    onStartWaves: () -> Unit = {},
     onAllowExactAlarms: () -> Unit = {},
     // Cosa fa il tocco sull'otter. Sta qui come parametro e non come corpo
     // perché l'otter ora vive fuori da questa schermata: quando è usata da
@@ -237,7 +237,6 @@ fun MainScreen(
     var otterHint by remember { mutableStateOf<OtterHint.Hint?>(null) }
     var otterHintPicked by remember { mutableStateOf(false) }
     var choosingWaves by rememberSaveable { mutableStateOf(false) }
-    val stackedFooter = LocalDensity.current.fontScale > STACKED_FOOTER_FONT_SCALE
 
     fun refreshDerivedState() {
         accessibilityOk = isAccessibilityServiceEnabled()
@@ -270,6 +269,9 @@ fun MainScreen(
         refreshDerivedState()
     }
 
+    // Indietro da "Onde" o "Insieme" torna alla pausa di sempre, poi esce.
+    BackHandler(enabled = mode != HomeMode.PAUSE && !sessionActive) { onModeChange(HomeMode.PAUSE) }
+
     OtterAnchoredScreen(
         horizontalPadding = PageMargin,
         headerHeight = HomeHeaderHeight,
@@ -278,73 +280,23 @@ fun MainScreen(
         // stesso punto di "Sblocca", e alla partenza della pausa l'uno
         // sfuma nell'altro senza spostarsi. Solo fuori pausa: durante una
         // pausa la Home non ha azioni da offrire lì.
+        // (100 e non 84 con il testo grande: la barra si alza.)
         footerHeight = when {
             sessionActive -> 0.dp
-            // Due bottoni impilati: 48 + 8 in più.
-            stackedFooter -> 140.dp
+            LocalDensity.current.fontScale > 1.15f -> 100.dp
             else -> 84.dp
         },
         footer = {
-            // Gli altri modi di fare una pausa, ancorati al fondo come le CTA
-            // dell'app: sotto il riepilogo cambiavano posto con la lunghezza
-            // del contenuto. Tinti e non pieni: non competono con il tocco
-            // sull'otter, che resta l'azione primaria.
-            //
-            // "Onde" sta qui e non fra le durate (segnalato sulla 1.15.0-rc1):
-            // la riga risponde a "quanto dura?", le onde a "che tipo di
-            // pausa?". Con il testo grande i due vanno uno sopra l'altro, con
-            // "Tempo insieme" sempre in fondo.
-            val waves: @Composable (Modifier) -> Unit = { modifier ->
-                CalmSecondaryButton(
-                    text = stringResource(R.string.waves_name),
-                    onClick = { choosingWaves = true },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.ic_waves), contentDescription = null, modifier = Modifier.size(18.dp))
-                    },
-                    contentPadding = HomeFooterPadding,
-                    modifier = modifier.heightIn(min = 48.dp),
-                )
-            }
-            // Con l'NFC apre il tocco fra i telefoni, il modo più rapido; QR,
-            // codice e Bluetooth si raggiungono da lì
-            // (QuickTogetherReaderScreen). Senza NFC apre direttamente la
-            // scelta di Tempo insieme. Stesso controllo dei permessi.
-            val quickTogether = onQuickTogether
-            val together: @Composable (Modifier) -> Unit = { modifier ->
-                CalmSecondaryButton(
-                    // "Tempo insieme" con o senza NFC: dice cosa si ottiene, non il
-                    // gesto ("Con un tocco" da solo non voleva dire niente,
-                    // segnalato). Cambiano solo l'icona e la pagina d'arrivo.
-                    text = stringResource(R.string.group_pause_entry_button),
-                    onClick = {
-                        when {
-                            !BuildConfig.DEBUG && !(accessibilityOk && dndOk) -> onOtterTap()
-                            quickTogether != null -> quickTogether(selectedDurationMinutes)
-                            else -> onGroupPause(selectedDurationMinutes)
-                        }
-                    },
-                    // Non sotto i 20dp: le due impronte hanno otto polpastrelli
-                    // fra loro, e più piccole si impastano in una macchia sola.
-                    leadingIcon = {
-                        if (quickTogether != null) OtterTapMark(markSize = 20.dp, backAlpha = 0.75f) else TogetherMark(markSize = 20.dp)
-                    },
-                    contentPadding = HomeFooterPadding,
-                    modifier = modifier.heightIn(min = 48.dp),
-                )
-            }
-            // Insieme larghi quanto "Sblocca": entrambe le schermate hanno [PageMargin].
-            val footerModifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp)
-            if (stackedFooter) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = footerModifier) {
-                    waves(Modifier.fillMaxWidth())
-                    together(Modifier.fillMaxWidth())
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = footerModifier) {
-                    waves(Modifier.weight(2f))
-                    together(Modifier.weight(3f))
-                }
-            }
+            // I modi di fare una pausa, in una barra sola invece di uno o due
+            // bottoni: due affiancati affollavano il fondo della Home
+            // (provato con "Con un tocco" e di nuovo nella 1.15.0-rc2).
+            // Centrata dove poi compare "Sblocca".
+            HomeModeBar(
+                selected = mode,
+                onSelect = onModeChange,
+                hasNfc = hasNfc,
+                modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
+            )
         },
         background = { otterCenterY, otterScale ->
             // Solo qui, non nella schermata di blocco (che non passa questo
@@ -446,32 +398,52 @@ fun MainScreen(
                 modifier = Modifier.padding(top = 2.dp),
             )
         } else {
-            // `bodyMedium` invece di `labelSmall`: è l'unica istruzione della
-            // schermata, e a 11sp al 45% si leggeva come una didascalia di
-            // servizio. Resta comunque più tenue del resto — non compete con
-            // l'otter, la indica.
-            Text(
-                // Il nome della mascotte in grassetto: è un nome proprio, non
-                // "l'otter" generico — stesso parser <b> dell'onboarding.
-                // Con la durata scelta: lega la pill al gesto e dice cosa
-                // succede toccando (critica di design, 2026-12-20).
-                text = boldAnnotatedString(
-                    stringResource(
-                        R.string.home_start_hint_for,
-                        durationWords(context, selectedDurationMinutes),
+            // Un passaggio breve fra un modo e l'altro: Otter non si muove.
+            Crossfade(targetState = mode, animationSpec = tween(200), label = "homeModeContent") { shown ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    // `bodyMedium` invece di `labelSmall`: è l'unica istruzione della
+                    // schermata, e a 11sp al 45% si leggeva come una didascalia di
+                    // servizio. Resta comunque più tenue del resto — non compete con
+                    // l'otter, la indica.
+                    Text(
+                        // Il nome della mascotte in grassetto: è un nome proprio, non
+                        // "l'otter" generico — stesso parser <b> dell'onboarding.
+                        // Con la durata scelta: lega la pill al gesto e dice cosa
+                        // succede toccando (critica di design, 2026-12-20).
+                        text = boldAnnotatedString(
+                            when (shown) {
+                                HomeMode.PAUSE -> stringResource(R.string.home_start_hint_for, durationWords(context, selectedDurationMinutes))
+                                HomeMode.WAVES -> stringResource(R.string.home_start_hint_for, wavePlanWords(context, wavePlan))
+                                HomeMode.TOGETHER ->
+                                    stringResource(R.string.home_start_hint_together, durationWords(context, selectedDurationMinutes))
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.muted(0.55f),
+                        // La stessa frase è già il nome dell'otter per TalkBack (vedi
+                        // HomePond.kt): letta anche qui arrivava due volte di fila.
+                        modifier = Modifier.clearAndSetSemantics {},
                     )
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.muted(0.55f),
-                // La stessa frase è già il nome dell'otter per TalkBack (vedi
-                // HomePond.kt): letta anche qui arrivava due volte di fila.
-                modifier = Modifier.clearAndSetSemantics {},
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            DurationChipRow(
-                selectedMinutes = selectedDurationMinutes,
-                onSelect = onSelectDuration,
-            )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    if (shown == HomeMode.WAVES) {
+                        TextButton(onClick = { choosingWaves = true }) {
+                            val line = pluralStringResource(R.plurals.waves_home_line, wavePlan.breakMinutes, wavePlan.breakMinutes)
+                            Text(
+                                text = "$line ›",
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.clearAndSetSemantics { contentDescription = line },
+                            )
+                        }
+                    } else {
+                        DurationChipRow(
+                            selectedMinutes = selectedDurationMinutes,
+                            onSelect = onSelectDuration,
+                        )
+                    }
+                }
+            }
             // Solo con più di un profilo: con il solo Standard la Home resta
             // com'era. Scegliere non chiede la password, perché ogni profilo
             // è già stato approvato da chi la tiene.
@@ -513,10 +485,6 @@ fun MainScreen(
             // Riletto al ritorno dalle impostazioni di sistema.
             exactAlarmsAllowed = remember(resumeSignal) { ScheduleAlarms.canBeExact(context) },
             onAllowExactAlarms = onAllowExactAlarms,
-            onStart = {
-                choosingWaves = false
-                onStartWaves()
-            },
             onDismiss = { choosingWaves = false },
         )
     }
@@ -790,12 +758,6 @@ internal fun Modifier.horizontalFadeEdge(
             }
         }
 }
-
-/** Oltre questa scala del testo "Onde" e "Tempo insieme" non stanno affiancati. */
-private const val STACKED_FOOTER_FONT_SCALE = 1.15f
-
-/** Più stretto di [CtaPadding] ai lati: i bottoni in fondo sono due. */
-private val HomeFooterPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
 
 /** Quanto resta il fumetto del giorno prima di sparire da solo. */
 private const val DailyHintMillis = 8_000L

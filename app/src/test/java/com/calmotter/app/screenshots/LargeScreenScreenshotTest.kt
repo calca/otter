@@ -129,7 +129,7 @@ class LargeScreenScreenshotTest(private val size: String) {
         MainScreen(resumeSignal = 0, sessionManager = SessionManager.getInstance(context),
             sessionHistoryManager = SessionHistoryManager.getInstance(context), isAccessibilityServiceEnabled = { true },
             isDndAccessGranted = { true }, onGrantAccessibility = {}, onGrantDnd = {}, onHistory = {}, onSettings = {},
-            onQuickTogether = {}, selectedDurationMinutes = 60, onSelectDuration = {}, showPermissionDialog = false,
+            hasNfc = true, selectedDurationMinutes = 60, onSelectDuration = {}, showPermissionDialog = false,
             onDismissPermissionDialog = {})
     }
     @Test fun block() {

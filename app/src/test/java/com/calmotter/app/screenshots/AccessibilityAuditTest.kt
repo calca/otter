@@ -1,6 +1,7 @@
 package com.calmotter.app.screenshots
 
 import com.calmotter.app.ui.screens.AshoreScreen
+import com.calmotter.app.ui.screens.HomeMode
 import com.calmotter.app.ui.screens.WavePlanChooser
 import com.calmotter.app.WaveManager
 import com.calmotter.app.WavePlan
@@ -165,7 +166,7 @@ class AccessibilityAuditTest(private val night: Boolean) {
             onGrantDnd = {},
             onHistory = {},
             onSettings = {},
-            onQuickTogether = {},
+            hasNfc = true,
             selectedDurationMinutes = 60,
             onSelectDuration = {},
             showPermissionDialog = false,
@@ -187,8 +188,48 @@ class AccessibilityAuditTest(private val night: Boolean) {
         }
     }
 
+    @Test fun homeWaves() = audit("home-waves") {
+        MainScreen(
+            resumeSignal = 0,
+            sessionManager = SessionManager.getInstance(context),
+            sessionHistoryManager = SessionHistoryManager.getInstance(context),
+            isAccessibilityServiceEnabled = { true },
+            isDndAccessGranted = { true },
+            onGrantAccessibility = {},
+            onGrantDnd = {},
+            onHistory = {},
+            onSettings = {},
+            mode = HomeMode.WAVES,
+            hasNfc = true,
+            selectedDurationMinutes = 60,
+            onSelectDuration = {},
+            showPermissionDialog = false,
+            onDismissPermissionDialog = {},
+        )
+    }
+
+    @Test fun homeTogether() = audit("home-together") {
+        MainScreen(
+            resumeSignal = 0,
+            sessionManager = SessionManager.getInstance(context),
+            sessionHistoryManager = SessionHistoryManager.getInstance(context),
+            isAccessibilityServiceEnabled = { true },
+            isDndAccessGranted = { true },
+            onGrantAccessibility = {},
+            onGrantDnd = {},
+            onHistory = {},
+            onSettings = {},
+            mode = HomeMode.TOGETHER,
+            hasNfc = true,
+            selectedDurationMinutes = 60,
+            onSelectDuration = {},
+            showPermissionDialog = false,
+            onDismissPermissionDialog = {},
+        )
+    }
+
     @Test fun wavesChooser() = audit("waves-chooser") {
-        WavePlanChooser(plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onStart = {})
+        WavePlanChooser(plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onDone = {})
     }
 
     @Test fun ashore() {

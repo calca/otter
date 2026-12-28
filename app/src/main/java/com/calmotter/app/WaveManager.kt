@@ -424,6 +424,10 @@ internal fun clockTime(at: Long): String = DateFormat.getTimeInstance(DateFormat
 fun waveCountWords(context: Context, count: Int): String =
     context.resources.getQuantityString(R.plurals.waves_count, count, count)
 
+/** "4 onde da 25 minuti". */
+fun wavePlanWords(context: Context, plan: WavePlan): String =
+    context.getString(R.string.waves_plan, waveCountWords(context, plan.count), durationWords(context, plan.waveMinutes))
+
 /** "4 onde, 1 ora e 40 minuti di calma". */
 fun wavesOfCalm(context: Context, waves: Int, calmMinutes: Int): String =
     context.getString(R.string.waves_of_calm, waveCountWords(context, waves), durationWords(context, calmMinutes))
