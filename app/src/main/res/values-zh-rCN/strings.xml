@@ -637,4 +637,40 @@
     <string name="nfc_key_turn_on">NFC 已关闭。请开启后再读取标签。</string>
     <string name="nfc_key_open_settings">开启 NFC</string>
     <string name="nfc_key_no_id">这个标签没有标识，请换一个。</string>
+    <!-- 波浪 (specs/waves/) -->
+    <string name="waves_name">波浪</string>
+    <plurals name="waves_count">
+        <item quantity="other">%d 个波浪</item>
+    </plurals>
+    <string name="waves_plan">%1$s，每个%2$s</string>
+    <string name="waves_of_calm">%1$s，%2$s的平静</string>
+    <plurals name="waves_home_line">
+        <item quantity="other">波浪之间有 %d 分钟自由时间</item>
+    </plurals>
+    <string name="waves_intro">平静一会儿，看看手机，再来一次。适合学习或工作。</string>
+    <string name="waves_each">每个波浪</string>
+    <string name="waves_break">中间的自由时间</string>
+    <string name="waves_how_many">波浪数量</string>
+    <string name="waves_summary">%1$s的平静。现在开始，将在 %2$s 结束。</string>
+    <string name="waves_exact_notice">为了让每个波浪准时开始，请允许 Calm Otter 使用“闹钟和提醒”。否则可能会晚几分钟开始。</string>
+    <string name="waves_label">第 %1$d 个波浪，共 %2$d 个</string>
+    <string name="pause_welcome_waves">回到水里：又一个平静的波浪。</string>
+    <string name="waves_dots_description">已完成的波浪：%1$d / %2$d</string>
+    <string name="waves_ashore">上岸</string>
+    <plurals name="waves_free_left">
+        <item quantity="other">还有 %d 分钟自由时间</item>
+    </plurals>
+    <string name="waves_phone_free">手机随你使用。</string>
+    <string name="waves_next_at">%1$s 开始第 %2$d 个波浪，共 %3$d 个。</string>
+    <string name="waves_start_now">现在开始</string>
+    <string name="waves_stop">到此为止</string>
+    <string name="waves_stop_prompt">跳过剩下的波浪需要密码，和退出暂停一样。</string>
+    <string name="waves_stop_prompt_pebble">跳过剩下的波浪需要密码，和退出暂停一样。也可以靠近小石子。</string>
+    <plurals name="waves_notification_ashore">
+        <item quantity="other">上岸：%d 分钟自由时间</item>
+    </plurals>
+    <string name="waves_notification_soon">一分钟后，第 %1$d 个波浪，共 %2$d 个</string>
+    <string name="waves_notification_soon_text">从容地完成手头的事。</string>
+    <string name="history_waves">%1$s，共 %2$d 个</string>
+    <string name="history_waves_none">在第一个波浪中结束</string>
 </resources>

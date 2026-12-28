@@ -79,12 +79,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calmotter.app.CalmCountdown
 import com.calmotter.app.PasswordManager
+import com.calmotter.app.PauseOrigin
 import com.calmotter.app.R
 import com.calmotter.app.SessionManager
 import com.calmotter.app.sound.RelaxSound
 import com.calmotter.app.nfc.NfcTapGuard
 import com.calmotter.app.ui.mascot.OtterZenMark
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 
 /**
  * Un'app in whitelist ([com.calmotter.app.AllowedAppsManager]), o il
@@ -200,6 +205,15 @@ fun BlockScreen(
     var releasingRing by remember { mutableStateOf(false) }
     val ringRelease = remember { Animatable(0f) }
 
+    // delay() non avanza a telefono addormentato: riaccendendo lo schermo a
+    // pausa finita, il blocco restava lì fino a un altro minuto. Ogni ritorno
+    // in primo piano ricontrolla subito (non il primo: il conto parte da sé).
+    val resumed = remember { Channel<Unit>(Channel.CONFLATED) }
+    var resumedOnce by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (resumedOnce) resumed.trySend(Unit) else resumedOnce = true
+    }
+
     // Equivalente Compose del CountDownTimer(remainingMillis, 60_000) usato
     // dalla versione XML: aggiorna il tempo rimanente circa una volta al
     // minuto di tempo reale (non sincronizzato con l'inizio della sessione),
@@ -218,7 +232,7 @@ fun BlockScreen(
         while (remaining > 0) {
             remainingText = CalmCountdown.format(remaining, context)
             remainingMillisState = remaining
-            delay(CalmCountdown.nextTickDelayMillis(remaining))
+            withTimeoutOrNull(CalmCountdown.nextTickDelayMillis(remaining)) { resumed.receive() }
             remaining = controller.remainingMillis()
         }
         // Sessione chiusa altrove prima del termine (es. con la password da
@@ -385,7 +399,7 @@ fun BlockScreen(
         // un'azione. Una sola etichetta: il mockup ne aveva due, che
         // dicevano la stessa cosa.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Luna o sole al posto del punto nelle due pause del sonno.
+            // Luna, sole o onde al posto del punto (vedi PauseOrigin.iconRes).
             val originIcon = remember { sessionManager.origin().iconRes }
             if (originIcon != 0) {
                 Icon(
@@ -447,6 +461,7 @@ fun BlockScreen(
             )
         }
 
+        val inWaves = remember { sessionManager.origin() == PauseOrigin.WAVES }
         val breathingText = if (breathing) {
             when (inhaling) {
                 true -> stringResource(R.string.breathing_in)
@@ -474,8 +489,17 @@ fun BlockScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 22.dp)
+                .padding(top = 4.dp, bottom = if (inWaves) 12.dp else 22.dp)
         )
+        if (inWaves) {
+            val detail = remember { sessionManager.originDetail() }
+            WaveDots(
+                done = detail / 100 - 1,
+                current = detail / 100,
+                count = detail % 100,
+                modifier = Modifier.padding(bottom = 22.dp),
+            )
+        }
 
         // In una pausa di gruppo con un'attività proposta, al posto della
         // frase c'è l'attività (specs/together-activity/), anche con le frasi

@@ -11,6 +11,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
+import androidx.core.net.toUri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -97,7 +99,8 @@ object ScheduleAlarms {
     fun canBeExact(context: Context): Boolean =
         AlarmManagerCompat.canScheduleExactAlarms(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
 
-    private fun set(am: AlarmManager, at: Long, pi: PendingIntent) {
+    /** Esatto se si può, altrimenti il più vicino possibile: anche per le onde ([WaveAlarms]). */
+    internal fun set(am: AlarmManager, at: Long, pi: PendingIntent) {
         if (AlarmManagerCompat.canScheduleExactAlarms(am)) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         } else {
@@ -120,6 +123,14 @@ object ScheduleAlarms {
         return PendingIntent.getBroadcast(
             context, code, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+    }
+}
+
+/** Apre "Sveglie e promemoria" per Calm Otter (Android 12+; prima non serve). */
+internal fun Context.openExactAlarmSettings() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    ignoringErrors {
+        startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:$packageName".toUri()))
     }
 }
 

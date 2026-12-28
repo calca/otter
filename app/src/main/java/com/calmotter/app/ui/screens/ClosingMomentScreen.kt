@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.calmotter.app.Mood
 import androidx.compose.animation.AnimatedVisibility
 import com.calmotter.app.R
+import com.calmotter.app.wavesOfCalm
 import com.calmotter.app.ui.mascot.OtterZenMark
 
 /** Lunghezza massima della nota: sta su una riga della Cronologia senza troncarsi. */
@@ -62,6 +63,8 @@ fun ClosingMomentScreen(
     // Condividere la pausa appena finita (vedi Share): un link discreto
     // sotto la nota, per scelta di chi l'ha fatta. Vuoto negli screenshot.
     onShare: () -> Unit = {},
+    // Un giro di onde arrivato in fondo (specs/waves/): quante; 0 = una pausa normale.
+    waves: Int = 0,
 ) {
     var mood by rememberSaveable { mutableStateOf<Int?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
@@ -74,7 +77,11 @@ fun ClosingMomentScreen(
         CenteredInRemainingSpace {
             OtterZenMark(markSize = 96.dp)
             Text(
-                text = stringResource(R.string.closing_title, durationWords(LocalContext.current, effectiveMinutes.coerceAtLeast(1))),
+                text = if (waves > 0) {
+                    wavesOfCalm(LocalContext.current, waves, effectiveMinutes)
+                } else {
+                    stringResource(R.string.closing_title, durationWords(LocalContext.current, effectiveMinutes.coerceAtLeast(1)))
+                },
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 fontStyle = FontStyle.Italic,
@@ -82,6 +89,7 @@ fun ClosingMomentScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 16.dp),
             )
+            if (waves > 0) WaveDots(done = waves, current = 0, count = waves, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
             Text(
                 text = stringResource(R.string.closing_question),
                 color = MaterialTheme.colorScheme.muted(0.75f),

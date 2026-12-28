@@ -323,6 +323,10 @@ class PauseWidgetTapAction : ActionCallback {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 }
             )
+            // Nei minuti liberi fra due onde: la schermata "a riva", non una pausa nuova.
+            WaveManager.getInstance(context).isAshore() -> context.startActivity(
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
             !permissionsOk -> context.startActivity(
                 Intent(context, MainActivity::class.java)
                     .putExtra(MainActivity.EXTRA_SHOW_PERMISSIONS, true)

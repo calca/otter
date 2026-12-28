@@ -27,10 +27,15 @@ enum class PauseOrigin {
     BREATH,
     // Le due pause fisse di "Sonno e risveglio" (specs/sleep-pauses/).
     BEDTIME,
-    WAKE;
+    WAKE,
+    // Un'onda di "Onde" (specs/waves/). detail: onda e totale, vedi waveDetail().
+    WAVES;
 
     /** Arriva con un benvenuto: tutte tranne quella avviata a mano. */
     val isAutomatic: Boolean get() = this != MANUAL
+
+    /** Il benvenuto di una pausa: la prima onda l'ha avviata l'utente, le altre arrivano da sole. */
+    fun welcomes(detail: Int): Boolean = if (this == WAVES) detail / 100 > 1 else isAutomatic
 
     /** "Pausa delle 21:00", "Pausa a sorpresa"…; null per una pausa avviata a mano. */
     fun label(context: Context, detail: Int): String? = when (this) {
@@ -43,13 +48,15 @@ enum class PauseOrigin {
         BREATH -> context.getString(R.string.pause_origin_breath)
         BEDTIME -> context.getString(R.string.pause_origin_bedtime)
         WAKE -> context.getString(R.string.pause_origin_wake)
+        WAVES -> context.getString(R.string.waves_label, detail / 100, detail % 100)
     }
 
-    /** Luna o sole accanto al nome, per distinguere a colpo d'occhio le due pause del sonno; 0 per le altre. */
+    /** Luna, sole o onde accanto al nome, per distinguerle a colpo d'occhio; 0 per le altre. */
     val iconRes: Int
         get() = when (this) {
             BEDTIME -> R.drawable.ic_moon
             WAKE -> R.drawable.ic_wake
+            WAVES -> R.drawable.ic_waves
             else -> 0
         }
 
@@ -63,6 +70,7 @@ enum class PauseOrigin {
             BREATH -> R.string.pause_welcome_breath
             BEDTIME -> R.string.pause_welcome_bedtime
             WAKE -> R.string.pause_welcome_wake
+            WAVES -> R.string.pause_welcome_waves
         }
 
     companion object {

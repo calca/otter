@@ -54,6 +54,10 @@ data class SessionRecord(
     // La Cronologia lo mostra solo per BREATH, "Al posto di un'app"
     // (specs/breath-before/), senza mai dire quale app.
     val origin: String = "",
+    // "Onde" (specs/waves/): quante ne prevedeva il giro (0 = non è un giro)
+    // e quante sono arrivate in fondo. Una riga per giro, non per onda.
+    val waves: Int = 0,
+    val wavesDone: Int = 0,
 )
 
 /** Come è finita una pausa — colonna `endReason` di [SessionRecord]. */
@@ -65,6 +69,8 @@ object EndReason {
     const val NFC_KEY = "nfc_key"
     const val SLOW_EXIT = "slow_exit"
     const val EMERGENCY = "emergency"
+    /** Un giro di onde fermato a riva, o che un'altra pausa ha sostituito (specs/waves/). */
+    const val STOPPED = "stopped"
     const val UNKNOWN = "unknown"
 }
 

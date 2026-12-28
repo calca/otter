@@ -1,5 +1,9 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.ui.screens.AshoreScreen
+import com.calmotter.app.ui.screens.WavePlanChooser
+import com.calmotter.app.WaveManager
+import com.calmotter.app.WavePlan
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -179,6 +183,42 @@ class AccessibilityAuditTest(private val night: Boolean) {
                 onExpiredImmediately = {},
                 onExpiredNaturally = {},
                 onUnlocked = {},
+            )
+        }
+    }
+
+    @Test fun homeWaves() = audit("home-waves") {
+        MainScreen(
+            resumeSignal = 0,
+            sessionManager = SessionManager.getInstance(context),
+            sessionHistoryManager = SessionHistoryManager.getInstance(context),
+            isAccessibilityServiceEnabled = { true },
+            isDndAccessGranted = { true },
+            onGrantAccessibility = {},
+            onGrantDnd = {},
+            onHistory = {},
+            onSettings = {},
+            onQuickTogether = {},
+            selectedDurationMinutes = 60,
+            onSelectDuration = {},
+            wavesSelected = true,
+            showPermissionDialog = false,
+            onDismissPermissionDialog = {},
+        )
+    }
+
+    @Test fun wavesChooser() = audit("waves-chooser") {
+        WavePlanChooser(plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onDone = {})
+    }
+
+    @Test fun ashore() {
+        WaveManager.getInstance(context).start()
+        SessionManager.getInstance(context).endSession(completedNaturally = true)
+        audit("ashore") {
+            AshoreScreen(
+                waves = WaveManager.getInstance(context),
+                passwordManager = PasswordManager.getInstance(context),
+                onOver = {}, onStartNow = {}, onStop = {},
             )
         }
     }

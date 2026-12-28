@@ -1,5 +1,10 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.ui.screens.AshoreScreen
+import com.calmotter.app.ui.screens.WavePlanChooser
+import com.calmotter.app.WaveManager
+import com.calmotter.app.WavePlan
+import com.calmotter.app.ui.screens.AshoreClock
 import com.calmotter.app.ui.screens.WeekShareChooser
 import com.calmotter.app.ui.screens.weekCardDataOf
 import com.calmotter.app.ui.screens.WeekShareCard
@@ -320,6 +325,92 @@ class ScreenScreenshotTest(private val night: Boolean) {
                 onUnlocked = {},
             )
         }
+    }
+
+    // --- Onde (specs/waves/) ---
+
+    @Test
+    fun homeWaves() = capture("home-waves") {
+        MainScreen(
+            resumeSignal = 0,
+            sessionManager = SessionManager.getInstance(context),
+            sessionHistoryManager = SessionHistoryManager.getInstance(context),
+            isAccessibilityServiceEnabled = { true },
+            isDndAccessGranted = { true },
+            onGrantAccessibility = {},
+            onGrantDnd = {},
+            onHistory = {},
+            onSettings = {},
+            onQuickTogether = {},
+            selectedDurationMinutes = 60,
+            onSelectDuration = {},
+            wavesSelected = true,
+            showPermissionDialog = false,
+            onDismissPermissionDialog = {},
+        )
+    }
+
+    @Test
+    fun wavesChooser() = capture("waves-chooser") {
+        WavePlanChooser(
+            plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onDone = {}, now = NOW,
+        )
+    }
+
+    /** La seconda onda di quattro: arriva da sola, quindi con il benvenuto. */
+    @Test
+    fun blockWave() {
+        SessionManager.getInstance(context).startSession(25, origin = PauseOrigin.WAVES, originDetail = 204)
+        capture("block-wave") {
+            BlockScreen(
+                sessionManager = SessionManager.getInstance(context),
+                passwordManager = PasswordManager.getInstance(context),
+                phraseText = "“Look out the window. The world is still there.”",
+                onExpiredImmediately = {},
+                onExpiredNaturally = {},
+                onUnlocked = {},
+            )
+        }
+    }
+
+    @Test
+    fun ashore() {
+        val waves = WaveManager.getInstance(context)
+        waves.start()
+        SessionManager.getInstance(context).endSession(completedNaturally = true)
+        // L'ora di ripartire cambierebbe a ogni giro: fissata lontana, a un'ora tonda.
+        context.getSharedPreferences("calm_otter_waves", Context.MODE_PRIVATE).edit()
+            .putLong("break_end", LocalDateTime.of(2090, 1, 1, 11, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).commit()
+        AshoreClock.now = { waves.breakEndMillis() - 4 * 60_000L }
+        try {
+            capture("ashore") {
+                AshoreScreen(
+                    waves = WaveManager.getInstance(context),
+                    passwordManager = PasswordManager.getInstance(context),
+                    onOver = {}, onStartNow = {}, onStop = {},
+                )
+            }
+        } finally {
+            AshoreClock.now = System::currentTimeMillis
+        }
+    }
+
+    @Test
+    fun closingWaves() = capture("closing-waves") {
+        ClosingMomentScreen(effectiveMinutes = 100, waves = 4, onDone = { _, _ -> }, onSkip = {})
+    }
+
+    @Test
+    fun historyWaves() = capture("history-waves") {
+        HistoryScreen(
+            sessions = listOf(
+                SessionRecord(startTimeMs = at(1, 10, 10), plannedMinutes = 100, effectiveMinutes = 100, completedNaturally = true,
+                    endReason = EndReason.NATURAL, origin = PauseOrigin.WAVES.name, waves = 4, wavesDone = 4, mood = Mood.CALM),
+                SessionRecord(startTimeMs = at(30, 9, 15), plannedMinutes = 100, effectiveMinutes = 50, completedNaturally = false,
+                    endReason = EndReason.STOPPED, origin = PauseOrigin.WAVES.name, waves = 4, wavesDone = 2),
+            ),
+            goal = null, onEditGoal = {}, now = NOW, initialTab = HistoryTab.Sessions,
+        )
     }
 
     /** "Prima di dormire": luna, nome e benvenuto suoi (specs/sleep-pauses/). */

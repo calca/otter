@@ -42,6 +42,7 @@ class AppGraph(private val app: Application) {
     val slowExitManager: SlowExitManager by lazy { SlowExitManager(app) }
     val nfcKeyManager: NfcKeyManager by lazy { NfcKeyManager(app) }
     val usagePauseManager: UsagePauseManager by lazy { UsagePauseManager(app) }
+    val waveManager: WaveManager by lazy { WaveManager(app) }
     val breathBeforeManager: BreathBeforeManager by lazy { BreathBeforeManager(app) }
 }
 

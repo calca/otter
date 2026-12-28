@@ -11,6 +11,9 @@ import android.content.Context
 object AlarmIds {
     const val SESSION_EXPIRY = 1001
     const val SLOW_EXIT = 1002
+    const val WAVE_HEADS_UP = 1003
+    const val WAVE_START = 1004
+    const val WAVE_START_NOW = 1005
     const val WEEKLY_NOTE = 5001
 
     /** Pause programmate: due codici per programmazione (avviso, partenza) da 3000 in su. */
@@ -33,6 +36,8 @@ object AppScheduler {
     fun reconcile(context: Context) {
         ScheduleAlarms.armAll(context)
         WeeklySummary.arm(context)
+        // Prima del controllo sulla pausa: può far ripartire un'onda in ritardo.
+        WaveManager.getInstance(context).reconcile()
         if (SessionManager.getInstance(context).isSessionActive()) {
             SessionForegroundService.start(context)
         }

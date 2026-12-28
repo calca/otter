@@ -686,4 +686,44 @@
     <string name="nfc_key_turn_on">L\'NFC è spento. Accendilo per leggere il tag.</string>
     <string name="nfc_key_open_settings">Accendi l\'NFC</string>
     <string name="nfc_key_no_id">Questo tag non ha un identificativo: provane un altro.</string>
+    <!-- Onde (specs/waves/) -->
+    <string name="waves_name">Onde</string>
+    <plurals name="waves_count">
+        <item quantity="one">%d onda</item>
+        <item quantity="other">%d onde</item>
+    </plurals>
+    <string name="waves_plan">%1$s da %2$s</string>
+    <string name="waves_of_calm">%1$s, %2$s di calma</string>
+    <plurals name="waves_home_line">
+        <item quantity="one">%d minuto libero tra un\'onda e l\'altra</item>
+        <item quantity="other">%d minuti liberi tra un\'onda e l\'altra</item>
+    </plurals>
+    <string name="waves_intro">Un po\' di calma, un po\' di telefono, e di nuovo. Utile per studiare o lavorare.</string>
+    <string name="waves_each">Ogni onda</string>
+    <string name="waves_break">Minuti liberi in mezzo</string>
+    <string name="waves_how_many">Quante onde</string>
+    <string name="waves_summary">%1$s di calma. Se parti ora, finisci alle %2$s.</string>
+    <string name="waves_exact_notice">Per ripartire all\'ora giusta, consenti a Calm Otter «Sveglie e promemoria». Senza, un\'onda può partire con qualche minuto di ritardo.</string>
+    <string name="waves_label">Onda %1$d di %2$d</string>
+    <string name="pause_welcome_waves">Si torna in acqua: un\'altra onda di calma.</string>
+    <string name="waves_dots_description">Onde finite: %1$d su %2$d</string>
+    <string name="waves_ashore">A riva</string>
+    <plurals name="waves_free_left">
+        <item quantity="one">Ancora %d minuto libero</item>
+        <item quantity="other">Ancora %d minuti liberi</item>
+    </plurals>
+    <string name="waves_phone_free">Il telefono è tutto tuo.</string>
+    <string name="waves_next_at">Alle %1$s parte l\'onda %2$d di %3$d.</string>
+    <string name="waves_start_now">Riparti ora</string>
+    <string name="waves_stop">Fermati qui</string>
+    <string name="waves_stop_prompt">Per saltare le onde che restano serve la password, come per uscire da una pausa.</string>
+    <string name="waves_stop_prompt_pebble">Per saltare le onde che restano serve la password, come per uscire da una pausa. Oppure avvicina il sassolino.</string>
+    <plurals name="waves_notification_ashore">
+        <item quantity="one">A riva: %d minuto libero</item>
+        <item quantity="other">A riva: %d minuti liberi</item>
+    </plurals>
+    <string name="waves_notification_soon">Tra un minuto, onda %1$d di %2$d</string>
+    <string name="waves_notification_soon_text">Finisci con calma quello che stai facendo.</string>
+    <string name="history_waves">%1$s su %2$d</string>
+    <string name="history_waves_none">Fermata durante la prima onda</string>
 </resources>

@@ -7,7 +7,7 @@ import org.junit.Test
 
 class SessionCsvExporterTest {
 
-    private val header = "Data,Ora,Minuti pianificati,Minuti effettivi,Esito,Con chi,Attività,Com'è andata,Nota"
+    private val header = "Data,Ora,Minuti pianificati,Minuti effettivi,Esito,Con chi,Attività,Com'è andata,Nota,Onde"
 
     private fun ms(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
         Calendar.getInstance().apply {
@@ -70,7 +70,16 @@ class SessionCsvExporterTest {
             activityId = 16, mood = Mood.CALM, note = "lago, sole",
         )
         val row = lines(SessionCsvExporter.toCsv(listOf(record)))[1]
-        assertTrue(row.endsWith(",naturale,\"Marta, Luca\",long_walk,calma,\"lago, sole\""))
+        assertTrue(row.endsWith(",naturale,\"Marta, Luca\",long_walk,calma,\"lago, sole\","))
+    }
+
+    @Test
+    fun aRoundOfWavesSaysHowManyWereDone() {
+        val record = SessionRecord(
+            startTimeMs = ms(2024, Calendar.JUNE, 15, 9, 5), plannedMinutes = 100, effectiveMinutes = 50,
+            completedNaturally = false, endReason = EndReason.STOPPED, waves = 4, wavesDone = 2,
+        )
+        assertTrue(lines(SessionCsvExporter.toCsv(listOf(record)))[1].endsWith(",2/4"))
     }
 
     @Test

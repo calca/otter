@@ -181,6 +181,9 @@ class CalmOtterDatabaseMigrationTest {
                 assertEquals("", it.note)
                 // Versione 5: nessuna pausa di prima sa da dove è partita.
                 assertEquals("", it.origin)
+                // Versione 7: nessuna era un giro di onde.
+                assertEquals(0, it.waves)
+                assertEquals(0, it.wavesDone)
             }
             // E la riflessione si scrive sulla riga giusta.
             db.sessionRecordDao().updateReflection(rows[0].id, Mood.CALM, "letto")

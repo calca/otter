@@ -682,4 +682,44 @@
     <string name="nfc_key_turn_on">NFC is off. Turn it on to read the tag.</string>
     <string name="nfc_key_open_settings">Turn on NFC</string>
     <string name="nfc_key_no_id">This tag has no ID: try another one.</string>
+    <!-- Waves (specs/waves/) -->
+    <string name="waves_name">Waves</string>
+    <plurals name="waves_count">
+        <item quantity="one">%d wave</item>
+        <item quantity="other">%d waves</item>
+    </plurals>
+    <string name="waves_plan">%1$s of %2$s</string>
+    <string name="waves_of_calm">%1$s, %2$s of calm</string>
+    <plurals name="waves_home_line">
+        <item quantity="one">%d free minute between waves</item>
+        <item quantity="other">%d free minutes between waves</item>
+    </plurals>
+    <string name="waves_intro">Some calm, some phone, and again. Handy for studying or working.</string>
+    <string name="waves_each">Each wave</string>
+    <string name="waves_break">Free minutes in between</string>
+    <string name="waves_how_many">How many waves</string>
+    <string name="waves_summary">%1$s of calm. Start now and you\'ll finish at %2$s.</string>
+    <string name="waves_exact_notice">To start each wave on time, allow Calm Otter “Alarms &amp; reminders”. Without it a wave may start a few minutes late.</string>
+    <string name="waves_label">Wave %1$d of %2$d</string>
+    <string name="pause_welcome_waves">Back in the water: another wave of calm.</string>
+    <string name="waves_dots_description">Waves finished: %1$d of %2$d</string>
+    <string name="waves_ashore">Ashore</string>
+    <plurals name="waves_free_left">
+        <item quantity="one">%d free minute left</item>
+        <item quantity="other">%d free minutes left</item>
+    </plurals>
+    <string name="waves_phone_free">The phone is all yours.</string>
+    <string name="waves_next_at">Wave %2$d of %3$d starts at %1$s.</string>
+    <string name="waves_start_now">Start now</string>
+    <string name="waves_stop">Stop here</string>
+    <string name="waves_stop_prompt">Skipping the remaining waves takes the password, like leaving a pause.</string>
+    <string name="waves_stop_prompt_pebble">Skipping the remaining waves takes the password, like leaving a pause. Or hold up your pebble.</string>
+    <plurals name="waves_notification_ashore">
+        <item quantity="one">Ashore: %d free minute</item>
+        <item quantity="other">Ashore: %d free minutes</item>
+    </plurals>
+    <string name="waves_notification_soon">In one minute, wave %1$d of %2$d</string>
+    <string name="waves_notification_soon_text">Take your time to finish what you\'re doing.</string>
+    <string name="history_waves">%1$s out of %2$d</string>
+    <string name="history_waves_none">Stopped during the first wave</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.calmotter.app.ui.screens
 
+import androidx.annotation.StringRes
 import com.calmotter.app.durationWords
 import androidx.compose.ui.platform.LocalContext
 import androidx.annotation.DrawableRes
@@ -272,17 +273,21 @@ fun SleepPausesScreen(
     }
 }
 
-/** Invito a concedere "Sveglie e promemoria", in cima alle due pagine. */
+/** Invito a concedere "Sveglie e promemoria", in cima alle due pagine e nel foglio delle onde. */
 @Composable
-private fun ExactAlarmsNotice(onAllow: () -> Unit) {
+internal fun ExactAlarmsNotice(
+    onAllow: () -> Unit,
+    modifier: Modifier = Modifier.padding(bottom = 16.dp),
+    @StringRes text: Int = R.string.schedule_exact_notice,
+) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(R.string.schedule_exact_notice),
+                text = stringResource(text),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
             )
             TextButton(

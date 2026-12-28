@@ -101,6 +101,8 @@ class SessionManager internal constructor(private val context: Context) {
         origin: PauseOrigin = PauseOrigin.MANUAL,
         originDetail: Int = 0,
     ) {
+        // Un'altra pausa nei minuti liberi fra due onde: vale lei.
+        if (origin != PauseOrigin.WAVES) WaveManager.getInstance(context).onOtherPauseStarted()
         val now = System.currentTimeMillis()
         val endTime = endAtMillis?.takeIf { it > now } ?: (now + durationMinutes * 60_000L)
         prefs.edit {
@@ -118,11 +120,11 @@ class SessionManager internal constructor(private val context: Context) {
             remove(KEY_SOUND_MUTED)
             putString(KEY_ORIGIN, origin.name)
             putInt(KEY_ORIGIN_DETAIL, originDetail)
-            putBoolean(KEY_ARRIVAL_WELCOME, origin.isAutomatic)
+            putBoolean(KEY_ARRIVAL_WELCOME, origin.welcomes(originDetail))
         }
         dnd.capture()
         dnd.apply()
-        alarms.scheduleExpiry(endTime)
+        alarms.scheduleExpiry(endTime, onTime = origin == PauseOrigin.WAVES)
         SessionForegroundService.start(context)
         if (rememberDuration) LastDuration.save(context, durationMinutes)
         // La prima pausa, comunque partita: il fumetto sopra l'otter non serve più.
@@ -236,8 +238,28 @@ class SessionManager internal constructor(private val context: Context) {
         val effectiveMinutes = ((System.currentTimeMillis() - startTime) / 60_000L)
             .toInt().coerceAtLeast(0)
 
-        var recordId = 0L
-        if (startTime > 0 && plannedMinutes > 0) {
+        val hadSlowExit = prefs.getLong(KEY_SLOW_EXIT_DEADLINE, 0L) != 0L
+
+        // Un'onda (specs/waves/) non ha una riga sua: aggiorna quella del
+        // giro. E solo l'ultima arrivata in fondo è una pausa finita, con il
+        // momento di chiusura e il riepilogo.
+        val isWave = origin() == PauseOrigin.WAVES
+        val waveEnd = if (isWave) {
+            WaveManager.getInstance(context).recordWave(
+                startTime = startTime,
+                plannedEnd = prefs.getLong(KEY_END_TIME, 0L),
+                effectiveMinutes = effectiveMinutes,
+                completed = completedNaturally,
+                reason = reason,
+                leaving = hadSlowExit,
+            )
+        } else {
+            null
+        }
+        val pauseCompleted = if (isWave) waveEnd?.completed == true else completedNaturally
+
+        var recordId = waveEnd?.recordId ?: 0L
+        if (!isWave && startTime > 0 && plannedMinutes > 0) {
             recordId = SessionHistoryManager.getInstance(context).add(
                 SessionRecord(
                     startTimeMs        = startTime,
@@ -252,7 +274,6 @@ class SessionManager internal constructor(private val context: Context) {
                 )
             )
         }
-        val hadSlowExit = prefs.getLong(KEY_SLOW_EXIT_DEADLINE, 0L) != 0L
 
         prefs.edit {
             putBoolean(KEY_ACTIVE, false)
@@ -272,10 +293,10 @@ class SessionManager internal constructor(private val context: Context) {
             // Solo una pausa arrivata in fondo merita il momento di chiusura
             // (specs/closing-moment/): mai dopo un'uscita anticipata. Una
             // nuova pausa completata sostituisce quella non ancora risposta.
-            if (completedNaturally && recordId > 0) putLong(KEY_PENDING_REFLECTION_ID, recordId)
-            if (markBackgroundSummary) {
+            if (pauseCompleted && recordId > 0) putLong(KEY_PENDING_REFLECTION_ID, recordId)
+            if (markBackgroundSummary && (!isWave || pauseCompleted)) {
                 putLong(KEY_PENDING_SUMMARY_END, System.currentTimeMillis())
-                putInt(KEY_PENDING_SUMMARY_MINUTES, effectiveMinutes)
+                putInt(KEY_PENDING_SUMMARY_MINUTES, waveEnd?.calmMinutes ?: effectiveMinutes)
             }
         }
         dnd.restore()
@@ -287,6 +308,7 @@ class SessionManager internal constructor(private val context: Context) {
         // La nota della domenica, se era stata rimandata per questa pausa.
         WeeklySummary.onSessionEnded(context)
         AppBlockerAccessibilityService.onSessionEnded()
+        if (waveEnd != null) WaveManager.getInstance(context).afterWave(waveEnd)
     }
 
     /** Id della sessione completata ancora senza risposta al momento di chiusura; 0 = nessuna. */
@@ -352,7 +374,7 @@ class SessionManager internal constructor(private val context: Context) {
     fun reapplyAfterBoot() {
         val endTime = prefs.getLong(KEY_END_TIME, 0L)
         dnd.apply()
-        alarms.scheduleExpiry(endTime)
+        alarms.scheduleExpiry(endTime, onTime = origin() == PauseOrigin.WAVES)
         val slowExit = prefs.getLong(KEY_SLOW_EXIT_DEADLINE, 0L)
         if (slowExit > 0) alarms.scheduleSlowExit(slowExit)
         SessionForegroundService.start(context)

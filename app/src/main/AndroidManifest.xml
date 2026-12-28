@@ -265,6 +265,11 @@
             android:name=".ScheduledPauseReceiver"
             android:exported="false" />
 
+        <!-- I minuti liberi fra due onde: avviso e ripartenza (specs/waves/). -->
+        <receiver
+            android:name=".WaveReceiver"
+            android:exported="false" />
+
         <!-- "Non ora" della pausa dopo un uso lungo (specs/usage-pause/). -->
         <receiver
             android:name=".UsagePauseReceiver"

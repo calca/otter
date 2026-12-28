@@ -60,6 +60,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calmotter.app.AllowedAppsManager
@@ -71,6 +74,13 @@ import com.calmotter.app.SessionHistoryManager
 import com.calmotter.app.SessionManager
 import com.calmotter.app.SessionStreak
 import com.calmotter.app.durationPillLabel
+import com.calmotter.app.ScheduleAlarms
+import com.calmotter.app.WavePlan
+import com.calmotter.app.wavePlanWords
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import com.calmotter.app.ui.mascot.TogetherMark
 
 // Indice 1 = 30 min, indice 2 = 60 min, ... fino a 4 ore, a passi di 30 minuti
@@ -194,6 +204,12 @@ fun MainScreen(
     // mostra quando non può avviare nulla.
     selectedDurationMinutes: Int,
     onSelectDuration: (minutes: Int) -> Unit,
+    // "Onde" (specs/waves/): la prima pillola, al posto di una durata.
+    wavePlan: WavePlan = WavePlan(),
+    wavesSelected: Boolean = false,
+    onSelectWaves: () -> Unit = {},
+    onWavePlanChange: (WavePlan) -> Unit = {},
+    onAllowExactAlarms: () -> Unit = {},
     // Cosa fa il tocco sull'otter. Sta qui come parametro e non come corpo
     // perché l'otter ora vive fuori da questa schermata: quando è usata da
     // sola (`drawOtter = true`) il marchio dentro lo slot chiama comunque
@@ -227,6 +243,7 @@ fun MainScreen(
     // come mostrato appena scelto.
     var otterHint by remember { mutableStateOf<OtterHint.Hint?>(null) }
     var otterHintPicked by remember { mutableStateOf(false) }
+    var choosingWaves by rememberSaveable { mutableStateOf(false) }
 
     fun refreshDerivedState() {
         accessibilityOk = isAccessibilityServiceEnabled()
@@ -418,7 +435,7 @@ fun MainScreen(
                 text = boldAnnotatedString(
                     stringResource(
                         R.string.home_start_hint_for,
-                        durationWords(LocalContext.current, selectedDurationMinutes),
+                        if (wavesSelected) wavePlanWords(context, wavePlan) else durationWords(context, selectedDurationMinutes),
                     )
                 ),
                 style = MaterialTheme.typography.bodyMedium,
@@ -429,9 +446,21 @@ fun MainScreen(
             )
             Spacer(modifier = Modifier.height(10.dp))
             DurationChipRow(
-                selectedMinutes = selectedDurationMinutes,
+                selectedMinutes = selectedDurationMinutes.takeUnless { wavesSelected },
                 onSelect = onSelectDuration,
+                onSelectWaves = onSelectWaves,
             )
+            if (wavesSelected) {
+                TextButton(onClick = { choosingWaves = true }) {
+                    val line = pluralStringResource(R.plurals.waves_home_line, wavePlan.breakMinutes, wavePlan.breakMinutes)
+                    Text(
+                        text = "$line ›",
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = line },
+                    )
+                }
+            }
             // Solo con più di un profilo: con il solo Standard la Home resta
             // com'era. Scegliere non chiede la password, perché ogni profilo
             // è già stato approvato da chi la tiene.
@@ -465,6 +494,16 @@ fun MainScreen(
                 )
             }
         }
+    }
+    if (choosingWaves) {
+        WavePlanSheet(
+            plan = wavePlan,
+            onPlanChange = onWavePlanChange,
+            // Riletto al ritorno dalle impostazioni di sistema.
+            exactAlarmsAllowed = remember(resumeSignal) { ScheduleAlarms.canBeExact(context) },
+            onAllowExactAlarms = onAllowExactAlarms,
+            onDismiss = { choosingWaves = false },
+        )
     }
     // Il dialogo dei permessi mancanti, aperto dal tocco sull'otter, da "Con
     // un tocco", da "Tempo insieme" o dal widget. Era sparito per errore il
@@ -600,7 +639,12 @@ private fun PermissionReasonRow(reason: String, actionLabel: String, onGrant: ()
  * sfondo segue la palette scelta.
  */
 @Composable
-private fun DurationChipRow(selectedMinutes: Int, onSelect: (Int) -> Unit) {
+private fun DurationChipRow(
+    // null = è scelto "Onde".
+    selectedMinutes: Int?,
+    onSelect: (Int) -> Unit,
+    onSelectWaves: () -> Unit,
+) {
     val scrollState = rememberScrollState()
     // La durata scelta va in vista da sola: la riga riparte sempre
     // dall'inizio quando la Home ricompare, e una durata ricordata in fondo
@@ -609,20 +653,41 @@ private fun DurationChipRow(selectedMinutes: Int, onSelect: (Int) -> Unit) {
     // (ScrollableMinutePillRow). Anche a ogni cambio: una pillola toccata a
     // metà sul bordo entra intera.
     val bringSelectedIntoView = remember { BringIntoViewRequester() }
-    LaunchedEffect(selectedMinutes) { bringSelectedIntoView.bringIntoView() }
+    // Con un margine largo quanto la sfumatura: portata solo fino al bordo,
+    // la pillola scelta ci finiva sotto ("1 h", da quando c'è "Onde").
+    val edge = with(LocalDensity.current) { DurationFadeWidth.toPx() }
+    var selectedSize by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(selectedMinutes, selectedSize) {
+        if (selectedSize == IntSize.Zero) return@LaunchedEffect
+        bringSelectedIntoView.bringIntoView(
+            Rect(-edge, 0f, selectedSize.width + edge, selectedSize.height.toFloat()),
+        )
+    }
+    val selectedModifier = Modifier.bringIntoViewRequester(bringSelectedIntoView).onSizeChanged { selectedSize = it }
     Row(
         // La sfumatura PRIMA dello scorrimento: dopo, si applicava al
         // contenuto intero (largo quanto tutte le pillole) invece che alla
         // parte visibile, e sfumava l'ultima pillola anche a fine corsa.
         modifier = Modifier
-            // 48dp invece dei 24 di default: con 24 l'ultima pillola
-            // visibile restava mozzata quasi di netto ("2" tagliato) e
-            // sembrava un errore più che un invito a scorrere.
-            .scrollFadeEdges(scrollState, width = 48.dp)
+            // Più dei 24dp di default: con 24 l'ultima pillola visibile
+            // restava mozzata quasi di netto ("2" tagliato) e sembrava un
+            // errore più che un invito a scorrere. 48 era troppo da quando
+            // c'è "Onde": per tenere "1 h" fuori dalla sfumatura la riga
+            // avrebbe nascosto proprio "Onde".
+            .scrollFadeEdges(scrollState, width = DurationFadeWidth)
             .horizontalScroll(scrollState)
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        // Per prima: in fondo alla riga, dopo le 4 ore, non la troverebbe nessuno.
+        CalmPill(
+            label = stringResource(R.string.waves_name),
+            selected = selectedMinutes == null,
+            // L'icona solo da scelta: a riposo la pillola resta corta e la riga ci sta.
+            leadingIcon = R.drawable.ic_waves.takeIf { selectedMinutes == null },
+            onClick = onSelectWaves,
+            modifier = if (selectedMinutes == null) selectedModifier else Modifier,
+        )
         SESSION_DURATION_OPTIONS.forEach { minutes ->
             // La durata scelta è l'unico elemento pieno della schermata
             // (redesign): non compete con l'otter, che è l'azione — questa è
@@ -632,7 +697,7 @@ private fun DurationChipRow(selectedMinutes: Int, onSelect: (Int) -> Unit) {
                 label = durationPillLabel(minutes),
                 selected = selected,
                 onClick = { onSelect(minutes) },
-                modifier = if (selected) Modifier.bringIntoViewRequester(bringSelectedIntoView) else Modifier,
+                modifier = if (selected) selectedModifier else Modifier,
             )
         }
     }
@@ -736,6 +801,9 @@ internal fun Modifier.horizontalFadeEdge(
             }
         }
 }
+
+/** La sfumatura ai bordi della riga delle durate. */
+private val DurationFadeWidth = 32.dp
 
 /** Quanto resta il fumetto del giorno prima di sparire da solo. */
 private const val DailyHintMillis = 8_000L

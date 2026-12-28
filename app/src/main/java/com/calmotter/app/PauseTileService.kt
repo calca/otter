@@ -35,6 +35,8 @@ class PauseTileService : TileService() {
         val sessionManager = SessionManager.getInstance(applicationContext)
         when {
             sessionManager.isSessionActive() -> openAndCollapse(BlockOverlayActivity::class.java)
+            // Nei minuti liberi fra due onde: la schermata "a riva", non una pausa nuova.
+            WaveManager.getInstance(applicationContext).isAshore() -> openAndCollapse(MainActivity::class.java)
             !permissionsGranted() -> openAndCollapse(MainActivity::class.java)
             else -> {
                 sessionManager.startSession(LastDuration.get(applicationContext))

@@ -19,9 +19,16 @@ internal class SessionAlarms(private val context: Context) {
      * sta interagendo con l'app in quel momento. Usiamo un allarme "inesatto"
      * (nessun permesso aggiuntivo richiesto): può avere qualche minuto di
      * scarto in Doze, accettabile per questo caso d'uso.
+     *
+     * [onTime]: per le onde (specs/waves/), dove lo scarto mangerebbe i
+     * minuti liberi: esatto, se "Sveglie e promemoria" è concesso.
      */
-    fun scheduleExpiry(endTime: Long) {
+    fun scheduleExpiry(endTime: Long, onTime: Boolean = false) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (onTime) {
+            ScheduleAlarms.set(am, endTime, expiryPendingIntent())
+            return
+        }
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endTime, expiryPendingIntent())
     }
 

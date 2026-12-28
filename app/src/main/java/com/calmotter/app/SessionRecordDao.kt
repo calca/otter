@@ -3,6 +3,7 @@ package com.calmotter.app
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 
 @Dao
 interface SessionRecordDao {
@@ -11,6 +12,9 @@ interface SessionRecordDao {
 
     @Insert
     fun insert(record: SessionRecord): Long
+
+    @Update
+    fun update(record: SessionRecord)
 
     @Query("SELECT * FROM sessions WHERE id = :id")
     fun byId(id: Long): SessionRecord?

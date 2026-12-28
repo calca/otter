@@ -71,6 +71,7 @@ class TopLevelScreenSafeDrawingPaddingTest {
         TopLevelScreen("HistoryScreen", listOf("HistoryScreen.kt")),
         TopLevelScreen("OnboardingScreen", listOf("OnboardingScreen.kt")),
         // Stesso caso di BlockScreen qui sopra, stesso motivo.
+        TopLevelScreen("AshoreScreen", listOf("OtterAnchoredScreen.kt")),
         TopLevelScreen("MainScreen", listOf("OtterAnchoredScreen.kt")),
         TopLevelScreen("SettingsScreen", listOf("SettingsScreen.kt")),
         TopLevelScreen("ScheduledPausesScreen", listOf("ScheduledPausesScreen.kt")),

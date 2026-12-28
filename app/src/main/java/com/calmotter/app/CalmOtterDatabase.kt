@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 // snapshot — non sono mai state esportate quando questa opzione era ancora
 // `false`, e non sono ricostruibili a ritroso da qui: quello che si può
 // verificare ora in avanti a ogni nuova versione parte da questa.
-@Database(entities = [SessionRecord::class, BreathRecord::class], version = 6, exportSchema = true)
+@Database(entities = [SessionRecord::class, BreathRecord::class], version = 7, exportSchema = true)
 abstract class CalmOtterDatabase : RoomDatabase() {
     abstract fun sessionRecordDao(): SessionRecordDao
     abstract fun breathRecordDao(): BreathRecordDao
@@ -98,8 +98,17 @@ abstract class CalmOtterDatabase : RoomDatabase() {
             }
         }
 
+        // Versione 7 (specs/waves/): i giri di onde. Le righe precedenti non lo erano: 0.
         @VisibleForTesting
-        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        internal val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE sessions ADD COLUMN waves INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE sessions ADD COLUMN wavesDone INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        @VisibleForTesting
+        internal val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
 
         /** L'istanza dell'app: vive in [AppGraph], una per Application (vedi CalmOtterApplication). */
         fun getInstance(context: Context): CalmOtterDatabase = context.appGraph.database

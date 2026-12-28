@@ -10,11 +10,12 @@ import java.util.Locale
  */
 object SessionCsvExporter {
 
-    // Le ultime quattro colonne vengono da Time together e dal momento di
+    // "Onde" (specs/waves/): fatte/previste, vuota per una pausa normale.
+    // Le quattro colonne prima vengono da Time together e dal momento di
     // chiusura (specs/together-activity/, specs/closing-moment/): vuote quando
     // la pausa non le ha. L'attività è il suo identificativo testuale (slug),
     // non la frase, così il file non dipende dalla lingua dell'app.
-    private const val HEADER = "Data,Ora,Minuti pianificati,Minuti effettivi,Esito,Con chi,Attività,Com'è andata,Nota"
+    private const val HEADER = "Data,Ora,Minuti pianificati,Minuti effettivi,Esito,Con chi,Attività,Com'è andata,Nota,Onde"
 
     fun toCsv(records: List<SessionRecord>): String {
         val dateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.ITALY)
@@ -46,6 +47,7 @@ object SessionCsvExporter {
                 TogetherActivities.byId(record.activityId)?.slug.orEmpty(),
                 mood,
                 record.note,
+                if (record.waves > 0) "${record.wavesDone}/${record.waves}" else "",
             )
             builder.append(row.joinToString(",") { escapeCsvField(it) }).append('\n')
         }

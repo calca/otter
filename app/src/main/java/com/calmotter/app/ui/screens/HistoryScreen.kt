@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import com.calmotter.app.durationWords
+import com.calmotter.app.waveCountWords
 import androidx.compose.ui.platform.LocalContext
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.foundation.background
@@ -444,12 +445,22 @@ private fun SessionRow(session: SessionRecord) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
+                // Un giro di onde (specs/waves/): quante su quante, sempre.
+                val rounds = when {
+                    session.waves == 0 -> null
+                    session.wavesDone == 0 -> stringResource(R.string.history_waves_none)
+                    else -> stringResource(
+                        R.string.history_waves, waveCountWords(LocalContext.current, session.wavesDone), session.waves,
+                    )
+                }
                 Text(
                     text = when {
+                        session.completedNaturally && rounds != null -> rounds
                         session.completedNaturally -> stringResource(R.string.history_item_natural)
                         session.endReason == EndReason.SLOW_EXIT -> stringResource(R.string.history_item_slow_exit)
                         session.endReason == EndReason.EMERGENCY -> stringResource(R.string.history_item_emergency)
                         session.endReason == EndReason.NFC_KEY -> stringResource(R.string.history_item_nfc_key)
+                        rounds != null -> rounds
                         else -> stringResource(R.string.history_item_early, durationWords(LocalContext.current, session.plannedMinutes))
                     },
                     fontSize = 13.sp,
@@ -502,7 +513,7 @@ private fun SessionRow(session: SessionRecord) {
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }
-                // Prima di dormire, al risveglio (specs/sleep-pauses/): icona e nome.
+                // Prima di dormire, al risveglio (specs/sleep-pauses/), onde (specs/waves/): icona e nome.
                 val origin = PauseOrigin.fromName(session.origin)
                 if (origin.iconRes != 0) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
@@ -513,7 +524,13 @@ private fun SessionRow(session: SessionRecord) {
                             modifier = Modifier.padding(end = 6.dp).size(14.dp),
                         )
                         Text(
-                            text = stringResource(if (origin == PauseOrigin.WAKE) R.string.sleep_wake_title else R.string.sleep_bedtime_title),
+                            text = stringResource(
+                                when (origin) {
+                                    PauseOrigin.WAKE -> R.string.sleep_wake_title
+                                    PauseOrigin.WAVES -> R.string.waves_name
+                                    else -> R.string.sleep_bedtime_title
+                                }
+                            ),
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.primary,
                         )

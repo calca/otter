@@ -1,5 +1,7 @@
 package com.calmotter.app.ui.screens
 
+import androidx.compose.ui.res.painterResource
+import androidx.annotation.DrawableRes
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
@@ -597,6 +599,8 @@ fun CalmPill(
     selected: Boolean,
     modifier: Modifier = Modifier,
     size: CalmPillSize = CalmPillSize.Regular,
+    // Decorativa: l'etichetta dice già tutto ("Onde").
+    @DrawableRes leadingIcon: Int? = null,
     trailingIcon: ImageVector? = null,
     trailingIconDescription: String? = null,
     isChoice: Boolean = true,
@@ -621,6 +625,10 @@ fun CalmPill(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = size.horizontal, vertical = size.vertical),
         ) {
+            if (leadingIcon != null) {
+                Icon(painterResource(leadingIcon), contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+            }
             Text(
                 text = label,
                 maxLines = 1,

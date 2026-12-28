@@ -226,7 +226,10 @@ internal class UsageWatcher(private val context: Context, private val handler: H
         // nessuna proposta, si riguarda fra un minuto.
         val scheduledSoon = nextScheduledStart(ScheduleManager.getInstance(context).all(), now)
             ?.let { it - now <= SCHEDULED_SOON_MILLIS } == true
-        if (scheduledSoon || SessionManager.getInstance(context).isSessionActive()) {
+        // I minuti liberi fra due onde sono liberi: la prossima onda azzera il conto.
+        if (scheduledSoon || SessionManager.getInstance(context).isSessionActive() ||
+            WaveManager.getInstance(context).isAshore()
+        ) {
             schedule(RECHECK_MILLIS)
             return
         }

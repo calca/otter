@@ -16,11 +16,14 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import com.calmotter.app.ui.screens.AshoreScreen
 import com.calmotter.app.ui.screens.BlockScreen
 import com.calmotter.app.ui.screens.HistoryTab
 import com.calmotter.app.ui.screens.MainScreen
@@ -84,9 +87,24 @@ class MainActivity : BaseActivity() {
     // ricompone subito l'intero albero con lo schema colore aggiornato.
     private var currentTheme by mutableStateOf(AppTheme.SAGE)
 
-    // true quando c'è una sessione attiva: il contenuto mostrato è
-    // BlockScreen invece di MainScreen — vedi il commento di classe.
-    private var showBlockScreen by mutableStateOf(false)
+    // Con una sessione attiva il contenuto è BlockScreen invece di MainScreen
+    // (vedi il commento di classe); nei minuti liberi fra due onde è
+    // AshoreScreen (specs/waves/).
+    private enum class Pane { HOME, ASHORE, BLOCK }
+    private var pane by mutableStateOf(Pane.HOME)
+
+    // La pausa che BlockScreen sta mostrando, per riconoscere quando ne è
+    // partita un'altra con l'app dietro (l'onda dopo): la schermata legge il
+    // suo stato una volta sola, quindi va rifatta.
+    private var shownSessionEnd by mutableLongStateOf(0L)
+
+    // Lo stesso per i minuti liberi: con l'app dietro si può passare da una
+    // riva alla successiva.
+    private var shownBreakEnd by mutableLongStateOf(0L)
+
+    private lateinit var waveManager: WaveManager
+    private var wavePlan by mutableStateOf(WavePlan())
+    private var wavesSelected by mutableStateOf(false)
 
     // La durata scelta in Home, in minuti: l'ultima usata (vedi
     // [LastDuration]). Campo dell'Activity e non stato locale della
@@ -119,6 +137,7 @@ class MainActivity : BaseActivity() {
 
         passwordManager = PasswordManager.getInstance(applicationContext)
         sessionManager = SessionManager.getInstance(applicationContext)
+        waveManager = WaveManager.getInstance(applicationContext)
         sessionHistoryManager = SessionHistoryManager.getInstance(applicationContext)
         phraseManager = PhraseManager.getInstance(applicationContext)
         currentTheme = ThemeManager.getTheme(this)
@@ -170,6 +189,7 @@ class MainActivity : BaseActivity() {
                 // qui sotto, fuori da entrambe) deve scorrere con loro.
                 val homeScroll = rememberScrollState()
                 val blockScroll = rememberScrollState()
+                val ashoreScroll = rememberScrollState()
 
                 // **La dissolvenza riguarda tutto tranne l'otter.** Le due
                 // schermate si scambiano sotto; l'otter sta sopra, ed è un
@@ -190,7 +210,7 @@ class MainActivity : BaseActivity() {
                             isDndAccessGranted(this@MainActivity)
                         )
                     if (ok) {
-                        sessionManager.startSession(selectedDurationMinutes)
+                        if (wavesSelected) waveManager.start() else sessionManager.startSession(selectedDurationMinutes)
                         enterBlockScreen()
                     } else {
                         showPermissionDialog = true
@@ -199,7 +219,7 @@ class MainActivity : BaseActivity() {
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     Crossfade(
-                        targetState = showBlockScreen,
+                        targetState = pane,
                         // Come prima l'uscita era più corta dell'entrata, per
                         // non lasciare i due contenuti sovrapposti a mezza
                         // opacità. Una `Crossfade` ha una durata sola, quindi
@@ -208,26 +228,52 @@ class MainActivity : BaseActivity() {
                         // portare l'occhio.
                         animationSpec = tween(320, easing = FastOutSlowInEasing),
                         label = "homeToBlock",
-                    ) { blocking ->
-                        if (blocking) {
-                            BlockScreen(
-                                sessionManager = sessionManager,
-                                passwordManager = passwordManager,
-                                phraseText = blockPhraseText,
-                                onExpiredImmediately = { onBlockScreenExit() },
-                                onExpiredNaturally = {
-                                    onBlockScreenExit()
-                                    // Pausa arrivata in fondo: "com'è andata?"
-                                    // (specs/closing-moment/), sopra la Home.
-                                    ClosingMomentActivity.startIfPending(this@MainActivity)
-                                },
-                                onUnlocked = { onBlockScreenExit() },
-                                allowedApps = loadAllowedAppLaunchItems(applicationContext),
-                                onLaunchApp = { pkg -> launchAllowedApp(applicationContext, pkg) },
-                                drawOtter = false,
-                                otterFloatOffset = otterFloatOffset,
-                                otterScrollState = blockScroll,
-                            )
+                    ) { shown ->
+                        if (shown == Pane.ASHORE) {
+                            key(shownBreakEnd) {
+                                AshoreScreen(
+                                    waves = waveManager,
+                                    passwordManager = passwordManager,
+                                    onOver = {
+                                        waveManager.onBreakOver()
+                                        syncPane()
+                                    },
+                                    onStartNow = {
+                                        waveManager.startNextWave()
+                                        syncPane()
+                                    },
+                                    onStop = { reason ->
+                                        waveManager.stopAshore(reason)
+                                        syncPane()
+                                    },
+                                    drawOtter = false,
+                                    otterFloatOffset = otterFloatOffset,
+                                    otterScrollState = ashoreScroll,
+                                )
+                            }
+                        } else if (shown == Pane.BLOCK) {
+                            key(shownSessionEnd) {
+                                BlockScreen(
+                                    sessionManager = sessionManager,
+                                    passwordManager = passwordManager,
+                                    phraseText = blockPhraseText,
+                                    onExpiredImmediately = { onBlockScreenExit() },
+                                    onExpiredNaturally = {
+                                        onBlockScreenExit()
+                                        // Fra due onde non è ancora finita: niente domande.
+                                        if (waveManager.isAshore()) return@BlockScreen
+                                        // Pausa arrivata in fondo: "com'è andata?"
+                                        // (specs/closing-moment/), sopra la Home.
+                                        ClosingMomentActivity.startIfPending(this@MainActivity)
+                                    },
+                                    onUnlocked = { onBlockScreenExit() },
+                                    allowedApps = loadAllowedAppLaunchItems(applicationContext),
+                                    onLaunchApp = { pkg -> launchAllowedApp(applicationContext, pkg) },
+                                    drawOtter = false,
+                                    otterFloatOffset = otterFloatOffset,
+                                    otterScrollState = blockScroll,
+                                )
+                            }
                         } else {
                             MainScreen(
                                 resumeSignal = resumeSignal,
@@ -263,7 +309,20 @@ class MainActivity : BaseActivity() {
                                 onSelectDuration = {
                                     selectedDurationMinutes = it
                                     LastDuration.save(this@MainActivity, it)
+                                    wavesSelected = false
+                                    waveManager.setSelected(false)
                                 },
+                                wavePlan = wavePlan,
+                                wavesSelected = wavesSelected,
+                                onSelectWaves = {
+                                    wavesSelected = true
+                                    waveManager.setSelected(true)
+                                },
+                                onWavePlanChange = {
+                                    wavePlan = it
+                                    waveManager.savePlan(it)
+                                },
+                                onAllowExactAlarms = { openExactAlarmSettings() },
                                 showPermissionDialog = showPermissionDialog,
                                 onDismissPermissionDialog = { showPermissionDialog = false },
                                 onOtterTap = startOrPromptPermissions,
@@ -282,10 +341,14 @@ class MainActivity : BaseActivity() {
                     ) {
                         val centerY = otterCenterY(maxHeight)
                         val scale = otterScale(maxHeight)
-                        val scroll = if (showBlockScreen) blockScroll else homeScroll
+                        val scroll = when (pane) {
+                            Pane.HOME -> homeScroll
+                            Pane.ASHORE -> ashoreScroll
+                            Pane.BLOCK -> blockScroll
+                        }
                         PersistentOtter(
                             floatOffset = otterFloatOffset,
-                            enabled = !showBlockScreen,
+                            enabled = pane == Pane.HOME,
                             // In debug (incluso quello prodotto in CI) i
                             // permessi Accessibilità/DND non bloccano
                             // l'avvio, per poter provare il resto del
@@ -343,6 +406,9 @@ class MainActivity : BaseActivity() {
         if (sessionManager.isSessionActive()) enterBlockScreen() else exitBlockScreen()
     }
 
+    /** Dalla schermata "a riva": l'onda è partita, o il giro è finito. */
+    private fun syncPane() = handleIntent(intent)
+
     /**
      * Mostra BlockScreen: usata sia da [handleIntent] (sessione già attiva
      * all'ingresso) sia da [MainScreen]'s `onSessionStarted` (sessione
@@ -352,20 +418,23 @@ class MainActivity : BaseActivity() {
      * reagire al cambio di stato dall'interno della Composition stessa.
      */
     private fun enterBlockScreen() {
-        showBlockScreen = true
+        pane = Pane.BLOCK
+        shownSessionEnd = sessionManager.endTimeMillis()
         blockBackPressedCallback.isEnabled = true
         val phrase = phraseManager.randomPhrase()
         blockPhraseText = phrase?.let { getString(R.string.phrase_format, it) }
     }
 
     private fun exitBlockScreen() {
-        showBlockScreen = false
+        pane = if (waveManager.isAshore()) Pane.ASHORE else Pane.HOME
+        if (pane == Pane.ASHORE) shownBreakEnd = waveManager.breakEndMillis()
         blockBackPressedCallback.isEnabled = false
     }
 
     /** Uscita da BlockScreen (sblocco, scadenza naturale o immediata): si torna a MainScreen. */
     private fun onBlockScreenExit() {
-        exitBlockScreen()
+        // Non sempre: con l'app dietro può essere già partita l'onda dopo.
+        if (sessionManager.isSessionActive()) enterBlockScreen() else exitBlockScreen()
     }
 
     override fun onResume() {
@@ -395,6 +464,8 @@ class MainActivity : BaseActivity() {
         // BaseActivity la barra di stato è trasparente ovunque.)
         ThemeManager.applyTheme(this, themeVariant)
         selectedDurationMinutes = LastDuration.get(this)
+        wavePlan = waveManager.plan()
+        wavesSelected = waveManager.isSelected()
         resumeSignal++
 
         // Pausa di gruppo (GroupPauseHostActivity/GroupPauseJoinActivity,
@@ -406,8 +477,15 @@ class MainActivity : BaseActivity() {
         // (onSessionStarted chiama enterBlockScreen() nella stessa
         // Composition, prima ancora che onResume() rientri in gioco) — questo
         // controllo serve solo per il caso "sessione avviata altrove".
-        if (sessionManager.isSessionActive() && !showBlockScreen) {
+        if (sessionManager.isSessionActive() &&
+            (pane != Pane.BLOCK || shownSessionEnd != sessionManager.endTimeMillis())
+        ) {
             enterBlockScreen()
+        } else if (!sessionManager.isSessionActive() && pane != Pane.BLOCK) {
+            // Un giro di onde passato a riva, o finito, mentre l'app era dietro.
+            // Da BLOCK no: la schermata della pausa si chiude da sé, con la
+            // sua domanda finale.
+            exitBlockScreen()
         }
     }
 

@@ -1,5 +1,9 @@
 package com.calmotter.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
@@ -19,8 +23,14 @@ import com.calmotter.app.ui.theme.CalmOtterTheme
  */
 class BlockOverlayActivity : BaseActivity() {
 
+    // Come in MainActivity: se con questa schermata dietro è partita un'altra
+    // pausa (l'onda dopo, specs/waves/), la si ridisegna da capo.
+    private var shownSessionEnd by mutableLongStateOf(0L)
+
     override fun onResume() {
         super.onResume()
+        val session = SessionManager.getInstance(applicationContext)
+        if (session.isSessionActive()) shownSessionEnd = session.endTimeMillis()
         // Rimuove la finestra-ponte di AppBlockerAccessibilityService, se
         // ancora presente: questa Activity è ora davvero in primo piano, non
         // serve più coprire lo schermo dell'app bloccata nell'attesa.
@@ -53,26 +63,35 @@ class BlockOverlayActivity : BaseActivity() {
         val sessionManager = SessionManager.getInstance(applicationContext)
         val phraseManager = PhraseManager.getInstance(applicationContext)
 
+        shownSessionEnd = sessionManager.endTimeMillis()
         val phrase = phraseManager.randomPhrase()
         val phraseText = phrase?.let { getString(R.string.phrase_format, it) }
 
         setContent {
             CalmOtterTheme(appTheme = ThemeManager.getTheme(this)) {
-                BlockScreen(
-                    sessionManager = sessionManager,
-                    passwordManager = passwordManager,
-                    phraseText = phraseText,
-                    onExpiredImmediately = { finish() },
-                    onExpiredNaturally = {
-                        // Pausa arrivata in fondo: prima di chiudere, "com'è
-                        // andata?" (specs/closing-moment/).
-                        ClosingMomentActivity.startIfPending(this)
-                        finish()
-                    },
-                    onUnlocked = { finish() },
-                    allowedApps = loadAllowedAppLaunchItems(applicationContext),
-                    onLaunchApp = { pkg -> launchAllowedApp(applicationContext, pkg) },
-                )
+                key(shownSessionEnd) {
+                    BlockScreen(
+                        sessionManager = sessionManager,
+                        passwordManager = passwordManager,
+                        phraseText = phraseText,
+                        onExpiredImmediately = { finish() },
+                        onExpiredNaturally = {
+                            // Fra due onde (specs/waves/): i minuti liberi, nell'app.
+                            if (WaveManager.getInstance(applicationContext).isAshore()) {
+                                startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                finish()
+                                return@BlockScreen
+                            }
+                            // Pausa arrivata in fondo: prima di chiudere, "com'è
+                            // andata?" (specs/closing-moment/).
+                            ClosingMomentActivity.startIfPending(this)
+                            finish()
+                        },
+                        onUnlocked = { finish() },
+                        allowedApps = loadAllowedAppLaunchItems(applicationContext),
+                        onLaunchApp = { pkg -> launchAllowedApp(applicationContext, pkg) },
+                    )
+                }
             }
         }
     }

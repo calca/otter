@@ -2,10 +2,7 @@ package com.calmotter.app
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import androidx.core.net.toUri
-import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.compose.BackHandler
@@ -103,7 +100,7 @@ open class ScheduledPausesActivity : BaseActivity() {
                         onToggle = ::saveGuarded,
                         onEdit = { editing = it },
                         exactAlarmsAllowed = exactAlarmsAllowed,
-                        onAllowExactAlarms = ::requestExactAlarms,
+                        onAllowExactAlarms = { openExactAlarmSettings() },
                     )
                 } else if (current == null) {
                     ScheduledPausesScreen(
@@ -111,7 +108,7 @@ open class ScheduledPausesActivity : BaseActivity() {
                         onToggle = ::saveGuarded,
                         onEdit = { editing = it },
                         exactAlarmsAllowed = exactAlarmsAllowed,
-                        onAllowExactAlarms = ::requestExactAlarms,
+                        onAllowExactAlarms = { openExactAlarmSettings() },
                     )
                 } else {
                     // Indietro torna all'elenco senza salvare. La pagina si
@@ -149,14 +146,6 @@ open class ScheduledPausesActivity : BaseActivity() {
         super.onResume()
         exactAlarmsAllowed = ScheduleAlarms.canBeExact(this)
         clockAlarm = nextClockAlarm(this)
-    }
-
-    /** Apre "Sveglie e promemoria" per Calm Otter (Android 12+; prima non serve). */
-    private fun requestExactAlarms() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        ignoringErrors {
-            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:$packageName".toUri()))
-        }
     }
 
     private fun saveGuarded(updated: ScheduledPause, then: () -> Unit = {}) {

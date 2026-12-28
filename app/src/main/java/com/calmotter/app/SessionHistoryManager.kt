@@ -16,6 +16,9 @@ class SessionHistoryManager internal constructor(context: Context) {
     /** Inserisce la sessione e ne restituisce l'id. */
     fun add(record: SessionRecord): Long = dao.insert(record)
 
+    /** Aggiorna una riga già scritta: il giro di onde cresce un'onda alla volta. */
+    fun update(record: SessionRecord) = dao.update(record)
+
     fun byId(id: Long): SessionRecord? = dao.byId(id)
 
     /** Salva la risposta del momento di chiusura (specs/closing-moment/). */

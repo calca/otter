@@ -34,6 +34,9 @@ class ClosingMomentActivity : BaseActivity() {
             return
         }
 
+        // Ci si è arrivati: l'avviso "4 onde, …" ha fatto il suo.
+        WaveNotifications.cancel(this)
+
         setContent {
             CalmOtterTheme(appTheme = ThemeManager.getTheme(this)) {
                 // L'invito a recensire (ReviewPrompt), una volta sola: dopo
@@ -50,6 +53,7 @@ class ClosingMomentActivity : BaseActivity() {
                 }
                 ClosingMomentScreen(
                     effectiveMinutes = record.effectiveMinutes,
+                    waves = record.waves,
                     onDone = { mood, note ->
                         history.saveReflection(record.id, mood, note)
                         close()
