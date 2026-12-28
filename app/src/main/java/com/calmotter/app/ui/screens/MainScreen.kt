@@ -293,7 +293,14 @@ fun MainScreen(
             // Centrata dove poi compare "Sblocca".
             HomeModeBar(
                 selected = mode,
-                onSelect = onModeChange,
+                onSelect = {
+                    if (it != HomeMode.PAUSE) {
+                        // Trovati da sé: il fumetto che li presenta non serve più.
+                        OtterHint.markModesDone(context)
+                        if (otterHint?.modes == true) otterHint = null
+                    }
+                    onModeChange(it)
+                },
                 hasNfc = hasNfc,
                 modifier = Modifier.padding(top = 12.dp, bottom = 24.dp),
             )
@@ -362,11 +369,12 @@ fun MainScreen(
             OtterHintBubble(
                 text = hint?.text,
                 onTap = {
-                    if (hint?.daily == false) OtterHint.markDone(context)
+                    if (hint?.daily == false && !hint.modes) OtterHint.markDone(context)
                     otterHint = null
                     if (hint?.opensSchedules == true) onScheduledPauses()
                 },
                 onHidden = { otterHint = null },
+                onShown = { if (hint?.modes == true) OtterHint.markModesDone(context) },
                 autoHideMillis = if (hint?.daily == true) DailyHintMillis else null,
                 floatOffset = otterFloatOffset,
                 modifier = Modifier.align(Alignment.TopCenter),

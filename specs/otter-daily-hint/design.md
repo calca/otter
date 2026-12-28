@@ -6,11 +6,13 @@
 `Hint` to show (text, `opensSchedules`, `daily`) or null:
 
 1. empty history and no `otter_hint_done` → the first-pause hint;
-2. switch off (`otter_daily_hint_enabled`, default true) → null;
-3. already picked today (`otter_daily_hint_last_day` = today's epoch day)
+2. no `otter_modes_hint_done` → the modes hint (set by the bubble's
+   `onShown`, or by choosing Waves or Together);
+3. switch off (`otter_daily_hint_enabled`, default true) → null;
+4. already picked today (`otter_daily_hint_last_day` = today's epoch day)
    → null;
-4. a `SessionRecord` started today → null;
-5. otherwise it saves today and returns, if `!hasSchedules` and
+5. a `SessionRecord` started today → null;
+6. otherwise it saves today and returns, if `!hasSchedules` and
    `random.nextInt(4) == 0`, `otter_hint_schedules` with
    `opensSchedules = true`; else a random item of `otter_daily_phrases`.
 
@@ -50,5 +52,5 @@ One `SettingsSwitchRow` at the end of the Automatic card, with
 ## Tests
 
 `OtterHintTest` (first hint, once a day, not after a pause today, switch,
-schedules phrase only without schedules), screenshots `home-daily-hint`
-and `home-daily-hint-schedules` (Home captured at 3 s, after the fade-in).
+schedules phrase only without schedules), screenshots `home-daily-hint`,
+`home-daily-hint-schedules` and `home-modes-hint` (Home captured at 3 s, after the fade-in).

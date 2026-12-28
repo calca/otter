@@ -61,6 +61,8 @@ fun OtterHintBubble(
     text: String?,
     onTap: () -> Unit,
     onHidden: () -> Unit,
+    // È comparso davvero, non solo scelto.
+    onShown: () -> Unit = {},
     modifier: Modifier = Modifier,
     autoHideMillis: Long? = null,
     floatOffset: State<Float>? = null,
@@ -74,6 +76,7 @@ fun OtterHintBubble(
             withFrameNanos { }
             delay(1_500)
             shown = true
+            onShown()
             if (autoHideMillis != null) {
                 delay(autoHideMillis)
                 shown = false

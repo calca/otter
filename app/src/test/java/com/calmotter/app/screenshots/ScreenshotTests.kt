@@ -484,8 +484,13 @@ class ScreenScreenshotTest(private val night: Boolean) {
         captureHomeHint("home-daily-hint-schedules", Random(seed))
     }
 
-    private fun captureHomeHint(screen: String, random: Random) {
+    /** Una volta sola, cosa sono le due icone senza nome nella barra. */
+    @Test
+    fun homeModesHint() = captureHomeHint("home-modes-hint", Random(1), modesSeen = false)
+
+    private fun captureHomeHint(screen: String, random: Random, modesSeen: Boolean = true) {
         SessionHistoryManager.getInstance(context).add(history[1])
+        if (modesSeen) OtterHint.markModesDone(context)
         OtterHint.random = random
         compose.setContent {
             CalmOtterTheme(appTheme = AppTheme.SAGE) {

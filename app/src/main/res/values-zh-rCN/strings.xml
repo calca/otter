@@ -48,6 +48,7 @@
     <string name="home_mode_together">一起</string>
     <string name="home_start_hint_together">点按&lt;b&gt;水獭&lt;/b&gt;，&lt;b&gt;一起休息%1$s&lt;/b&gt;</string>
     <string name="otter_hint">想休息一下时，点我就好</string>
+    <string name="otter_hint_modes">下面：左边是波浪，右边是一起。</string>
     <!-- Fumetto del giorno sopra l'otter (specs/otter-daily-hint/): inviti, mai rimproveri né conti dei giorni. -->
     <string name="otter_hint_schedules">总是忘记？我可以自己开始：点这里。</string>
     <string name="otter_daily_hint_toggle_label">每日提示</string>

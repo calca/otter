@@ -13,6 +13,9 @@ import kotlin.random.Random
  * - **Il primo**, "Toccami quando vuoi una pausa": finché non c'è mai stata
  *   una pausa. Sparisce per sempre alla prima, comunque parta
  *   ([SessionManager.startSession] chiama [markDone]), o al tocco.
+ * - **Quello dei modi**: una volta sola, dopo la prima pausa, dice cosa sono
+ *   le due icone senza nome nella barra della Home (HomeModeBar). Conta come
+ *   visto quando è comparso davvero, o se uno dei due modi è già stato scelto.
  * - **Quello del giorno**: chi usa poco l'app si dimentica che l'otter si
  *   tocca. Al massimo una volta al giorno, alla prima apertura della Home,
  *   e solo se oggi non c'è ancora stata una pausa: una frase a caso, sempre
@@ -23,6 +26,7 @@ import kotlin.random.Random
 object OtterHint {
     private const val PREFS = "calm_otter_ui"
     private const val KEY_DONE = "otter_hint_done"
+    private const val KEY_MODES_DONE = "otter_modes_hint_done"
     private const val KEY_DAILY_ENABLED = "otter_daily_hint_enabled"
     private const val KEY_LAST_DAILY_DAY = "otter_daily_hint_last_day"
 
@@ -39,6 +43,8 @@ object OtterHint {
         val opensSchedules: Boolean = false,
         // true = quello del giorno: sparisce da solo dopo qualche secondo.
         val daily: Boolean = false,
+        // true = quello che presenta "Onde" e "Insieme".
+        val modes: Boolean = false,
     )
 
     /**
@@ -57,6 +63,9 @@ object OtterHint {
         if (history.isEmpty() && !prefs.getBoolean(KEY_DONE, false)) {
             return Hint(context.getString(R.string.otter_hint))
         }
+        if (!prefs.getBoolean(KEY_MODES_DONE, false)) {
+            return Hint(context.getString(R.string.otter_hint_modes), modes = true)
+        }
         if (!isDailyEnabled(context)) return null
         if (prefs.getLong(KEY_LAST_DAILY_DAY, Long.MIN_VALUE) == today.toEpochDay()) return null
         val pausedToday = history.any {
@@ -73,6 +82,8 @@ object OtterHint {
     }
 
     fun markDone(context: Context) = prefs(context).edit { putBoolean(KEY_DONE, true) }
+
+    fun markModesDone(context: Context) = prefs(context).edit { putBoolean(KEY_MODES_DONE, true) }
 
     fun isDailyEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_DAILY_ENABLED, true)
 

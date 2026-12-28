@@ -27,6 +27,7 @@ class OtterHintTest {
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         OtterHint.random = Random(1)
+        OtterHint.markModesDone(context)
     }
 
     private fun pauseOn(day: LocalDate) = SessionRecord(
@@ -44,6 +45,22 @@ class OtterHintTest {
         val hint = pick(emptyList())
         assertEquals(context.getString(R.string.otter_hint), hint?.text)
         assertFalse(hint!!.daily)
+    }
+
+    @Test
+    fun afterTheFirstPauseTheModesHintUntilSeen() {
+        context.getSharedPreferences("calm_otter_ui", Context.MODE_PRIVATE).edit().clear().commit()
+        assertFalse(pick(emptyList())!!.modes)
+
+        // Anche con una pausa già fatta oggi, e finché non è comparso davvero.
+        val history = listOf(pauseOn(today))
+        repeat(2) {
+            val hint = pick(history)!!
+            assertTrue(hint.modes)
+            assertEquals(context.getString(R.string.otter_hint_modes), hint.text)
+        }
+        OtterHint.markModesDone(context)
+        assertNull(pick(history))
     }
 
     @Test
