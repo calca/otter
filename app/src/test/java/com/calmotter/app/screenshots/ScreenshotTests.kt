@@ -330,30 +330,9 @@ class ScreenScreenshotTest(private val night: Boolean) {
     // --- Onde (specs/waves/) ---
 
     @Test
-    fun homeWaves() = capture("home-waves") {
-        MainScreen(
-            resumeSignal = 0,
-            sessionManager = SessionManager.getInstance(context),
-            sessionHistoryManager = SessionHistoryManager.getInstance(context),
-            isAccessibilityServiceEnabled = { true },
-            isDndAccessGranted = { true },
-            onGrantAccessibility = {},
-            onGrantDnd = {},
-            onHistory = {},
-            onSettings = {},
-            onQuickTogether = {},
-            selectedDurationMinutes = 60,
-            onSelectDuration = {},
-            wavesSelected = true,
-            showPermissionDialog = false,
-            onDismissPermissionDialog = {},
-        )
-    }
-
-    @Test
     fun wavesChooser() = capture("waves-chooser") {
         WavePlanChooser(
-            plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onDone = {}, now = NOW,
+            plan = WavePlan(), onPlanChange = {}, exactAlarmsAllowed = false, onAllowExactAlarms = {}, onStart = {}, now = NOW,
         )
     }
 

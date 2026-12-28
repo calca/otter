@@ -12,12 +12,14 @@ the store listing only.
 
 ### Acceptance Criteria
 
-1. "Waves" SHALL be the first pill of the durations in Home. Choosing it is
-   remembered; choosing a duration goes back to an ordinary pause.
-2. WHEN it is chosen THEN the hint SHALL say what the tap starts ("4 waves
-   of 25 minutes") and a line below SHALL open a sheet with: each wave
-   (15, 25, 50 minutes), free minutes (5, 10), how many waves (2 to 6), the
-   total calm and the finishing time. Default: 4 × 25 with 5 free.
+1. "Waves" SHALL be a button at the bottom of Home, next to "Time together".
+   Not a pill among the durations (1.15.0-rc1, rejected): that row answers
+   "how long?", waves answer "what kind of pause?".
+2. It SHALL open a sheet with: each wave (15, 25, 50 minutes), free minutes
+   (5, 10), how many waves (2 to 6), the total calm and the finishing time.
+   Default: 4 × 25 with 5 free; the last choice is remembered. "Start", at
+   the bottom of the sheet, starts the round. Tapping Otter always starts an
+   ordinary pause.
 3. IF "Alarms & reminders" is not allowed THEN the sheet SHALL say that a
    wave may start late, with the way to allow it. No new permission.
 

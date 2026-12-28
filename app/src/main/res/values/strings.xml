@@ -692,12 +692,7 @@
         <item quantity="one">%d onda</item>
         <item quantity="other">%d onde</item>
     </plurals>
-    <string name="waves_plan">%1$s da %2$s</string>
     <string name="waves_of_calm">%1$s, %2$s di calma</string>
-    <plurals name="waves_home_line">
-        <item quantity="one">%d minuto libero tra un\'onda e l\'altra</item>
-        <item quantity="other">%d minuti liberi tra un\'onda e l\'altra</item>
-    </plurals>
     <string name="waves_intro">Un po\' di calma, un po\' di telefono, e di nuovo. Utile per studiare o lavorare.</string>
     <string name="waves_each">Ogni onda</string>
     <string name="waves_break">Minuti liberi in mezzo</string>
@@ -714,6 +709,7 @@
     </plurals>
     <string name="waves_phone_free">Il telefono è tutto tuo.</string>
     <string name="waves_next_at">Alle %1$s parte l\'onda %2$d di %3$d.</string>
+    <string name="waves_start">Inizia</string>
     <string name="waves_start_now">Riparti ora</string>
     <string name="waves_stop">Fermati qui</string>
     <string name="waves_stop_prompt">Per saltare le onde che restano serve la password, come per uscire da una pausa.</string>

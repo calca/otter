@@ -104,7 +104,6 @@ class MainActivity : BaseActivity() {
 
     private lateinit var waveManager: WaveManager
     private var wavePlan by mutableStateOf(WavePlan())
-    private var wavesSelected by mutableStateOf(false)
 
     // La durata scelta in Home, in minuti: l'ultima usata (vedi
     // [LastDuration]). Campo dell'Activity e non stato locale della
@@ -204,18 +203,20 @@ class MainActivity : BaseActivity() {
                 // veniva passato affatto da qui: restava il default `{}` a
                 // vuoto, quindi su un'installazione pulita senza permessi
                 // toccare "Tempo insieme" non faceva letteralmente nulla.
-                val startOrPromptPermissions: () -> Unit = {
+                val startOrPromptPermissions: (start: () -> Unit) -> Unit = { start ->
                     val ok = BuildConfig.DEBUG || (
                         isAccessibilityServiceEnabled(this@MainActivity) &&
                             isDndAccessGranted(this@MainActivity)
                         )
                     if (ok) {
-                        if (wavesSelected) waveManager.start() else sessionManager.startSession(selectedDurationMinutes)
+                        start()
                         enterBlockScreen()
                     } else {
                         showPermissionDialog = true
                     }
                 }
+
+                val startPause = { startOrPromptPermissions { sessionManager.startSession(selectedDurationMinutes) } }
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     Crossfade(
@@ -309,23 +310,17 @@ class MainActivity : BaseActivity() {
                                 onSelectDuration = {
                                     selectedDurationMinutes = it
                                     LastDuration.save(this@MainActivity, it)
-                                    wavesSelected = false
-                                    waveManager.setSelected(false)
                                 },
                                 wavePlan = wavePlan,
-                                wavesSelected = wavesSelected,
-                                onSelectWaves = {
-                                    wavesSelected = true
-                                    waveManager.setSelected(true)
-                                },
                                 onWavePlanChange = {
                                     wavePlan = it
                                     waveManager.savePlan(it)
                                 },
+                                onStartWaves = { startOrPromptPermissions { waveManager.start() } },
                                 onAllowExactAlarms = { openExactAlarmSettings() },
                                 showPermissionDialog = showPermissionDialog,
                                 onDismissPermissionDialog = { showPermissionDialog = false },
-                                onOtterTap = startOrPromptPermissions,
+                                onOtterTap = startPause,
                             )
                         }
                     }
@@ -360,7 +355,7 @@ class MainActivity : BaseActivity() {
                             // startOrPromptPermissions qui sopra: stessa
                             // lambda usata dal fallback del bottone Tempo
                             // Insieme.
-                            onStart = startOrPromptPermissions,
+                            onStart = startPause,
                             modifier = Modifier
                                 .padding(top = centerY - OtterHaloSize / 2)
                                 .graphicsLayer {
@@ -465,7 +460,6 @@ class MainActivity : BaseActivity() {
         ThemeManager.applyTheme(this, themeVariant)
         selectedDurationMinutes = LastDuration.get(this)
         wavePlan = waveManager.plan()
-        wavesSelected = waveManager.isSelected()
         resumeSignal++
 
         // Pausa di gruppo (GroupPauseHostActivity/GroupPauseJoinActivity,

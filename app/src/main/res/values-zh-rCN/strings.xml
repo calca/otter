@@ -642,11 +642,7 @@
     <plurals name="waves_count">
         <item quantity="other">%d 个波浪</item>
     </plurals>
-    <string name="waves_plan">%1$s，每个%2$s</string>
     <string name="waves_of_calm">%1$s，%2$s的平静</string>
-    <plurals name="waves_home_line">
-        <item quantity="other">波浪之间有 %d 分钟自由时间</item>
-    </plurals>
     <string name="waves_intro">平静一会儿，看看手机，再来一次。适合学习或工作。</string>
     <string name="waves_each">每个波浪</string>
     <string name="waves_break">中间的自由时间</string>
@@ -662,6 +658,7 @@
     </plurals>
     <string name="waves_phone_free">手机随你使用。</string>
     <string name="waves_next_at">%1$s 开始第 %2$d 个波浪，共 %3$d 个。</string>
+    <string name="waves_start">开始</string>
     <string name="waves_start_now">现在开始</string>
     <string name="waves_stop">到此为止</string>
     <string name="waves_stop_prompt">跳过剩下的波浪需要密码，和退出暂停一样。</string>

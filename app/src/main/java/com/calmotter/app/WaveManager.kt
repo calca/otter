@@ -76,11 +76,6 @@ class WaveManager internal constructor(private val context: Context) {
         putInt(KEY_PLAN_COUNT, plan.count)
     }
 
-    /** In Home è scelto "Onde" invece di una durata. */
-    fun isSelected(): Boolean = prefs.getBoolean(KEY_SELECTED, false)
-
-    fun setSelected(selected: Boolean) = prefs.edit { putBoolean(KEY_SELECTED, selected) }
-
     // --- Il giro in corso ----------------------------------------------------
 
     /** L'onda in corso, o a riva l'ultima finita; 0 = nessun giro. */
@@ -276,7 +271,6 @@ class WaveManager internal constructor(private val context: Context) {
         private const val KEY_PLAN_WAVE = "plan_wave_minutes"
         private const val KEY_PLAN_BREAK = "plan_break_minutes"
         private const val KEY_PLAN_COUNT = "plan_count"
-        private const val KEY_SELECTED = "selected"
         private const val KEY_WAVE = "wave"
         private const val KEY_COUNT = "count"
         private const val KEY_WAVE_MINUTES = "wave_minutes"
@@ -429,10 +423,6 @@ internal fun clockTime(at: Long): String = DateFormat.getTimeInstance(DateFormat
 /** "4 onde". */
 fun waveCountWords(context: Context, count: Int): String =
     context.resources.getQuantityString(R.plurals.waves_count, count, count)
-
-/** "4 onde da 25 minuti". */
-fun wavePlanWords(context: Context, plan: WavePlan): String =
-    context.getString(R.string.waves_plan, waveCountWords(context, plan.count), durationWords(context, plan.waveMinutes))
 
 /** "4 onde, 1 ora e 40 minuti di calma". */
 fun wavesOfCalm(context: Context, waves: Int, calmMinutes: Int): String =

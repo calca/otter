@@ -688,12 +688,7 @@
         <item quantity="one">%d wave</item>
         <item quantity="other">%d waves</item>
     </plurals>
-    <string name="waves_plan">%1$s of %2$s</string>
     <string name="waves_of_calm">%1$s, %2$s of calm</string>
-    <plurals name="waves_home_line">
-        <item quantity="one">%d free minute between waves</item>
-        <item quantity="other">%d free minutes between waves</item>
-    </plurals>
     <string name="waves_intro">Some calm, some phone, and again. Handy for studying or working.</string>
     <string name="waves_each">Each wave</string>
     <string name="waves_break">Free minutes in between</string>
@@ -710,6 +705,7 @@
     </plurals>
     <string name="waves_phone_free">The phone is all yours.</string>
     <string name="waves_next_at">Wave %2$d of %3$d starts at %1$s.</string>
+    <string name="waves_start">Start</string>
     <string name="waves_start_now">Start now</string>
     <string name="waves_stop">Stop here</string>
     <string name="waves_stop_prompt">Skipping the remaining waves takes the password, like leaving a pause.</string>
