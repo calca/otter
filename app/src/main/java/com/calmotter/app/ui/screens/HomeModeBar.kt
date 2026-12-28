@@ -43,10 +43,13 @@ import com.calmotter.app.ui.mascot.OtterTapMark
 import com.calmotter.app.ui.mascot.TogetherMark
 import com.calmotter.app.ui.theme.muted
 
-/** I modi di fare una pausa, scelti nella barra in fondo alla Home. */
+/**
+ * I modi di fare una pausa, nell'ordine della barra in fondo alla Home:
+ * quella di sempre al centro, sotto Otter.
+ */
 enum class HomeMode(@param:StringRes val label: Int) {
-    PAUSE(R.string.home_mode_pause),
     WAVES(R.string.waves_name),
+    PAUSE(R.string.home_mode_pause),
     TOGETHER(R.string.home_mode_together),
 }
 

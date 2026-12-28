@@ -1171,7 +1171,8 @@ Screenshot tests capture Home at 1 s, before the bubble appears. Since 2026-10-1
 
 ## The mode bar (2026-12-28)
 
-`HomeModeBar`, at the bottom of Home: **Pause, Waves, Together**. Not the
+`HomeModeBar`, at the bottom of Home: **Waves, Pause, Together**, with the
+ordinary pause in the middle, under the otter. Not the
 sections of the app (History and Settings stay in the header) but the ways
 to take a pause: the otter never moves and tapping it always starts the
 chosen one; only what sits below it changes (durations, or the waves line).
