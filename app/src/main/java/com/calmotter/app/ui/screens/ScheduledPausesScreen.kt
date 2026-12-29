@@ -774,6 +774,12 @@ private fun calmTimeInputColors(): TimeInputColors {
             focusedSupportingTextColor = scheme.muted(0.6f),
             unfocusedSupportingTextColor = scheme.muted(0.6f),
         ),
+        // Come nel quadrante, vedi [calmTimePickerColors].
+        periodSelectorBorderColor = scheme.primary.copy(alpha = 0.3f),
+        periodSelectorSelectedContainerColor = scheme.primary,
+        periodSelectorSelectedContentColor = scheme.onPrimary,
+        periodSelectorContainerColor = scheme.tertiary.copy(alpha = 0.55f),
+        periodSelectorContentColor = scheme.onSurface,
     )
 }
 
@@ -790,6 +796,12 @@ private fun calmTimePickerColors(): TimePickerColors {
         timeSelectorSelectedContentColor = scheme.onPrimary,
         timeSelectorContainerColor = scheme.tertiary.copy(alpha = 0.55f),
         timeSelectorContentColor = scheme.onSurface,
+        // AM/PM, con l'orologio a 12 ore: di suo usa il terziario di Material, viola.
+        periodSelectorBorderColor = scheme.primary.copy(alpha = 0.3f),
+        periodSelectorSelectedContainerColor = scheme.primary,
+        periodSelectorSelectedContentColor = scheme.onPrimary,
+        periodSelectorContainerColor = scheme.tertiary.copy(alpha = 0.55f),
+        periodSelectorContentColor = scheme.onSurface,
     )
 }
 
