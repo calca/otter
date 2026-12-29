@@ -503,7 +503,7 @@
     <string name="usage_pause_after_more">Later</string>
     <string name="usage_pause_duration">Pause</string>
     <string name="usage_pause_locked_hint">A pact: no “Not now”, and switching it off, delaying or shortening it will need the password.</string>
-    <string name="usage_pause_rules">A heads-up comes 5 minutes before, with “Not now” up to 3 times a day. Calls and the apps that stay don\'t count, and at night, from 23:00 to 7:00, it doesn\'t start.</string>
+    <string name="usage_pause_rules">A heads-up comes 5 minutes before, with “Not now” up to 3 times a day. Calls and the apps that stay don\'t count, and at night, from %1$s to %2$s, it doesn\'t start.</string>
     <string name="usage_pause_heads_up">You\'ve been on your phone for %1$s.</string>
     <string name="usage_pause_not_now">Not now</string>
     <string name="usage_pause_password_prompt">This change loosens the pause after long use: the password is needed.</string>
@@ -518,6 +518,7 @@
     </plurals>
     <string name="weekly_note_toggle_label">Sunday evening note</string>
     <string name="weekly_note_notifications_off">Calm Otter\'s notifications are off</string>
+    <string name="weekly_note_turn_on_notifications">Turn on notifications</string>
     <!-- Cronologia per mese (specs/history-by-month/) -->
     <string name="history_month_empty">No pauses this month.</string>
     <string name="history_show_earlier">Show earlier months</string>

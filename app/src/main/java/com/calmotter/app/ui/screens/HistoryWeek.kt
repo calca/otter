@@ -183,7 +183,7 @@ internal fun WeeklyGoalCard(
                     )
                 }
                 Text(
-                    text = "→",
+                    text = "›",
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clearAndSetSemantics {},

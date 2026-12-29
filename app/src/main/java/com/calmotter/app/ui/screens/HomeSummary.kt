@@ -1,5 +1,6 @@
 package com.calmotter.app.ui.screens
 
+import com.calmotter.app.clockTime
 import com.calmotter.app.durationWords
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -12,11 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -24,9 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.calmotter.app.R
 import com.calmotter.app.SessionManager
 import com.calmotter.app.SessionRecord
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 /**
@@ -174,17 +171,13 @@ private fun weeklySummaryText(summary: WeekSummary): String = if (summary.totalS
     )
 }
 
-/** Stesso pattern di rememberHistoryDateFormat() in HistoryScreen.kt (non
- * condiviso: quella è privata a quel file), solo "HH:mm" — qui serve
- * l'orario in cui la pausa è finita, non anche il giorno: è sempre "oggi",
- * dato che il riepilogo si consuma alla prima apertura utile. */
+/** Solo l'orario in cui la pausa è finita, non anche il giorno: è sempre
+ * "oggi", dato che il riepilogo si consuma alla prima apertura utile. */
 @Composable
 private fun pendingSummaryText(summary: SessionManager.PendingBackgroundSummary): String {
-    val locale = LocalLocale.current.platformLocale
-    val timeFormat = remember(locale) { SimpleDateFormat("HH:mm", locale) }
     return stringResource(
         R.string.home_pending_summary,
-        timeFormat.format(Date(summary.endTimeMs)),
+        clockTime(LocalContext.current, summary.endTimeMs),
         durationWords(LocalContext.current, summary.effectiveMinutes),
     )
 }

@@ -14,8 +14,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import java.text.DateFormat
-import java.util.Date
 
 /** Le scelte di "Onde" (specs/waves/): poche, in minuti e in numero. */
 val WAVE_MINUTE_OPTIONS = listOf(15, 25, 50)
@@ -358,7 +356,7 @@ internal object WaveNotifications {
         post(
             context,
             title = context.resources.getQuantityString(R.plurals.waves_notification_ashore, minutes, minutes),
-            text = context.getString(R.string.waves_next_at, clockTime(breakEnd), next, count),
+            text = context.getString(R.string.waves_next_at, clockTime(context, breakEnd), next, count),
             timeoutAt = breakEnd,
         ) { addAction(0, context.getString(R.string.waves_start_now), startNow) }
     }
@@ -416,9 +414,6 @@ internal object WaveNotifications {
 
 /** Minuti che restano, arrotondati per eccesso: "0 minuti liberi" non vuol dire niente. */
 internal fun minutesLeft(until: Long, now: Long): Int = bubbleMinutes(until, now)
-
-/** L'ora come la scrive il telefono (12 o 24 ore). */
-internal fun clockTime(at: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at))
 
 /** "4 onde". */
 fun waveCountWords(context: Context, count: Int): String =

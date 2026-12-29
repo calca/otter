@@ -1,4 +1,5 @@
 package com.calmotter.app.screenshots
+import com.calmotter.app.useClock
 import com.calmotter.app.ui.screens.WeekShareChooser
 import com.calmotter.app.ui.screens.weekCardDataOf
 import com.calmotter.app.ui.screens.WeekShareCard
@@ -114,6 +115,7 @@ class LargeScreenScreenshotTest(private val size: String) {
         assumeTrue(BuildConfig.FLAVOR == "stable")
         RuntimeEnvironment.setQualifiers("en-$size-mdpi")
         installFakeAndroidKeyStore()
+        useClock(ApplicationProvider.getApplicationContext(), 24)
         PasswordManager.getInstance(context).setPassword("1234")
         CalmCountdown.random = Random(1)
         compose.mainClock.autoAdvance = false

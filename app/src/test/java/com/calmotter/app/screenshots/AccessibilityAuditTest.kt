@@ -1,5 +1,7 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.SessionRecord
+import com.calmotter.app.useClock
 import com.calmotter.app.ui.screens.AshoreScreen
 import com.calmotter.app.ui.screens.HomeMode
 import com.calmotter.app.ui.screens.WavePlanChooser
@@ -88,6 +90,7 @@ class AccessibilityAuditTest(private val night: Boolean) {
     @Before
     fun setUp() {
         installFakeAndroidKeyStore()
+        useClock(ApplicationProvider.getApplicationContext(), 24)
         if (night) RuntimeEnvironment.setQualifiers("+night")
         fontScale?.let { RuntimeEnvironment.setFontScale(it) }
         CalmCountdown.random = Random(1)
@@ -242,6 +245,15 @@ class AccessibilityAuditTest(private val night: Boolean) {
                 onOver = {}, onStartNow = {}, onStop = {},
             )
         }
+    }
+
+    /** Il grafico coi dati: "1h 30m" e "oggi" devono starci anche col testo grande. */
+    @Test fun historyWithPauses() = audit("history-chart") {
+        val now = System.currentTimeMillis()
+        val pauses = listOf(90, 45, 12, 125, 30, 60, 90).mapIndexed { daysAgo, minutes ->
+            SessionRecord(startTimeMs = now - daysAgo * 86_400_000L, plannedMinutes = minutes, effectiveMinutes = minutes, completedNaturally = true)
+        }
+        HistoryScreen(sessions = pauses, goal = null, onEditGoal = {}, now = now)
     }
 
     @Test fun history() = audit("history") { HistoryScreen(sessions = emptyList(), goal = null, onEditGoal = {}) }

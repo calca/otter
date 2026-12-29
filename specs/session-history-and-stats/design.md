@@ -652,3 +652,14 @@ from Home, and the filter chosen twice.
 An initial tab that isn't shown (Together with no group pauses) falls back
 to Overview.
 
+
+## The chart's numbers (2026-12-29)
+
+From a design review. A 90-minute day was labelled "1h", so two bars of
+different height could carry the same number: values now use
+`formatHistoryMinutes` ("1h 30m"), on two lines when wider than the column.
+They were drawn in `secondary`, about 2:1 on the card in the light Sage and
+Still Water palettes: they are `muted` now, today's stays `primary`; only the
+bars keep `secondary`. Labels go through `rememberTextMeasurer` in sp, with
+the app font, instead of a native `Paint` in dp, and the chart gets taller
+with large system text. Clock times come from `clockTime()` (`ClockTime.kt`).

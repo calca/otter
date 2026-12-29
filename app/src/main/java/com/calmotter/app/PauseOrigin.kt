@@ -42,7 +42,7 @@ enum class PauseOrigin {
         MANUAL -> null
         // Lo stesso formato della lista delle pause programmate: l'ora come
         // l'utente l'ha impostata. A sorpresa l'ora non si dice, come nel preavviso.
-        SCHEDULED -> context.getString(R.string.pause_origin_scheduled, "%02d:%02d".format(detail / 60, detail % 60))
+        SCHEDULED -> context.getString(R.string.pause_origin_scheduled, clockTime(context, minuteOfDay = detail))
         SURPRISE -> context.getString(R.string.pause_origin_surprise)
         USAGE -> context.getString(R.string.pause_origin_usage, durationWords(context, detail))
         BREATH -> context.getString(R.string.pause_origin_breath)

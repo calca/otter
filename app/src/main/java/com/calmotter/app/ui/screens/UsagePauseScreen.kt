@@ -1,5 +1,7 @@
 package com.calmotter.app.ui.screens
 
+import androidx.compose.ui.platform.LocalContext
+import com.calmotter.app.clockTime
 import com.calmotter.app.ui.theme.muted
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.Role
@@ -25,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -146,7 +147,7 @@ fun UsagePauseScreen(
         }
 
         Text(
-            text = stringResource(R.string.usage_pause_rules),
+            text = stringResource(R.string.usage_pause_rules, clockTime(LocalContext.current, minuteOfDay = 23 * 60), clockTime(LocalContext.current, minuteOfDay = 7 * 60)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.muted(0.65f),
             // Allineata alle schede e al testo sopra: i 4dp in più la spostavano.

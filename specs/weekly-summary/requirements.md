@@ -34,7 +34,8 @@ pauses, so I notice them without having to look.
    in Settings, without password.
 7. WHEN the notification permission is not granted THEN the system SHALL
    NOT ask for it for this feature alone; the toggle explains that
-   notifications are off.
+   notifications are off, and a button under it opens the app's
+   notification settings.
 
 ## Out of scope
 

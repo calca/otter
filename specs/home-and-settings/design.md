@@ -1200,3 +1200,12 @@ locks on large screens (tablets, open foldables), where the app stays
 free to rotate. Checked on the emulator by forcing a landscape rotation:
 Calm Otter stays upright.
 
+
+## Design review fixes (2026-12-29)
+
+- The "Insieme" icon in the mode bar with NFC is `OtterPairMark`, in the same
+  tint as the other icons: `OtterTapMark` at 24dp looked like a pair of
+  glasses, and its back otter had about 2.4:1 of contrast.
+- One arrow for "opens a page": "›" everywhere, also in Settings and on the
+  weekly goal (it was "→"). "↗" still means it leaves the app.
+- `SettingsActionRow` keeps 12dp between label and value; the label wraps.

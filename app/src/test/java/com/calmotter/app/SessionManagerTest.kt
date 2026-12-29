@@ -324,6 +324,7 @@ class SessionManagerTest {
 
     @Test
     fun anAutomaticPauseSaysWhereItCameFromAndWelcomesOnce() {
+        useClock(context, 24)
         val manager = SessionManager.getInstance(context)
         manager.startSession(60, origin = PauseOrigin.SCHEDULED, originDetail = 21 * 60)
 

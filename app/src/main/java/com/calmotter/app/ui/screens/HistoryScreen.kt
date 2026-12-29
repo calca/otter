@@ -1,5 +1,6 @@
 package com.calmotter.app.ui.screens
 
+import com.calmotter.app.clockTime
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.semantics.Role
@@ -111,9 +112,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 // stato osservabile, e la ricomposizione scatta davvero quando il locale
 // cambia.
 @Composable
-private fun rememberHistoryDateFormat(): SimpleDateFormat {
+private fun historyDate(at: Long): String {
     val locale = LocalLocale.current.platformLocale
-    return remember(locale) { SimpleDateFormat("EEEE d MMM · HH:mm", locale) }
+    val dayFormat = remember(locale) { SimpleDateFormat("EEEE d MMM", locale) }
+    return dayFormat.format(Date(at)).replaceFirstChar { it.uppercase() } + " · " + clockTime(LocalContext.current, at)
 }
 
 /** Le schede della Cronologia; Together solo se c'è almeno una pausa di gruppo. */
@@ -219,12 +221,12 @@ fun HistoryScreen(
                     // Stesso passo di 12dp fra le card del Riepilogo.
                     StatsBar(
                         sessions = together,
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = PageMargin, top = 12.dp, end = PageMargin),
                     )
                     TogetherCard(
                         sessions = sessions,
                         now = now,
-                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+                        modifier = Modifier.padding(start = PageMargin, top = 12.dp, end = PageMargin),
                     )
                     MonthList(sessions = together, now = now)
                 }
@@ -438,9 +440,8 @@ private fun SessionRow(session: SessionRecord) {
                     .weight(1f)
                     .padding(start = 14.dp)
             ) {
-                val rawDate = rememberHistoryDateFormat().format(Date(session.startTimeMs))
                 Text(
-                    text = rawDate.replaceFirstChar { it.uppercase() },
+                    text = historyDate(session.startTimeMs),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
@@ -604,9 +605,8 @@ private fun BreathRow(breath: BreathRecord) {
                 }
             }
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
-                val rawDate = rememberHistoryDateFormat().format(Date(breath.timeMs))
                 Text(
-                    text = rawDate.replaceFirstChar { it.uppercase() },
+                    text = historyDate(breath.timeMs),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,

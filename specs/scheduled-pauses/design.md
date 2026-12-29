@@ -112,7 +112,7 @@ ActionBar title follows it, Back/Up return to the list without saving),
 laid out like Android's alarm editor:
 
 - On top, the time as a large "21:00" that opens Material's
-  `TimePickerDialog` (24 h dial, keyboard toggle for typing), with a
+  `TimePickerDialog` (12 or 24 h dial like the phone, keyboard toggle for typing), with a
   one-line summary under it ("Mon–Fri · for 1 h"). Picker colors come from
   `primary`/`tertiary` — the defaults use roles the palettes don't set.
 - Two cards in the Settings style, so the page speaks the same language as

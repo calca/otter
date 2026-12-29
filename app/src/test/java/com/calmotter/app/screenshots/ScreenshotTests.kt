@@ -1,5 +1,6 @@
 package com.calmotter.app.screenshots
 
+import com.calmotter.app.useClock
 import com.calmotter.app.ui.screens.AshoreScreen
 import com.calmotter.app.ui.screens.HomeMode
 import com.calmotter.app.ui.screens.WavePlanChooser
@@ -129,6 +130,7 @@ class PaletteScreenshotTest(private val theme: AppTheme, private val night: Bool
     @Before
     fun setUp() {
         installFakeAndroidKeyStore()
+        useClock(ApplicationProvider.getApplicationContext(), 24)
         // Con una password, come quasi sempre: senza (onboarding "Solo io")
         // sblocco e Impostazioni cambiano aspetto.
         PasswordManager.getInstance(ApplicationProvider.getApplicationContext()).setPassword("1234")
@@ -200,6 +202,7 @@ class ScreenScreenshotTest(private val night: Boolean) {
     @Before
     fun setUp() {
         installFakeAndroidKeyStore()
+        useClock(ApplicationProvider.getApplicationContext(), 24)
         // Con una password, come quasi sempre: senza (onboarding "Solo io")
         // sblocco e Impostazioni cambiano aspetto.
         PasswordManager.getInstance(ApplicationProvider.getApplicationContext()).setPassword("1234")
@@ -609,8 +612,31 @@ class ScreenScreenshotTest(private val night: Boolean) {
         ClosingMomentScreen(effectiveMinutes = 60, onDone = { _, _ -> }, onSkip = {})
     }
 
+    /** Con l'orologio a 12 ore gli orari sono più lunghi: l'ora grande e la fascia a sorpresa devono starci. */
     @Test
-    fun scheduledPauses() = capture("schedules") {
+    fun scheduleEditorTwelveHours() {
+        useClock(context, 12)
+        capture("schedule-editor-12h") {
+            ScheduleEditorScreen(
+                original = ScheduledPause(id = 1, days = 0b0011111, startMinuteOfDay = 22 * 60 + 30, durationMinutes = 60),
+                profiles = AllowedAppsManager.getInstance(context).profiles(),
+                onSave = {},
+                onSkipNext = {},
+            )
+        }
+    }
+
+    @Test
+    fun scheduledPausesTwelveHours() {
+        useClock(context, 12)
+        capture("schedules-12h") { SchedulesSample() }
+    }
+
+    @Test
+    fun scheduledPauses() = capture("schedules") { SchedulesSample() }
+
+    @Composable
+    private fun SchedulesSample() {
         ScheduledPausesScreen(
             schedules = listOf(
                 ScheduledPause(id = 1, days = 0b0011111, startMinuteOfDay = 21 * 60, durationMinutes = 60),

@@ -1,5 +1,6 @@
 package com.calmotter.app.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -113,14 +114,14 @@ fun BreathBeforeSettingsScreen(
                         label = stringResource(R.string.breath_before_free),
                         value = allowanceLabel(rule.allowance, rule.freeOpens, rule.freeMinutes),
                         onClick = { showFree = true },
-                        icon = { HourglassIcon() },
+                        icon = { SmallIcon(R.drawable.ic_hourglass) },
                     )
                     CardDivider()
                     SettingsActionRow(
                         label = stringResource(R.string.breath_before_grace),
                         value = durationPillLabel(rule.graceMinutes),
                         onClick = { showGrace = true },
-                        icon = { HourglassIcon() },
+                        icon = { SmallIcon(R.drawable.ic_repeat) },
                     )
                 }
             }
@@ -181,8 +182,8 @@ fun BreathBeforeSettingsScreen(
 }
 
 @Composable
-private fun HourglassIcon() = Icon(
-    painter = painterResource(R.drawable.ic_hourglass),
+private fun SmallIcon(@DrawableRes icon: Int) = Icon(
+    painter = painterResource(icon),
     contentDescription = null,
     tint = MaterialTheme.colorScheme.primary,
     modifier = Modifier.size(18.dp),

@@ -229,7 +229,7 @@ tree TalkBack reads (Google's Accessibility Test Framework does nothing
 under Robolectric): every clickable element needs a name and a 48dp touch
 area. Rows with a Switch are one `toggleable(role = Role.Switch)` element
 with `Switch(onCheckedChange = null)`; choices expose `selected`; decorative
-arrows (→ › ↗) are hidden with `clearAndSetSemantics {}`; primary buttons
+arrows (› inside the app, ↗ out of it) are hidden with `clearAndSetSemantics {}`; primary buttons
 use `heightIn(min = 48.dp)` + `CtaPadding`, not a fixed height, so large
 system text grows them instead of clipping the label.
 
@@ -257,6 +257,9 @@ for the convention to follow when adding specs for new features.
   ("1 ora", "45 minuti", "1 ora e 30 minuti"); the short `durationPillLabel()`
   ("1 h", "45 min") is only for tight spots — duration pills, widget, Quick
   Settings tile — and stat figures keep "1h 30m".
+- A clock time shown to the user always comes from `clockTime()`
+  (`ClockTime.kt`): it follows the phone's 12/24-hour setting, not the
+  language. Tests pin it with `useClock(context, 24)`.
 - New UI strings need entries in both `values/strings.xml` and
   `values-en/strings.xml`; `values-en/` also doubles as the reference file
   translators copy for new locales (see CONTRIBUTING.md for the full i18n

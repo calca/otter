@@ -16,8 +16,6 @@ import androidx.core.net.toUri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import java.text.DateFormat
-import java.util.Date
 
 /**
  * Allarmi delle pause programmate (specs/scheduled-pauses/): uno cinque
@@ -153,7 +151,7 @@ class ScheduledPauseReceiver : BroadcastReceiver() {
                     } else {
                         context.getString(
                             if (schedule.kind == PauseKind.BEDTIME) R.string.sleep_bedtime_heads_up else R.string.schedule_heads_up,
-                            DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at)),
+                            clockTime(context, at),
                         ) to
                             context.getString(R.string.schedule_heads_up_text, duration)
                     }

@@ -188,7 +188,7 @@ fun WavePlanChooser(
                     text = stringResource(
                         R.string.waves_summary,
                         durationWords(context, plan.calmMinutes),
-                        clockTime(now + plan.totalMinutes * 60_000L),
+                        clockTime(context, now + plan.totalMinutes * 60_000L),
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -320,7 +320,7 @@ fun AshoreScreen(
         WaveDots(done = done, current = 0, count = count)
         Text(
             text = stringResource(R.string.waves_phone_free) + " " +
-                stringResource(R.string.waves_next_at, clockTime(breakEnd), done + 1, count),
+                stringResource(R.string.waves_next_at, clockTime(LocalContext.current, breakEnd), done + 1, count),
             color = MaterialTheme.colorScheme.muted(0.75f),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = CenteredTextInset, vertical = 16.dp),

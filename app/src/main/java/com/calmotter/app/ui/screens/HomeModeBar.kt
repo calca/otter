@@ -29,7 +29,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -43,7 +42,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.calmotter.app.R
-import com.calmotter.app.ui.mascot.OtterTapMark
+import com.calmotter.app.ui.mascot.OtterPairMark
 import com.calmotter.app.ui.mascot.TogetherMark
 import com.calmotter.app.ui.theme.muted
 
@@ -117,9 +116,9 @@ private fun ModeItem(
             // Non l'otter: ce n'è già uno grande al centro.
             HomeMode.PAUSE -> Icon(painterResource(R.drawable.ic_pause), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
             HomeMode.WAVES -> Icon(painterResource(R.drawable.ic_waves), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-            // Più grande: sotto i 20dp i polpastrelli si impastano in una macchia.
+            // Più grande: sotto i 20dp i dettagli si impastano in una macchia.
             HomeMode.TOGETHER -> if (hasNfc) {
-                OtterTapMark(markSize = 24.dp, backAlpha = 0.75f, modifier = Modifier.alpha(if (selected) 1f else 0.65f))
+                OtterPairMark(markSize = 24.dp, tint = color)
             } else {
                 TogetherMark(markSize = 24.dp, tint = color)
             }

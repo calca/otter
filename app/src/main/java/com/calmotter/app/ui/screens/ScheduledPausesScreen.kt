@@ -1,5 +1,7 @@
 package com.calmotter.app.ui.screens
 
+import android.text.format.DateFormat
+import com.calmotter.app.clockTime
 import androidx.annotation.StringRes
 import com.calmotter.app.durationWords
 import androidx.compose.ui.platform.LocalContext
@@ -89,9 +91,6 @@ import com.calmotter.app.durationPillLabel
 import com.calmotter.app.surpriseWindowFrom
 import com.calmotter.app.ui.mascot.OtterZenMark
 import java.time.DayOfWeek
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -332,7 +331,7 @@ private fun SleepPauseRow(
             }
             Text(
                 text = when {
-                    followed != null -> stringResource(R.string.sleep_wake_after_alarm, clockLabel(followed))
+                    followed != null -> stringResource(R.string.sleep_wake_after_alarm, clockTime(LocalContext.current, followed))
                     wake && !pause.locked -> stringResource(R.string.sleep_wake_no_alarm, timeLabel(pause.startMinuteOfDay))
                     else -> timeLabel(pause.startMinuteOfDay)
                 },
@@ -606,15 +605,18 @@ fun ScheduleEditorScreen(
 /** L'ora grande in cima alla pagina, da toccare per cambiarla. */
 @Composable
 private fun BigTime(minute: Int, description: String, onClick: () -> Unit) {
+    val time = timeLabel(minute)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f),
-        modifier = Modifier.semantics { contentDescription = description + " " + timeLabel(minute) },
+        modifier = Modifier.semantics { contentDescription = "$description $time" },
     ) {
         Text(
-            text = timeLabel(minute),
-            fontSize = 56.sp,
+            text = time,
+            maxLines = 1,
+            // "11:30 PM" col testo grande non ci sta: si riduce invece di andare a capo.
+            autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 56.sp),
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp),
@@ -665,7 +667,7 @@ internal fun RowIcon(@DrawableRes icon: Int) = Icon(
 )
 
 /**
- * Il TimePickerDialog di Material: quadrante a 24 ore, e in basso a sinistra
+ * Il TimePickerDialog di Material: quadrante a 12 o 24 ore come il telefono, e in basso a sinistra
  * l'icona per scrivere l'ora con la tastiera.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -674,7 +676,7 @@ private fun TimeDialog(title: String, initialMinute: Int, onDismiss: () -> Unit,
     val state = rememberTimePickerState(
         initialHour = initialMinute / 60,
         initialMinute = initialMinute % 60,
-        is24Hour = true,
+        is24Hour = DateFormat.is24HourFormat(LocalContext.current),
     )
     var mode by remember { mutableStateOf(TimePickerDisplayMode.Picker) }
     TimePickerDialog(
@@ -791,12 +793,11 @@ private fun calmTimePickerColors(): TimePickerColors {
     )
 }
 
-private fun clockLabel(millis: Long): String =
-    ZonedDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault()).let { timeLabel(it.hour * 60 + it.minute) }
-
-private fun timeLabel(minuteOfDay: Int): String = "%02d:%02d".format(minuteOfDay / 60, minuteOfDay % 60)
+@Composable
+private fun timeLabel(minuteOfDay: Int): String = clockTime(LocalContext.current, minuteOfDay)
 
 /** "21:00", o per una pausa a sorpresa quando può partire, "14:00–16:00" (mai l'ora estratta). */
+@Composable
 private fun startLabel(schedule: ScheduledPause): String =
     if (schedule.isSurprise) timeLabel(schedule.startMinuteOfDay) + "–" + timeLabel(schedule.windowEndMinuteOfDay - schedule.durationMinutes)
     else timeLabel(schedule.startMinuteOfDay)

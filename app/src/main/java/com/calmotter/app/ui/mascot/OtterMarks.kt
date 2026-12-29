@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -203,13 +204,11 @@ fun OtterSatelliteMark(modifier: Modifier = Modifier, markSize: Dp = 32.dp, tint
  * invece che a due zampe, per illustrare "avvicina i telefoni" nelle
  * schermate NFC di Tempo Insieme senza bisogno di testo per capirlo.
  *
- * [backAlpha] è l'opacità della lontra di sinistra: 0.4 nelle illustrazioni
- * grandi; a 20dp dentro un bottone quel tenue faceva sembrare l'icona
- * disattivata accanto al testo pieno, e lì si alza.
+ * Per le illustrazioni grandi; piccola come un'icona c'è [OtterPairMark].
  */
 @Composable
-fun OtterTapMark(modifier: Modifier = Modifier, markSize: Dp = 96.dp, backAlpha: Float = 0.4f) {
-    val furA = MaterialTheme.colorScheme.primary.copy(alpha = backAlpha)
+fun OtterTapMark(modifier: Modifier = Modifier, markSize: Dp = 96.dp) {
+    val furA = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
     val furB = MaterialTheme.colorScheme.primary
     val signal = MaterialTheme.colorScheme.primary
 
@@ -238,6 +237,28 @@ fun OtterTapMark(modifier: Modifier = Modifier, markSize: Dp = 96.dp, backAlpha:
             size = Size(v(20f), v(20f)),
             style = Stroke(width = v(2.2f), cap = StrokeCap.Round),
         )
+    }
+}
+
+/**
+ * Due otter vicini, a misura d'icona (24dp): quello davanti ritaglia un
+ * bordo vuoto in quello dietro, così restano due anche in una tinta sola.
+ * [OtterTapMark] a quella misura sembrava un paio di occhiali.
+ */
+@Composable
+fun OtterPairMark(modifier: Modifier = Modifier, markSize: Dp = 24.dp, tint: Color = MaterialTheme.colorScheme.primary) {
+    Canvas(modifier = modifier.size(markSize)) {
+        val s = size.width / 24f
+        fun silhouette(cx: Float, cy: Float, grow: Float = 0f): Path {
+            fun oval(x: Float, y: Float, r: Float) = Path().apply { addOval(Rect(Offset(x * s, y * s), (r + grow) * s)) }
+            return Path.combine(
+                PathOperation.Union,
+                Path.combine(PathOperation.Union, oval(cx, cy, 5.6f), oval(cx - 4.3f, cy - 4f, 2.5f)),
+                oval(cx + 4.3f, cy - 4f, 2.5f),
+            )
+        }
+        drawPath(Path.combine(PathOperation.Difference, silhouette(8f, 9.6f), silhouette(15.6f, 15.4f, grow = 1.4f)), color = tint)
+        drawPath(silhouette(15.6f, 15.4f), color = tint)
     }
 }
 

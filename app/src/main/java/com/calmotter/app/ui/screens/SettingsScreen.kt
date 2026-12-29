@@ -1,5 +1,7 @@
 package com.calmotter.app.ui.screens
 
+import android.provider.Settings
+import android.content.Intent
 import com.calmotter.app.durationWords
 import com.calmotter.app.Share
 import com.calmotter.app.ui.theme.muted
@@ -397,6 +399,17 @@ fun SettingsScreen(
                         WeeklySummary.setEnabled(context, it)
                     },
                 )
+                // Acceso ma muto: un bottone suo, perché la riga sopra è già tutta interruttore.
+                if (weeklyNote && !notificationsOn) {
+                    TextButton(
+                        onClick = {
+                            context.startActivity(
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                            )
+                        },
+                        modifier = Modifier.padding(start = 36.dp, bottom = 4.dp),
+                    ) { Text(stringResource(R.string.weekly_note_turn_on_notifications)) }
+                }
                 RowDivider()
                 SettingsSwitchRow(
                     icon = { RowIcon(R.drawable.ic_speech) },
@@ -702,11 +715,11 @@ internal fun SettingsActionRow(
             Text(
                 text = value,
                 color = MaterialTheme.colorScheme.muted(0.6f),
-                modifier = Modifier.padding(end = 10.dp),
+                modifier = Modifier.padding(start = 12.dp, end = 10.dp),
             )
         }
         Text(
-            text = "→",
+            text = "›",
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clearAndSetSemantics {},

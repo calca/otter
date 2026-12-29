@@ -467,7 +467,7 @@
     <string name="usage_pause_after_more">更晚</string>
     <string name="usage_pause_duration">暂停</string>
     <string name="usage_pause_locked_hint">一份约定：没有“暂不”，关闭、推迟或缩短它都需要密码。</string>
-    <string name="usage_pause_rules">开始前 5 分钟会先提醒，每天最多可以点“暂不” 3 次。通话和保留的应用不计入时间，夜间 23:00 到 7:00 不会开始。</string>
+    <string name="usage_pause_rules">开始前 5 分钟会先提醒，每天最多可以点“暂不” 3 次。通话和保留的应用不计入时间，夜间 %1$s 到 %2$s 不会开始。</string>
     <string name="usage_pause_heads_up">你已经使用手机%1$s了。</string>
     <string name="usage_pause_not_now">暂不</string>
     <string name="usage_pause_password_prompt">此更改会放宽长时间使用后的暂停：需要输入密码。</string>
@@ -481,6 +481,7 @@
     </plurals>
     <string name="weekly_note_toggle_label">周日晚间小结</string>
     <string name="weekly_note_notifications_off">Calm Otter 的通知已关闭</string>
+    <string name="weekly_note_turn_on_notifications">开启通知</string>
     <!-- Cronologia per mese (specs/history-by-month/) -->
     <string name="history_month_empty">本月没有暂停记录。</string>
     <string name="history_show_earlier">显示更早的月份</string>
